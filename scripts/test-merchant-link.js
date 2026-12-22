@@ -94,12 +94,25 @@ test('event shares present event wording without rewriting their location', () =
   assert.equal(location.search, '?id=merchant-1&event=event-1');
 });
 
-test('assembled artifact contains merchant fallback, assets, and empty store config', () => {
-  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'yg-site-artifact-'));
-  execFileSync(process.execPath, [path.resolve(__dirname, 'assemble-site.js'), directory], { env: { ...process.env, IOS_APP_STORE_URL: '', ANDROID_PLAY_STORE_URL: '', PLAY_APP_SIGNING_CERT_SHA256: '' } });
+test('assembled artifact contains merchant fallback, assets, and empty store config', t => {
+  const { assemble } = require('./assemble-site');
+  const fixture = fs.mkdtempSync(path.join(os.tmpdir(), 'yg-site-artifact-'));
+  t.after(() => fs.rmSync(fixture, { recursive: true, force: true }));
+  const directory = path.join(fixture, 'public');
+  // A clean checkout has no generated legal pages or Firestore credentials.
+  fs.writeFileSync(path.join(fixture, 'terms.html'), 'terms');
+  fs.writeFileSync(path.join(fixture, 'privacy.html'), 'privacy');
+  assemble(directory, {}, fixture);
   assert.match(fs.readFileSync(path.join(directory, 'merchant/index.html'), 'utf8'), /data-yellow-grapes-merchant-landing/);
   assert.match(fs.readFileSync(path.join(directory, 'store-config.js'), 'utf8'), /YELLOW_GRAPES_IOS_APP_STORE_URL = ""/);
   assert.ok(fs.existsSync(path.join(directory, 'logo/app-icon.png')));
+  assert.ok(fs.existsSync(path.join(directory, 'site.js')));
+  assert.ok(fs.existsSync(path.join(directory, 'dist/output.css')));
+  assert.ok(fs.existsSync(path.join(directory, 'fonts/urbanist-latin.woff2')));
+  assert.ok(fs.existsSync(path.join(directory, 'fonts/OFL.txt')));
+  assert.deepEqual(fs.readdirSync(path.join(directory, 'images')), ['app-map.png']);
+  assert.equal(fs.readFileSync(path.join(directory, 'terms.html'), 'utf8'), 'terms');
+  assert.equal(fs.readFileSync(path.join(directory, 'privacy.html'), 'utf8'), 'privacy');
   assert.ok(fs.existsSync(path.join(directory, '.well-known/apple-app-site-association')));
   assert.equal(fs.existsSync(path.join(directory, 'scripts')), false);
 });

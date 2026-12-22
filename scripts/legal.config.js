@@ -7,9 +7,7 @@
  * the Firebase Admin SDK and emits static /terms and /privacy pages. Nothing
  * here is fetched at runtime and no Firebase SDK ships to the browser.
  *
- * Every tunable path / ID / locale / output filename lives in THIS object so
- * there is exactly one place to change them. (Visual tokens live in index.html's
- * :root and are mirrored into each generated page by the template.)
+ * scripts/layout.js also uses the site origin and language codes.
  */
 module.exports = {
   // ── Firebase / Firestore (the single source of truth) ──────────────────────

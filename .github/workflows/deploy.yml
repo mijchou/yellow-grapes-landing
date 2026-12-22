@@ -48,11 +48,10 @@ jobs:
         env:
           FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
 
-      # Tailwind build — runs AFTER build:legal so it scans the generated pages.
-      - name: Build CSS
+      - name: Build homepage and styles
         run: npm run build
 
-      - name: Test public app-link fallbacks
+      - name: Test site and app links
         run: npm test
 
       # Assemble only the deployable files (keeps node_modules/, scripts/, src/,

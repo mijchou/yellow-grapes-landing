@@ -8,14 +8,14 @@
  * Reads the IOS_APP_STORE_URL and ANDROID_PLAY_STORE_URL repository variables
  * (empty until each listing is public) and writes them to the places that need
  * them:
- *   - _site/store-config.js                 → landing page iOS badge
+ *   - _site/store-config.js                 → homepage downloads and merchant links
  *   - _site/manager-invite/store-config.js  → manager-invite iPhone redirect
  * and, when the URL carries an App Store id (…/id1234567890), swaps the
  * `<!-- @ios-smart-app-banner -->` marker in _site/index.html for Safari's
  * native "Open in App Store" banner meta tag.
  *
- * Unset → both files get an empty URL (iOS badge reads "Coming soon", invite
- * redirect stays off) and the marker is left as a harmless comment.
+ * Empty values leave the direct homepage links in place, disable the
+ * corresponding app-link fallback and leave the iOS marker intact.
  */
 'use strict';
 

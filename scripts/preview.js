@@ -1,0 +1,44 @@
+'use strict';
+
+// Serve only public assets, with the same extensionless legal URLs as GitHub Pages.
+const { readFile } = require('node:fs/promises');
+const { createServer } = require('node:http');
+const { extname, resolve } = require('node:path');
+const { publicFiles } = require('./assemble-site');
+const { pages } = require('./legal.config');
+
+const types = {
+  '.html': 'text/html; charset=utf-8',
+  '.js': 'text/javascript',
+  '.css': 'text/css',
+  '.png': 'image/png',
+  '.woff2': 'font/woff2',
+};
+const routes = new Map([
+  ['/store-config.js', 'store-config.js'],
+  ['/manager-invite/store-config.js', 'store-config.js'],
+]);
+for (const file of publicFiles) {
+  routes.set('/' + file, file);
+  if (file.endsWith('index.html')) {
+    routes.set('/' + file.slice(0, -'index.html'.length), file);
+  }
+}
+for (const { path, outFile } of Object.values(pages)) {
+  routes.set(path, outFile);
+  routes.set('/' + outFile, outFile);
+}
+
+const port = Number(process.env.PORT || 4173);
+createServer(async (request, response) => {
+  const file = routes.get(request.url.split('?')[0]);
+  if (!file) return response.writeHead(404).end('Unknown page');
+  try {
+    const data = await readFile(resolve(__dirname, '..', file));
+    response.writeHead(200, { 'Content-Type': types[extname(file)] || 'text/plain', 'Cache-Control': 'no-store' });
+    response.end(data);
+  } catch (error) {
+    console.error(error.message);
+    response.writeHead(404).end('File missing. For the legal pages, run npm run build:legal.');
+  }
+}).listen(port, '127.0.0.1', () => console.log(`Preview at http://127.0.0.1:${port}/`));
