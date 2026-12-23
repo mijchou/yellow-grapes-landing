@@ -28,6 +28,51 @@ function documentWith(zh, en) {
 const chinese = [{ title: '說明', body: '第一段。' }];
 const english = [{ title: 'Policy & scope', body: 'First paragraph.\n\n## Detail\nA < B\nNext line.' }];
 
+test('new guide URLs wait for Firebase before showing an unavailable page', async () => {
+  const fallback = source('404.html');
+  const reader = source('guides/reader.js');
+  assert.ok(fallback.includes('<script>' + reader + '</script>'));
+  assert.match(fallback, /正在載入指南….*Loading guide…/);
+  for (const status of [200, 404, 503]) {
+    const pending = { hidden: true }, unavailable = { hidden: false };
+    const title = { dataset: { zh: '找不到頁面', en: 'Page unavailable' } };
+    const canonical = { href: 'https://yellow.grapes.com.tw/guides/new/' };
+    const article = { querySelector() {}, querySelectorAll() { return []; }, isEqualNode: () => false };
+    const main = {
+      isConnected: true, hasAttribute: name => name === 'data-missing',
+      querySelector: key => key === '[data-loading]' ? pending : unavailable,
+      replaceWith(node) { this.isConnected = node !== article; },
+    };
+    const document = {
+      documentElement: { lang: 'zh-Hant' }, getElementById: () => main,
+      querySelector: key => key === 'title' ? title : key === 'link[rel="canonical"]' ? canonical : null,
+    };
+    const parsed = {
+      querySelector: key => key === 'title' ? { dataset: { zh: '新指南', en: 'New guide' } }
+        : key === 'main#main' ? article : canonical,
+    };
+    let respond;
+    vm.runInNewContext(reader, {
+      window: { addEventListener() {} }, document,
+      location: new URL(canonical.href), AbortController, setTimeout, clearTimeout,
+      fetch: () => new Promise(resolve => { respond = resolve; }),
+      DOMParser: class { parseFromString() { return parsed; } },
+    });
+    assert.equal(pending.hidden, false);
+    assert.equal(unavailable.hidden, true);
+    assert.match(document.title, /選店指南/);
+    document.documentElement.lang = 'en';
+    respond({ status, ok: status === 200, text: async () => '' });
+    await new Promise(resolve => setImmediate(resolve));
+    assert.equal(main.isConnected, status !== 200);
+    assert.equal(document.title, status === 200 ? 'New guide' : 'Page unavailable');
+    if (status !== 200) {
+      assert.equal(pending.hidden, true);
+      assert.equal(unavailable.hidden, false);
+    }
+  }
+});
+
 test('the homepage has working store links in the masthead and hero', () => {
   assert.equal(home, source('index.html'));
   assert.doesNotMatch(home, /<form|<template|script\.google\.com|#waitlist|href="#map"/);

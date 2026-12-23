@@ -8,6 +8,18 @@
         !/^\/guides\/(?:[a-z0-9-]{1,80}\/)?$/.test(path)) return;
     const current = document.getElementById('main');
     if (!current) return;
+    const title = document.querySelector('title');
+    function setTitle(labels) {
+      Object.assign(title.dataset, labels);
+      document.title = title.dataset[document.documentElement.lang === 'en' ? 'en' : 'zh'];
+    }
+    const pending = current.querySelector('[data-loading]');
+    const originalTitle = {...title.dataset};
+    if (pending) {
+      current.querySelector('[data-unavailable]').hidden = true;
+      pending.hidden = false;
+      setTitle({zh:'選店指南 — Yellow Grapes', en:'Guides — Yellow Grapes'});
+    }
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 12000);
     try {
@@ -31,9 +43,7 @@
         if (!/^\/guides\/media\/[a-f0-9]{64}\.jpg$/.test(src)) return;
         image.src = origin + src;
       }
-      const title = document.querySelector('title');
-      Object.assign(title.dataset, html.querySelector('title').dataset);
-      document.title = title.dataset[document.documentElement.lang === 'en' ? 'en' : 'zh'];
+      setTitle(html.querySelector('title').dataset);
       document.querySelector('link[rel="canonical"]').href = canonical.href;
       current.replaceWith(main);
       bind(main);
@@ -41,6 +51,11 @@
       // A disconnected reader can still read the last static edition.
     } finally {
       clearTimeout(timer);
+      if (pending && current.isConnected) {
+        pending.hidden = true;
+        current.querySelector('[data-unavailable]').hidden = false;
+        setTitle(originalTitle);
+      }
     }
   }
 

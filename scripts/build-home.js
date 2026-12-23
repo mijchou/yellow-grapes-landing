@@ -129,17 +129,21 @@ function renderHeaderPage(page) {
 }
 
 if (require.main === module) {
-  // New guide slugs resolve here until the next static Pages snapshot.
+  // Run the reader as the fallback is parsed. The last approved snapshot may
+  // still have an older reader and no HTML for a newly published guide.
+  const reader = fs.readFileSync(path.join(__dirname, '../guides/reader.js'), 'utf8');
   fs.writeFileSync(path.join(__dirname, '../404.html'), layout({
     path:'/404.html',languages:['zh','en'],initial:'zh',
     title:{zh:'找不到頁面 — Yellow Grapes',en:'Page unavailable — Yellow Grapes'},
     description:'Yellow Grapes',
-    head:'  <meta name="robots" content="noindex">\n  <link rel="stylesheet" href="/guides/guides.css">\n  <script defer src="/guides/reader.js"></script>',
+    head:'  <meta name="robots" content="noindex">\n  <link rel="stylesheet" href="/guides/guides.css">',
     main:`<main id="main" class="guide-index" data-missing>
     <section class="guide-empty">
-      <p>${copy('這個頁面目前無法瀏覽。','This page is unavailable.')}</p>
+      <p data-loading hidden role="status">${copy('正在載入指南…','Loading guide…')}</p>
+      <p data-unavailable>${copy('這個頁面目前無法瀏覽。','This page is unavailable.')}</p>
       <a href="/guides/">← ${copy('選店指南','Guides')}</a>　 <a href="/">${copy('首頁','Home')}</a>
-    </section></main>`,
+    </section></main>
+    <script>${reader}</script>`,
   }));
 
   fs.writeFileSync(path.join(__dirname, '../creator-column/index.html'), renderHeaderPage({
