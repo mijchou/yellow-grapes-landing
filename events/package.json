@@ -1,0 +1,28 @@
+{
+  "name": "yellow-grapes-events",
+  "private": true,
+  "version": "1.0.0",
+  "engines": {
+    "node": "22"
+  },
+  "main": "index.js",
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "preview": "node preview.js",
+    "audit:events": "node audit.js",
+    "preaudit:events": "npm run prepare:assets",
+    "prepare:assets": "node prepare-assets.js",
+    "pretest": "npm run prepare:assets",
+    "prepreview": "npm run prepare:assets"
+  },
+  "dependencies": {
+    "firebase-admin": "13.10.0",
+    "firebase-functions": "7.3.2",
+    "google-auth-library": "^10.5.0",
+    "luxon": "^3.7.2",
+    "sharp": "0.35.5"
+  },
+  "overrides": {
+    "@firebase/database-types": "1.0.22"
+  }
+}

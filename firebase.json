@@ -1,0 +1,9 @@
+{
+  "functions": [{
+    "source": "events",
+    "codebase": "wine-events",
+    "runtime": "nodejs22",
+    "ignore": ["node_modules", ".git", "test", "preview.js", "audit.js", "operator.js", "README.md", "prepare-assets.js", ".env*", "*.log"],
+    "predeploy": ["node \"$RESOURCE_DIR/prepare-assets.js\""]
+  }]
+}

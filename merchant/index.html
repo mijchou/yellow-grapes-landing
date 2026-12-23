@@ -9,14 +9,14 @@
     <title>在 Yellow Grapes 查看這間店</title>
     <meta
       name="description"
-      content="Open this shared wine merchant in the Yellow Grapes app."
+      content="Explore wine events and merchants with Yellow Grapes."
     />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Yellow Grapes" />
-    <meta property="og:title" content="在 Yellow Grapes 查看這間店" />
+    <meta property="og:title" content="Yellow Grapes — 葡萄酒活動與店家" />
     <meta
       property="og:description"
-      content="回到分享訊息並再次點擊連結，即可在 Yellow Grapes 中查看店家。"
+      content="一張地圖，探索台灣的葡萄酒風景。"
     />
     <meta property="og:image" content="https://yellow.grapes.com.tw/logo/app-icon.png?v=2" />
     <link rel="icon" type="image/png" href="/logo/app-icon.png?v=2" />
@@ -67,6 +67,7 @@
         line-height: 1.7;
       }
       .english { margin-top: 10px; font-size: 14px; }
+      #eventPage { color: inherit; text-underline-offset: 4px; }
       .stores {
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -86,7 +87,7 @@
         font-weight: 700;
         text-decoration: none;
       }
-      .store[hidden] { display: none; }
+      .stores [hidden] { display: none; }
       .soon {
         min-height: 58px;
         display: flex;
@@ -116,35 +117,83 @@
       <img class="logo" src="/logo/app-icon.png?v=2" alt="Yellow Grapes" />
       <p class="eyebrow">YELLOW GRAPES</p>
       <h1 id="shareHeading">在 App 中查看這間店</h1>
-      <p class="intro">
-        如果你已經安裝 Yellow Grapes，請回到收到這個連結的訊息，再點擊一次。
+      <p class="intro" id="webOption" hidden>
+        <a id="eventPage" href="https://events.grapes.com.tw/">瀏覽葡萄酒活動 · Browse wine events</a>
       </p>
-      <p class="intro english">
-        If Yellow Grapes is installed, return to the message that contained this link and tap it again.
-      </p>
+      <div id="appInfo">
+        <div id="merchantHelp">
+          <p class="intro">
+            如果你已經安裝 Yellow Grapes，請回到收到這個連結的訊息，再點擊一次。
+          </p>
+          <p class="intro english">
+            If Yellow Grapes is installed, return to the message that contained this link and tap it again.
+          </p>
+        </div>
 
-      <div class="stores" aria-label="Download Yellow Grapes">
-        <a id="iosStore" class="store" hidden rel="noopener">App Store</a>
-        <span id="iosSoon" class="soon">App Store · 即將上架</span>
-        <a id="androidStore" class="store" hidden rel="noopener">Google Play</a>
-        <span id="androidSoon" class="soon">Google Play · 即將上架</span>
+        <div class="stores" aria-label="Download Yellow Grapes">
+          <a id="iosStore" class="store" hidden rel="noopener">App Store</a>
+          <span id="iosSoon" class="soon">App Store · 即將上架</span>
+          <a id="androidStore" class="store" hidden rel="noopener">Google Play</a>
+          <span id="androidSoon" class="soon">Google Play · 即將上架</span>
+        </div>
+
+        <p class="note" id="merchantNote">
+          安裝完成後，請回到原本的分享連結。為了避免把已安裝 App 的使用者誤送到商店，本頁不會自動跳轉。<br />
+          After installing, return to the original shared link. This page never redirects automatically.
+        </p>
+        <p class="note" id="eventNote" hidden>
+          安裝後，請回到活動網頁，點選「在 Yellow Grapes 開啟」。<br />
+          After installing, return to the event page and tap “Open in Yellow Grapes”.
+        </p>
       </div>
-
-      <p class="note">
-        安裝完成後，請回到原本的分享連結。為了避免把已安裝 App 的使用者誤送到商店，本頁不會自動跳轉。<br />
-        After installing, return to the original shared link. This page never redirects automatically.
-      </p>
     </main>
 
+    <script>
+      (async function () {
+        const params = new URLSearchParams(window.location.search);
+        function readId(name) {
+          const ids = params.getAll(name);
+          const id = ids[0];
+          if (ids.length !== 1 || !id || id.length > 128 || id === '.' || id === '..' ||
+              /^__.*__$/.test(id) || /[/\\\x00-\x1f]/.test(id)) return null;
+          return id;
+        }
+        const host = readId('id');
+        const event = readId('event');
+        if (!host || !event) return;
+
+        // The OS has already had its chance to open the app. An explicit
+        // "Open in app" tap from the calendar must not bounce straight back.
+        const openApp = params.get('open') === 'app';
+        const heading = document.getElementById('shareHeading');
+        const appInfo = document.getElementById('appInfo');
+        const page = document.getElementById('eventPage');
+        document.title = '在 Yellow Grapes 查看這場活動';
+        heading.textContent = openApp ? '在 App 中查看這場活動' : '正在開啟活動…';
+        appInfo.hidden = !openApp;
+        document.getElementById('merchantHelp').hidden = true;
+        document.getElementById('merchantNote').hidden = true;
+        document.getElementById('eventNote').hidden = false;
+        try {
+          // Match events/lib/model.js keyFor, including escaping and UTF-8.
+          const bytes = new TextEncoder().encode(JSON.stringify([host, event]));
+          const digest = await window.crypto.subtle.digest('SHA-256', bytes);
+          const key = Array.from(new Uint8Array(digest, 0, 12),
+            byte => byte.toString(16).padStart(2, '0')).join('');
+          page.href = 'https://events.grapes.com.tw/event/' + key + '/';
+          page.textContent = '查看網頁版活動 · View event on the web';
+          if (!openApp) window.location.replace(page.href);
+        } catch {
+          // Older browsers can still reach the calendar and the store links.
+          heading.textContent = '在 Yellow Grapes 查看這場活動';
+          appInfo.hidden = false;
+        }
+        document.getElementById('webOption').hidden = false;
+      })();
+    </script>
     <script src="/store-config.js"></script>
     <script>
       (function () {
-        var params = new URLSearchParams(window.location.search);
-        var eventIds = params.getAll('event');
-        if (params.get('id') && eventIds.length === 1 && eventIds[0]) {
-          document.title = '在 Yellow Grapes 查看這場活動';
-          document.getElementById('shareHeading').textContent = '在 App 中查看這場活動';
-        }
         var ios = typeof window.YELLOW_GRAPES_IOS_APP_STORE_URL === 'string'
           ? window.YELLOW_GRAPES_IOS_APP_STORE_URL : '';
         var android = typeof window.YELLOW_GRAPES_ANDROID_PLAY_STORE_URL === 'string'

@@ -3,6 +3,8 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const test = require('node:test');
+const vm = require('node:vm');
+const { createHash, webcrypto } = require('node:crypto');
 
 const {
   build,
@@ -15,12 +17,14 @@ const merchantLanding = fs.readFileSync(
   'utf8',
 );
 
-test('merchant fallback is branded and never navigates automatically', () => {
+test('the branded fallback never forces store or custom scheme navigation', () => {
   assert.match(merchantLanding, /data-yellow-grapes-merchant-landing/);
   assert.match(merchantLanding, /never redirects automatically/i);
+  // Both store links and their "coming soon" placeholders use display: grid.
+  assert.match(merchantLanding, /\.stores \[hidden\] \{ display: none; \}/);
   assert.doesNotMatch(
     merchantLanding,
-    /(?:location\.(?:replace|assign)|location\.href\s*=|setTimeout\s*\(|intent:|market:)/i,
+    /(?:location\.assign|location\.href\s*=|setTimeout\s*\(|intent:|market:)/i,
   );
 });
 
@@ -83,15 +87,75 @@ test('valid Android fingerprints are published; malformed values fail', () => {
   assert.equal(fs.existsSync(path.join(directory, 'assetlinks.json')), false);
 });
 
-test('event shares present event wording without rewriting their location', () => {
-  const vm = require('node:vm');
-  const inline = merchantLanding.match(/<script>\s*([\s\S]*?)<\/script>/)[1];
-  const heading = { textContent: '' };
-  const location = { search: '?id=merchant-1&event=event-1' };
-  const document = { title: '', getElementById: (id) => { assert.equal(id, 'shareHeading'); return heading; } };
-  vm.runInNewContext(inline, { window: { location }, document, URLSearchParams });
-  assert.equal(heading.textContent, '在 App 中查看這場活動');
-  assert.equal(location.search, '?id=merchant-1&event=event-1');
+async function follow(search, crypto = webcrypto) {
+  const destinations = [];
+  const location = { search, replace: url => destinations.push(url) };
+  const elements = {
+    shareHeading: { textContent: '在 App 中查看這間店' },
+    appInfo: { hidden: false },
+    merchantHelp: { hidden: false },
+    merchantNote: { hidden: false },
+    eventNote: { hidden: true },
+    webOption: { hidden: true },
+    eventPage: { href: 'https://events.grapes.com.tw/' },
+  };
+  const document = { getElementById: id => elements[id] };
+  for (const [, inline] of merchantLanding.matchAll(/<script>\s*([\s\S]*?)<\/script>/g)) {
+    await vm.runInNewContext(inline, {
+      window: { location, crypto }, document, URLSearchParams, TextEncoder,
+    });
+  }
+  return { ...elements, destinations };
+}
+
+const sample = '?id=2394804604858983442&event=BnrmOwc9g8JxPlqyeeI1';
+const published = 'https://events.grapes.com.tw/event/2216fc8ac9c08af7bfde530a/';
+
+test('existing event shares replace the fallback with the published event URL', async () => {
+  const result = await follow(sample);
+  assert.deepEqual(result.destinations, [published]);
+  assert.equal(result.appInfo.hidden, true);
+  assert.equal(result.eventPage.href, published);
+});
+
+test('event links decode both IDs once and always go to the calendar domain', async () => {
+  const ids = ['台北 & #2', '50%+?"🍇'];
+  const search = new URLSearchParams({ event: ids[1], id: ids[0], next: 'https://example.com/' });
+  const key = createHash('sha256').update(JSON.stringify(ids)).digest('hex').slice(0, 24);
+  const result = await follow('?' + search);
+  assert.deepEqual(result.destinations, ['https://events.grapes.com.tw/event/' + key + '/']);
+});
+
+test('the calendar app button offers a manual return without a redirect loop', async () => {
+  const result = await follow(sample + '&open=app');
+  assert.deepEqual(result.destinations, []);
+  assert.equal(result.appInfo.hidden, false);
+  assert.equal(result.webOption.hidden, false);
+  assert.equal(result.eventPage.href, published);
+  assert.equal(result.shareHeading.textContent, '在 App 中查看這場活動');
+  assert.equal(result.merchantHelp.hidden, true);
+  assert.equal(result.eventNote.hidden, false);
+});
+
+test('merchant shares and ambiguous or invalid IDs stay on the merchant page', async () => {
+  for (const search of [
+    '?id=m', '?event=e', '?id=m&event=', '?id=&event=e', sample + '&id=m',
+    sample + '&event=e', '?id=m&event=..', '?id=bad%2Fid&event=e',
+    '?id=m&event=__invalid__', '?id=m&event=' + 'x'.repeat(129),
+  ]) {
+    const result = await follow(search);
+    assert.deepEqual(result.destinations, [], search);
+    assert.equal(result.webOption.hidden, true, search);
+    assert.equal(result.appInfo.hidden, false, search);
+  }
+});
+
+test('without Web Crypto, the calendar and store options remain available', async () => {
+  const result = await follow(sample, {});
+  assert.deepEqual(result.destinations, []);
+  assert.equal(result.eventPage.href, 'https://events.grapes.com.tw/');
+  assert.equal(result.webOption.hidden, false);
+  assert.equal(result.appInfo.hidden, false);
 });
 
 test('assembled artifact contains merchant fallback, assets, and empty store config', t => {

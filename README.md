@@ -34,3 +34,9 @@ Run `npm run build` after editing the homepage, shared layout or CSS. Keep the g
 GitHub Actions publishes on a push to main or a manual deployment. The build reads the official policy text from Firestore each time. Edit policies in the master panel and run a new deployment after publication there. Keep /privacy and /terms stable for the app and store listings.
 
 The homepage includes working fallback store links. The deployment variables `IOS_APP_STORE_URL` and `ANDROID_PLAY_STORE_URL` supply overrides. Keep the iOS banner marker in the homepage template. The existing contact service and its historical messages are independent of the website. The site links directly to email, Instagram and Threads.
+
+## Wine events
+
+The calendar is a separate Firebase Hosting site. See the [event publisher guide](events/README.md) for development, deployment, costs and recovery. Use Node 22 for this package. Run `npm ci --prefix events`, `npm run test:events` and `npm run preview:events` to open a [local calendar with fictional listings](http://127.0.0.1:4174/). The preview needs no Firebase access.
+
+Both the landing preview and GitHub Pages link directly to the live calendar. Rebuild the shared CSS before deploying the event publisher, then refresh the calendar to update its copy of the navigation.

@@ -219,7 +219,7 @@ Yellow Grapes 主要係資訊與社群協作平台，用於協助使用者探索
 const TOS_EN = `
 # 1. Acceptance and Scope
 
-Welcome to Yellow Grapes (the "Service"). The Service is provided by Torsade Technologies Company Limited ("we", "us", or "our") and includes the Yellow Grapes mobile application, related websites, admin interfaces, merchant claim workflows, merchant and wine-list displays, favorites features, user edit suggestions, and any related services we may offer from time to time.
+Welcome to Yellow Grapes (the "Service"). The Service is provided BY TORSADE TECH | 2026nologies Company Limited ("we", "us", or "our") and includes the Yellow Grapes mobile application, related websites, admin interfaces, merchant claim workflows, merchant and wine-list displays, favorites features, user edit suggestions, and any related services we may offer from time to time.
 
 By downloading, accessing, browsing, registering for, or using the Service, you confirm that you have read, understood, and agreed to be bound by these Terms of Service and our Privacy Policy. If you do not agree, do not use the Service.
 

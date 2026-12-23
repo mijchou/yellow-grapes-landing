@@ -1,0 +1,27 @@
+name: Test wine event publisher
+on:
+  push:
+    paths:
+      - 'events/**'
+      - 'scripts/layout.js'
+      - 'scripts/legal.config.js'
+      - 'site.js'
+      - 'dist/output.css'
+      - 'firebase.json'
+      - '.github/workflows/events.yml'
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  events:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: events/package-lock.json
+      - run: npm ci --prefix events
+      - run: npm run test:events
+      - run: node -e "require('./events')"

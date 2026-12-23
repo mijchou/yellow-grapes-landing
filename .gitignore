@@ -15,3 +15,9 @@ service-account*.json
 # Local site assembly. index.html and dist/output.css stay tracked for preview.
 /_site/
 yellow-grapes-prod-firebase-adminsdk-*.json
+
+# Event publisher's generated shared assets, local credentials and CLI files
+/events/shared/
+/events/.env*
+/.firebase/
+/firebase-debug*.log
