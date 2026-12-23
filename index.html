@@ -12,8 +12,8 @@
   <link rel="preload" href="/fonts/urbanist-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/dist/output.css">
   <script src="/site.js"></script>
-  <!-- @ios-smart-app-banner -->
   <script defer src="/store-config.js"></script>
+  <!-- @ios-smart-app-banner -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Yellow Grapes">
   <meta property="og:title" content="Yellow Grapes — Discover Taiwan&#39;s wine world on one map">
@@ -31,16 +31,21 @@
 <body id="top">
   <a class="skip-link" href="#main"><span data-lang="zh">跳至主要內容</span><span data-lang="en">Skip to content</span></a>
   <header class="site-header">
-    <div class="frame">
-      <div class="masthead label">
+    <div class="frame masthead label">
+      <div class="brand">
         <a class="wordmark" href="/" lang="en">YELLOW GRAPES</a>
-        <a href="#contact"><span data-lang="zh">聯絡我們</span><span data-lang="en">Contact</span></a>
+        <span class="platforms" lang="en"><a href="https://apps.apple.com/app/id6784374207" data-store="ios">iOS</a> / <a href="https://play.google.com/store/apps/details?id=tw.com.grapes.yellow" data-store="android">Android</a></span>
       </div>
+      <nav class="header-links">
+        <a href="/creator-column/"><span data-lang="zh">創作者專欄</span><span data-lang="en">Creator’s Column</span></a>
+        <a href="https://events.grapes.com.tw/"><span data-lang="zh">葡萄酒活動</span><span data-lang="en">Wine Events</span></a>
+        <a href="/download/"><span data-lang="zh">下載 Yellow Grapes</span><span data-lang="en">Download<span class="long-label"> Yellow Grapes</span></span></a>
+      </nav>
       <button type="button" id="langToggle" hidden></button>
     </div>
   </header>
-  <main class="home frame" id="main">
-    <section class="intro" aria-labelledby="intro-title">
+  <main class="home" id="main">
+    <section class="intro frame" aria-labelledby="intro-title">
       <h1 id="intro-title"><span data-lang="zh">一張地圖，探索台灣的葡萄酒風景。</span><span data-lang="en">A guide to the wine bars and shops of Taiwan.</span></h1>
       <div class="downloads" id="download">
         <a href="https://apps.apple.com/app/id6784374207" data-store="ios">
@@ -52,11 +57,34 @@
           Google Play
         </a>
       </div>
+      <div class="intro-end">
+        <p class="credit label"><span data-lang="zh">TORSADE TECH 製作 | 2026</span><span data-lang="en">BY TORSADE TECH | 2026</span></p>
+        <a class="explore label" href="#wine-map">
+          <span data-lang="zh">往下探索</span><span data-lang="en">Explore</span>
+          <svg aria-hidden="true" width="16" height="24" viewBox="0 0 16 24" fill="none" stroke="currentColor">
+            <path d="M8 1v21m-6-6 6 6 6-6"/>
+          </svg>
+        </a>
+      </div>
     </section>
-    <p class="credit label">
-      <span data-lang="zh">Yellow Grapes · 第一版</span><span data-lang="en">Yellow Grapes · Edition 01</span><br>
-      <span data-lang="zh">由 Torsade Tech 出品</span><span data-lang="en">By Torsade Tech</span>
-    </p>
+    <section class="feature feature-map" id="wine-map" aria-labelledby="map-title">
+      <div class="feature-copy">
+        <p class="feature-label label"><span data-lang="zh">地圖</span><span data-lang="en">The map</span></p>
+        <h2 id="map-title"><span data-lang="zh">下一站，喝杯酒。</span><span data-lang="en">Find your next stop.</span></h2>
+        <p><span data-lang="zh">在地圖上找間順路的葡萄酒吧，坐下來喝一杯，或到附近的酒舖挑瓶酒帶回家。</span><span data-lang="en">Explore wine bars and shops along your route, whether you’re stopping for a glass or picking up a bottle to take home.</span></p>
+      </div>
+      <img src="/images/map-square.png" width="939" height="939" loading="lazy" decoding="async"
+           alt="Wine bars and shops along Taipei’s metro lines" data-alt-zh="台北捷運沿線的葡萄酒吧與酒舖">
+    </section>
+    <section class="feature feature-events" aria-labelledby="events-title">
+      <div class="feature-copy">
+        <p class="feature-label label"><span data-lang="zh">活動</span><span data-lang="en">Events</span></p>
+        <h2 id="events-title"><span data-lang="zh">附近有什麼品酒活動？</span><span data-lang="en">See what’s on nearby.</span></h2>
+        <p><span data-lang="zh">從品酒會到葡萄酒課程，打開地圖就能在店名下方看到活動名稱和日期。</span><span data-lang="en">Discover upcoming tastings and wine classes on the map. Look just below each venue’s name for event titles and dates.</span></p>
+      </div>
+      <img src="/images/map-events-long.png" width="1630" height="1217" loading="lazy" decoding="async"
+           alt="Tasting dates and classes listed under venues in Taipei" data-alt-zh="台北各店家名稱下方列出的品酒會與課程日期">
+    </section>
   </main>
   <footer class="site-footer">
     <div class="frame">
@@ -65,11 +93,14 @@
         <a href="/privacy"><span data-lang="zh">隱私權</span><span data-lang="en">Privacy</span></a>
         <a href="/terms"><span data-lang="zh">服務條款</span><span data-lang="en">Terms</span></a>
       </nav>
-      <section class="footer-column" id="contact" aria-labelledby="contact-title" tabindex="-1">
-        <h2 id="contact-title" class="label"><span data-lang="zh">聯絡我們</span><span data-lang="en">Contact</span></h2>
+      <section class="footer-column" aria-labelledby="follow-title">
+        <h2 id="follow-title" class="label"><span data-lang="zh">關注我們</span><span data-lang="en">Follow Us</span></h2>
         <a href="https://www.instagram.com/yellowgrapes.app/" target="_blank" rel="noopener noreferrer">Instagram</a>
         <a href="https://www.threads.com/@yellowgrapes.app" target="_blank" rel="noopener noreferrer">Threads</a>
-        <a href="mailto:support@yellow.grapes.com.tw">email</a>
+      </section>
+      <section class="footer-column" id="contact" aria-labelledby="contact-title">
+        <h2 id="contact-title" class="label"><span data-lang="zh">連絡我們</span><span data-lang="en">Contact Us</span></h2>
+        <a href="mailto:contact@grapes.com.tw">contact@grapes.com.tw</a>
       </section>
       <p class="copyright"><span data-lang="zh">版權所有</span><span data-lang="en">Copyright</span> © 2026 Torsade Technologies Company Limited</p>
     </div>

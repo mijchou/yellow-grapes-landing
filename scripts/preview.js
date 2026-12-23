@@ -5,7 +5,7 @@ const { readFile } = require('node:fs/promises');
 const { createServer } = require('node:http');
 const { extname, resolve } = require('node:path');
 const { publicFiles } = require('./assemble-site');
-const { pages } = require('./legal.config');
+const { pages, siteOrigin } = require('./legal.config');
 
 const types = {
   '.html': 'text/html; charset=utf-8',
@@ -21,11 +21,15 @@ const routes = new Map([
 for (const file of publicFiles) {
   routes.set('/' + file, file);
   if (file.endsWith('index.html')) {
-    routes.set('/' + file.slice(0, -'index.html'.length), file);
+    const directory = '/' + file.slice(0, -'index.html'.length);
+    routes.set(directory, file);
+    if (directory !== '/') routes.set(directory.slice(0, -1), file);
   }
 }
 for (const { path, outFile } of Object.values(pages)) {
   routes.set(path, outFile);
+  routes.set(path + '/', outFile);
+  routes.set(path + '/index.html', outFile);
   routes.set('/' + outFile, outFile);
 }
 
@@ -38,7 +42,12 @@ createServer(async (request, response) => {
     response.writeHead(200, { 'Content-Type': types[extname(file)] || 'text/plain', 'Cache-Control': 'no-store' });
     response.end(data);
   } catch (error) {
+    const policy = Object.values(pages).find(page => page.outFile === file);
+    if (policy && error.code === 'ENOENT') {
+      // A clean checkout may not have local Firestore snapshots yet.
+      return response.writeHead(302, { Location: siteOrigin + policy.path, 'Cache-Control': 'no-store' }).end();
+    }
     console.error(error.message);
-    response.writeHead(404).end('File missing. For the legal pages, run npm run build:legal.');
+    response.writeHead(404).end('File missing.');
   }
 }).listen(port, '127.0.0.1', () => console.log(`Preview at http://127.0.0.1:${port}/`));

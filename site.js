@@ -17,28 +17,52 @@
   applyLanguage();
   document.addEventListener('DOMContentLoaded', () => {
     const toggle = document.getElementById('langToggle');
-    function updateToggle() {
+    const images = document.querySelectorAll('img[data-alt-zh]');
+    function updateTranslations() {
       const toEnglish = language === 'zh';
       toggle.textContent = toEnglish ? 'EN' : '中';
       toggle.lang = toEnglish ? 'en' : 'zh-Hant';
       toggle.setAttribute('aria-label', toEnglish ? 'Switch to English' : '切換至繁體中文');
+      for (const image of images) {
+        image.dataset.altEn ||= image.alt;
+        image.alt = language === 'zh' ? image.dataset.altZh : image.dataset.altEn;
+      }
     }
 
-    updateToggle();
+    updateTranslations();
     toggle.hidden = false;
     toggle.addEventListener('click', () => {
       language = language === 'zh' ? 'en' : 'zh';
       applyLanguage();
-      updateToggle();
+      updateTranslations();
       try { localStorage.setItem('yg-lang', language); } catch { /* Keep the in-page choice. */ }
     });
 
     // Preserve the direct links if deployment settings are unavailable.
     const ios = window.YELLOW_GRAPES_IOS_APP_STORE_URL;
     const android = window.YELLOW_GRAPES_ANDROID_PLAY_STORE_URL;
-    const appleLink = document.querySelector('[data-store="ios"]');
-    const playLink = document.querySelector('[data-store="android"]');
-    if (appleLink && ios?.startsWith('https://apps.apple.com/')) appleLink.href = ios;
-    if (playLink && android?.startsWith('https://play.google.com/store/apps/details?')) playLink.href = android;
+    if (ios?.startsWith('https://apps.apple.com/')) {
+      for (const link of document.querySelectorAll('[data-store="ios"]')) link.href = ios;
+    }
+    if (android?.startsWith('https://play.google.com/store/apps/details?')) {
+      for (const link of document.querySelectorAll('[data-store="android"]')) link.href = android;
+    }
+
+    // On phones the copy can enter view well before its image.
+    const items = document.querySelectorAll('.feature-copy, .feature img');
+    if (!items.length || !window.IntersectionObserver ||
+        !window.matchMedia('(prefers-reduced-motion: no-preference)').matches) return;
+
+    const observer = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        entry.target.classList.remove('is-pending');
+        observer.unobserve(entry.target);
+      }
+    }, { rootMargin: '0px 0px -32px' });
+    for (const item of items) {
+      observer.observe(item);
+      item.classList.add('is-pending');
+    }
   });
 })();

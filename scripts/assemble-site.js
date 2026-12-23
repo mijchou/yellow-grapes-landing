@@ -2,12 +2,16 @@ const { cpSync, mkdirSync } = require('node:fs');
 const { resolve } = require('node:path');
 const { execFileSync } = require('node:child_process');
 const { build } = require('./build-store-config');
+const { pages } = require('./legal.config');
+const { headerPages, pageFiles } = require('./layout');
 
 const root = resolve(__dirname, '..');
 // Keep source artwork and build scripts out of the public site.
 const publicFiles = [
   'index.html', 'CNAME',
-  'site.js', 'dist/output.css', 'logo/app-icon.png', 'images/app-map.png',
+  ...headerPages.flatMap(pageFiles),
+  'site.js', 'dist/output.css', 'logo/app-icon.png',
+  'images/app-map.png', 'images/map-square.png', 'images/map-events-long.png',
   'fonts/urbanist-latin.woff2', 'fonts/OFL.txt',
   'manager-invite/index.html', 'manager-invite/redirect.js',
   'merchant/index.html', 'delete-account/index.html',
@@ -18,8 +22,11 @@ function assemble(output, env, legalDir = root) {
   for (const file of publicFiles) {
     cpSync(resolve(root, file), resolve(output, file));
   }
-  for (const file of ['privacy.html', 'terms.html']) {
-    cpSync(resolve(legalDir, file), resolve(output, file));
+  for (const { path, outFile } of Object.values(pages)) {
+    const source = resolve(legalDir, outFile);
+    cpSync(source, resolve(output, outFile));
+    // Keep the canonical URLs and serve bookmarks that include a trailing slash.
+    cpSync(source, resolve(output, path.slice(1), 'index.html'));
   }
   build(output, env);
   execFileSync(process.execPath, [

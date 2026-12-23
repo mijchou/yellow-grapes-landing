@@ -110,9 +110,22 @@ test('assembled artifact contains merchant fallback, assets, and empty store con
   assert.ok(fs.existsSync(path.join(directory, 'dist/output.css')));
   assert.ok(fs.existsSync(path.join(directory, 'fonts/urbanist-latin.woff2')));
   assert.ok(fs.existsSync(path.join(directory, 'fonts/OFL.txt')));
-  assert.deepEqual(fs.readdirSync(path.join(directory, 'images')), ['app-map.png']);
-  assert.equal(fs.readFileSync(path.join(directory, 'terms.html'), 'utf8'), 'terms');
-  assert.equal(fs.readFileSync(path.join(directory, 'privacy.html'), 'utf8'), 'privacy');
+  assert.deepEqual(fs.readdirSync(path.join(directory, 'images')).sort(), [
+    'app-map.png', 'map-events-long.png', 'map-square.png',
+  ]);
+  for (const route of ['terms', 'privacy']) {
+    assert.equal(fs.readFileSync(path.join(directory, route + '.html'), 'utf8'), route);
+    assert.equal(fs.readFileSync(path.join(directory, route, 'index.html'), 'utf8'), route);
+  }
+  const read = file => fs.readFileSync(path.join(directory, file), 'utf8');
+  for (const file of ['index.html', 'download/index.html', 'creator-column/index.html']) {
+    assert.ok(read(file).includes('href="https://events.grapes.com.tw/"'), file);
+  }
+  for (const alias of ['monthly-events', 'wine-events']) {
+    assert.ok(read(alias+'/index.html').includes('content="0; url=https://events.grapes.com.tw/"'));
+  }
   assert.ok(fs.existsSync(path.join(directory, '.well-known/apple-app-site-association')));
-  assert.equal(fs.existsSync(path.join(directory, 'scripts')), false);
+  for (const name of ['about', 'events', 'scripts']) {
+    assert.equal(fs.existsSync(path.join(directory, name)), false);
+  }
 });

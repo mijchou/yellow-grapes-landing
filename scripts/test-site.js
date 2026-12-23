@@ -5,11 +5,13 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
-const { renderHome } = require('./build-home');
+const { renderHome, renderHeaderPage } = require('./build-home');
+const { headerPages, pageFiles } = require('./layout');
 const { renderPage, parseDoc } = require('./build-legal');
 const { pages } = require('./legal.config');
 
 const home = renderHome();
+const navigationPages = headerPages.map(renderHeaderPage);
 const source = name => fs.readFileSync(path.join(__dirname, '..', name), 'utf8');
 
 function documentWith(zh, en) {
@@ -26,38 +28,88 @@ function documentWith(zh, en) {
 const chinese = [{ title: '說明', body: '第一段。' }];
 const english = [{ title: 'Policy & scope', body: 'First paragraph.\n\n## Detail\nA < B\nNext line.' }];
 
-test('the tracked homepage is current and has one responsive set of links', () => {
+test('the homepage has working store links in the masthead and hero', () => {
   assert.equal(home, source('index.html'));
   assert.doesNotMatch(home, /<form|<template|script\.google\.com|#waitlist|href="#map"/);
   assert.match(home, /<!-- @ios-smart-app-banner -->/);
   for (const url of [
     'https://apps.apple.com/app/id6784374207',
     'https://play.google.com/store/apps/details?id=tw.com.grapes.yellow',
-  ]) assert.equal(home.split(`href="${url}"`).length, 2, url);
+  ]) assert.equal(home.split(`href="${url}"`).length, 3, url);
   assert.doesNotMatch(home, /<h1[^>]*>Yellow Grapes/i);
-  assert.match(home, /由 Torsade Tech 出品/);
+  assert.doesNotMatch(home, /第一版|Edition 01/);
 });
 
-test('the footer groups policies and contact links, with Home on the header wordmark only', () => {
+test('the map and events follow the hero with bilingual text before each image', () => {
+  const [intro, map, events] = home.split('</section>');
+  assert.match(intro, /id="download"/);
+  assert.match(intro, /class="credit label"><span data-lang="zh">TORSADE TECH 製作 \| 2026<\/span><span data-lang="en">BY TORSADE TECH \| 2026<\/span><\/p>/);
+  assert.match(intro, /href="#wine-map">\s*<span data-lang="zh">往下探索<\/span><span data-lang="en">Explore<\/span>\s*<svg/);
+  assert.match(map, /id="wine-map"/);
+  assert.match(events, /width="1630" height="1217"/);
+  for (const [section, image] of [[map, 'map-square.png'], [events, 'map-events-long.png']]) {
+    assert.match(section, /<h2[^>]*><span data-lang="zh">[^<]+<\/span><span data-lang="en">[^<]+<\/span><\/h2>/);
+    assert.match(section, /<p><span data-lang="zh">[^<]+<\/span><span data-lang="en">[^<]+<\/span><\/p>/);
+    assert.ok(section.indexOf(`<img src="/images/${image}"`) > section.lastIndexOf('</p>'));
+    assert.match(section, /alt="[^"]+" data-alt-zh="[^"]+"/);
+  }
+});
+
+test('header destinations and aliases have current bilingual pages', () => {
+  for (const [index, page] of headerPages.entries()) {
+    const html = navigationPages[index];
+    for (const file of pageFiles(page)) assert.equal(html, source(file));
+    if (page.destination) {
+      assert.match(html, /http-equiv="refresh" content="0; url=https:\/\/events\.grapes\.com\.tw\/"/);
+      assert.doesNotMatch(html, /Coming soon/);
+      continue;
+    }
+    assert.ok(html.includes(`rel="canonical" href="https://yellow.grapes.com.tw${page.path}"`));
+    assert.ok(html.includes(`href="${page.path}" aria-current="page"`));
+    assert.doesNotMatch(html, /<h1/);
+    if (page.path === '/download/') {
+      assert.match(html, /<main[\s\S]*data-store="ios"[\s\S]*data-store="android"/);
+      assert.doesNotMatch(html, /即將推出|Coming soon|noindex/);
+    } else {
+      assert.match(html, /即將推出[\s\S]*Coming soon/);
+    }
+  }
+});
+
+test('all pages share the masthead switch, navigation and separate social and contact links', () => {
   const policies = Object.values(pages).map(page => renderPage(page, documentWith(chinese, english)));
-  for (const html of [home, ...policies]) {
+  for (const html of [home, ...navigationPages.filter((_, i) => !headerPages[i].destination), ...policies]) {
     const [content, footer] = html.split('<footer');
-    assert.match(content, /<header[^>]*>[\s\S]*href="#contact"[\s\S]*<\/header>/);
+    const header = content.match(/<header[^>]*>([\s\S]*?)<\/header>/)[1];
+    assert.match(header, /class="platforms".*data-store="ios">iOS<\/a> \/ <a .*data-store="android">Android<\/a>/);
+    assert.match(header, /<nav class="header-links">[\s\S]*<\/nav>\s*<button[^>]*id="langToggle"/);
+    assert.doesNotMatch(header, /#contact|每月活動|Monthly Events|關於我們|\/about\//);
+    assert.deepEqual([...header.matchAll(/href="([^"]+)"/g)].map(match => match[1]),
+      ['/', 'https://apps.apple.com/app/id6784374207', 'https://play.google.com/store/apps/details?id=tw.com.grapes.yellow',
+        '/creator-column/', 'https://events.grapes.com.tw/', '/download/']);
+    assert.match(header, /href="\/creator-column\/"[^>]*>.*創作者專欄.*Creator’s Column/);
+    assert.match(header, /href="https:\/\/events\.grapes\.com\.tw\/"[^>]*>.*葡萄酒活動.*Wine Events/);
+    assert.match(header, /href="\/download\/"[^>]*>.*下載 Yellow Grapes.*Download<span class="long-label"> Yellow Grapes/);
     assert.doesNotMatch(content, /id="contact"/);
     assert.doesNotMatch(footer, /href="\/"/);
     const nav = footer.match(/<nav[^>]*>([\s\S]*?)<\/nav>/)[1];
     assert.match(nav, /政策與條款[\s\S]*Policies/);
     assert.match(nav, /href="\/privacy"[\s\S]*href="\/terms"/);
-    const contact = footer.match(/<section[^>]*id="contact"[^>]*tabindex="-1"[^>]*>([\s\S]*?)<\/section>/)[1];
-    assert.match(contact, /聯絡我們[\s\S]*Contact[\s\S]*>Instagram<[\s\S]*>Threads<[\s\S]*>email</);
+    const follow = footer.match(/<section[^>]*aria-labelledby="follow-title"[^>]*>([\s\S]*?)<\/section>/)[1];
+    const contact = footer.match(/<section[^>]*id="contact"[^>]*>([\s\S]*?)<\/section>/)[1];
+    assert.ok(footer.indexOf(follow) < footer.indexOf(contact));
+    assert.match(follow, /關注我們.*Follow Us/);
+    assert.match(contact, /連絡我們.*Contact Us/);
+    const email = 'contact@grapes.com.tw';
+    assert.ok(contact.includes(`href="mailto:${email}">${email}</a>`));
+    assert.doesNotMatch(follow, /mailto:/);
     for (const [url, label] of [
-      ['mailto:support@yellow.grapes.com.tw', 'email'],
       ['https://www.instagram.com/yellowgrapes.app/', 'Instagram'],
       ['https://www.threads.com/@yellowgrapes.app', 'Threads'],
     ]) {
       assert.equal(html.split(`href="${url}"`).length, 2, url);
-      assert.ok(contact.includes(`href="${url}"`));
-      assert.ok(contact.includes(`>${label}</a>`));
+      assert.ok(follow.includes(`href="${url}"`));
+      assert.ok(follow.includes(`>${label}</a>`));
     }
   }
 });
@@ -94,18 +146,19 @@ test('an unavailable translation has a notice, and a blank policy fails the buil
 });
 
 // Run the small browser script offline, with just the controls it uses.
-function openPage({ saved, available = 'zh en', stores = {} } = {}) {
+function openPage({ saved, available = 'zh en', stores = {}, images = [] } = {}) {
   const root = { dataset: { languages: available } };
   const toggle = { setAttribute() {}, addEventListener(_, fn) { this.click = fn; } };
   const elements = {
     title: { dataset: { en: 'Terms', zh: '服務條款' } },
-    '[data-store="ios"]': { href: 'default-ios' },
-    '[data-store="android"]': { href: 'default-android' },
+    '[data-store="ios"]': [{ href: 'default-ios' }, { href: 'default-ios' }],
+    '[data-store="android"]': [{ href: 'default-android' }, { href: 'default-android' }],
   };
   const document = {
     documentElement: root,
     getElementById: () => toggle,
     querySelector: key => elements[key],
+    querySelectorAll: key => key === 'img[data-alt-zh]' ? images : elements[key] || [],
     addEventListener: (_, fn) => fn(),
   };
   const localStorage = {
@@ -131,6 +184,16 @@ test('a missing translation falls back without overwriting the previous language
   assert.equal(both.root.lang, 'zh-Hant');
 });
 
+test('map image descriptions follow the saved language and language switch', () => {
+  const image = { alt: 'Wine bars', dataset: { altZh: '葡萄酒吧' } };
+  const { toggle } = openPage({ saved: 'zh', images: [image] });
+  assert.equal(image.alt, '葡萄酒吧');
+  toggle.click();
+  assert.equal(image.alt, 'Wine bars');
+  toggle.click();
+  assert.equal(image.alt, '葡萄酒吧');
+});
+
 test('both configured listings override their respective fallback URLs', () => {
   const ios = 'https://apps.apple.com/tw/app/id6784374207';
   const android = 'https://play.google.com/store/apps/details?id=tw.com.grapes.yellow&hl=en';
@@ -138,9 +201,9 @@ test('both configured listings override their respective fallback URLs', () => {
     YELLOW_GRAPES_IOS_APP_STORE_URL: ios,
     YELLOW_GRAPES_ANDROID_PLAY_STORE_URL: android,
   } });
-  assert.equal(elements['[data-store="ios"]'].href, ios);
-  assert.equal(elements['[data-store="android"]'].href, android);
+  for (const link of elements['[data-store="ios"]']) assert.equal(link.href, ios);
+  for (const link of elements['[data-store="android"]']) assert.equal(link.href, android);
   const fallback = openPage();
-  assert.equal(fallback.elements['[data-store="ios"]'].href, 'default-ios');
-  assert.equal(fallback.elements['[data-store="android"]'].href, 'default-android');
+  for (const link of fallback.elements['[data-store="ios"]']) assert.equal(link.href, 'default-ios');
+  for (const link of fallback.elements['[data-store="android"]']) assert.equal(link.href, 'default-android');
 });
