@@ -228,6 +228,30 @@ html[lang="zh-Hant"] .intro h1 {
   min-height: 2.75rem;
   text-align: right;
 }
+@media (width < 36rem) {
+  .intro-end {
+    grid-template-columns: 1fr auto;
+    align-items: center;
+  }
+  .credit {
+    justify-self: start;
+    text-align: left;
+    letter-spacing: .09em;
+  }
+  .explore {
+    display: flex;
+    gap: .625rem;
+    white-space: nowrap;
+    letter-spacing: .15em;
+  }
+  .explore svg {
+    width: 12px;
+    height: 20px;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .explore path { transform: scaleX(.85); transform-origin: center; }
+}
 @media (min-width: 36rem) {
   .intro-end {
     grid-template-columns: 1fr auto 1fr;
