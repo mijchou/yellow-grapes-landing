@@ -15,6 +15,7 @@ const publicFiles = [
   'fonts/urbanist-latin.woff2', 'fonts/OFL.txt',
   'manager-invite/index.html', 'manager-invite/redirect.js',
   'merchant/index.html', 'delete-account/index.html',
+  'map/events/index.html', 'map/events/redirect.js',
 ];
 
 function assemble(output, env, legalDir = root) {

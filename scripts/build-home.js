@@ -82,6 +82,22 @@ function renderHome() {
   return layout({ path: '/', title, description, head, main, languages: ['zh', 'en'], initial: 'en' });
 }
 
+function renderEventMap() {
+  return layout({
+    path: '/map/events/',
+    title: { zh: '活動地圖 — Yellow Grapes', en: 'Event map — Yellow Grapes' },
+    description: 'Open the Yellow Grapes event map.',
+    head: '  <meta name="robots" content="noindex">\n  <script defer src="/map/events/redirect.js"></script>',
+    languages: ['zh','en'], initial: 'zh',
+    main: `  <main id="main" class="frame page-intro">
+      <h1>${copy('在 Yellow Grapes 查看活動地圖', 'Open the event map in Yellow Grapes')}</h1>
+      <p>${copy('安裝或更新後，請回到葡萄酒活動頁面，再點一次「查看地圖」。', 'After installing or updating the app, return to Wine Events and tap “View map” again.')}</p>
+      ${downloads}
+      <a href="https://events.grapes.com.tw/">${copy('返回葡萄酒活動','Back to Wine Events')}</a>
+    </main>`,
+  });
+}
+
 function renderHeaderPage(page) {
   if (page.destination) {
     return `<!doctype html>
@@ -112,6 +128,7 @@ function renderHeaderPage(page) {
 
 if (require.main === module) {
   fs.writeFileSync(path.join(__dirname, '../index.html'), renderHome());
+  fs.writeFileSync(path.join(__dirname, '../map/events/index.html'), renderEventMap());
   for (const page of headerPages) {
     const html = renderHeaderPage(page);
     for (const file of pageFiles(page)) {
@@ -122,4 +139,4 @@ if (require.main === module) {
   }
 }
 
-module.exports = { renderHome, renderHeaderPage };
+module.exports = { renderHome, renderHeaderPage, renderEventMap };

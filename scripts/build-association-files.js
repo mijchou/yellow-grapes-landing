@@ -22,6 +22,7 @@ const aasa = {
       components: [
         { '/': '/merchant/*', comment: 'Yellow Grapes merchant links' },
         { '/': '/manager-invite/*', comment: 'Yellow Grapes manager invitation links' },
+        { '/': '/map/events/', comment: 'Open the map with the events filter on' },
       ],
     }],
   },
