@@ -46,6 +46,10 @@ test('the map and events follow the hero with bilingual text before each image',
   assert.match(intro, /class="credit label"><span data-lang="zh">TORSADE TECH 製作 \| 2026<\/span><span data-lang="en">BY TORSADE TECH \| 2026<\/span><\/p>/);
   assert.match(intro, /href="#wine-map">\s*<span data-lang="zh">往下探索<\/span><span data-lang="en">Explore<\/span>\s*<svg/);
   assert.match(map, /id="wine-map"/);
+  assert.match(map, /走吧！輕鬆喝一杯。/);
+  assert.match(map, /在地圖上找地方坐下來喝杯酒、吃頓飯，或挑瓶酒帶回家。/);
+  assert.match(events, /最近有什麼葡萄酒活動？/);
+  assert.match(events, /參加活動認識葡萄酒、認識新朋友，一起度過愉快的週末下午。/);
   assert.match(events, /width="1630" height="1217"/);
   for (const [section, image] of [[map, 'map-square.png'], [events, 'map-events-long.png']]) {
     assert.match(section, /<h2[^>]*><span data-lang="zh">[^<]+<\/span><span data-lang="en">[^<]+<\/span><\/h2>/);
@@ -67,12 +71,7 @@ test('header destinations and aliases have current bilingual pages', () => {
     assert.ok(html.includes(`rel="canonical" href="https://yellow.grapes.com.tw${page.path}"`));
     assert.ok(html.includes(`href="${page.path}" aria-current="page"`));
     assert.doesNotMatch(html, /<h1/);
-    if (page.path === '/download/') {
-      assert.match(html, /<main[\s\S]*data-store="ios"[\s\S]*data-store="android"/);
-      assert.doesNotMatch(html, /即將推出|Coming soon|noindex/);
-    } else {
-      assert.match(html, /即將推出[\s\S]*Coming soon/);
-    }
+    assert.match(html, /<main[^>]*>\s*<p class="label">.*即將推出，敬請期待。.*Coming soon.*<\/p>\s*<\/main>/);
   }
 });
 
@@ -83,13 +82,13 @@ test('all pages share the masthead switch, navigation and separate social and co
     const header = content.match(/<header[^>]*>([\s\S]*?)<\/header>/)[1];
     assert.match(header, /class="platforms".*data-store="ios">iOS<\/a> \/ <a .*data-store="android">Android<\/a>/);
     assert.match(header, /<nav class="header-links">[\s\S]*<\/nav>\s*<button[^>]*id="langToggle"/);
-    assert.doesNotMatch(header, /#contact|每月活動|Monthly Events|關於我們|\/about\//);
+    assert.doesNotMatch(header, /#contact|每月活動|Monthly Events|下載 Yellow Grapes|\/download\//);
     assert.deepEqual([...header.matchAll(/href="([^"]+)"/g)].map(match => match[1]),
       ['/', 'https://apps.apple.com/app/id6784374207', 'https://play.google.com/store/apps/details?id=tw.com.grapes.yellow',
-        '/creator-column/', 'https://events.grapes.com.tw/', '/download/']);
+        '/creator-column/', 'https://events.grapes.com.tw/', '/about/']);
     assert.match(header, /href="\/creator-column\/"[^>]*>.*創作者專欄.*Creator’s Column/);
     assert.match(header, /href="https:\/\/events\.grapes\.com\.tw\/"[^>]*>.*葡萄酒活動.*Wine Events/);
-    assert.match(header, /href="\/download\/"[^>]*>.*下載 Yellow Grapes.*Download<span class="long-label"> Yellow Grapes/);
+    assert.match(header, /href="\/about\/"[^>]*>.*關於我們.*About Us/);
     assert.doesNotMatch(content, /id="contact"/);
     assert.doesNotMatch(footer, /href="\/"/);
     const nav = footer.match(/<nav[^>]*>([\s\S]*?)<\/nav>/)[1];

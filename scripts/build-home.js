@@ -55,10 +55,10 @@ const main = `  <main class="home" id="main">
     <section class="feature feature-map" id="wine-map" aria-labelledby="map-title">
       <div class="feature-copy">
         <p class="feature-label label">${copy('地圖', 'The map')}</p>
-        <h2 id="map-title">${copy('下一站，喝杯酒。', 'Find your next stop.')}</h2>
+        <h2 id="map-title">${copy('走吧！輕鬆喝一杯。', 'Let’s go for a glass of wine.')}</h2>
         <p>${copy(
-          '在地圖上找間順路的葡萄酒吧，坐下來喝一杯，或到附近的酒舖挑瓶酒帶回家。',
-          'Explore wine bars and shops along your route, whether you’re stopping for a glass or picking up a bottle to take home.',
+          '在地圖上找地方坐下來喝杯酒、吃頓飯，或挑瓶酒帶回家。',
+          'Use the map to find a spot for a glass of wine, sit down for a meal or pick up a bottle to take home.',
         )}</p>
       </div>
       <img src="/images/map-square.png" width="939" height="939" loading="lazy" decoding="async"
@@ -67,10 +67,10 @@ const main = `  <main class="home" id="main">
     <section class="feature feature-events" aria-labelledby="events-title">
       <div class="feature-copy">
         <p class="feature-label label">${copy('活動', 'Events')}</p>
-        <h2 id="events-title">${copy('附近有什麼品酒活動？', 'See what’s on nearby.')}</h2>
+        <h2 id="events-title">${copy('最近有什麼葡萄酒活動？', 'What wine events are coming up?')}</h2>
         <p>${copy(
-          '從品酒會到葡萄酒課程，打開地圖就能在店名下方看到活動名稱和日期。',
-          'Discover upcoming tastings and wine classes on the map. Look just below each venue’s name for event titles and dates.',
+          '參加活動認識葡萄酒、認識新朋友，一起度過愉快的週末下午。',
+          'Spend a weekend afternoon learning about wine and making new friends at a tasting.',
         )}</p>
       </div>
       <img src="/images/map-events-long.png" width="1630" height="1217" loading="lazy" decoding="async"
@@ -97,21 +97,15 @@ function renderHeaderPage(page) {
 </html>
 `;
   }
-  const download = page.path === '/download/';
-  const content = download
-    ? `<img class="download-icon" src="/logo/app-icon.png" width="96" height="96" alt="">
-    <p class="download-intro">${copy('用手機探索台灣的葡萄酒地圖。', 'Explore Taiwan’s wine map on your phone.')}</p>
-    ${downloads}`
-    : `<p class="label">${copy('即將推出，敬請期待。', 'Coming soon')}</p>`;
   return layout({
     path: page.path,
-    title: download ? page : { zh: `${page.zh} — Yellow Grapes`, en: `${page.en} — Yellow Grapes` },
-    description: download ? description : `${page.en} from Yellow Grapes. Coming soon.`,
-    head: download ? '' : '  <meta name="robots" content="noindex">',
+    title: { zh: `${page.zh} — Yellow Grapes`, en: `${page.en} — Yellow Grapes` },
+    description: `${page.en} from Yellow Grapes. Coming soon.`,
+    head: '  <meta name="robots" content="noindex">',
     languages: ['zh', 'en'],
     initial: 'en',
     main: `  <main class="page-intro frame" id="main">
-    ${content}
+    <p class="label">${copy('即將推出，敬請期待。', 'Coming soon')}</p>
   </main>`,
   });
 }

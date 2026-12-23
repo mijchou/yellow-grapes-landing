@@ -12,7 +12,7 @@ The homepage and tests work without Firebase credentials. For a full preview, `n
 
 | Change | Source |
 | --- | --- |
-| Homepage, map sections, downloads, creator column and event redirects | [scripts/build-home.js](scripts/build-home.js) |
+| Homepage, map sections, placeholder pages and event redirects | [scripts/build-home.js](scripts/build-home.js) |
 | Header, footer, contact links, icons and shared page structure | [scripts/layout.js](scripts/layout.js) |
 | Colors, type, spacing and responsive layout | [src/input.css](src/input.css) |
 | Urbanist variable font and its SIL Open Font License | [fonts](fonts/) |
@@ -23,7 +23,7 @@ The homepage and tests work without Firebase credentials. For a full preview, `n
 
 Use `copy('繁體中文', 'English')` in the templates for short translated labels. The browser remembers an explicit language selection in `yg-lang`. A policy with one available language opens in that language and preserves the visitor's preference.
 
-Run `npm run build` after editing the homepage, shared layout or CSS. Keep the generated `index.html`, `download/index.html`, `creator-column/index.html`, `wine-events/index.html`, `monthly-events/index.html` and `dist/output.css` in sync with their sources. Both event paths forward existing bookmarks to [Wine Events](https://events.grapes.com.tw/). Use `npm run watch` for CSS editing. For changes to the shared layout or policy template, `npm run build:all` also regenerates both policies.
+Run `npm run build` after editing the homepage, shared layout or CSS. Keep the generated `index.html`, `about/index.html`, `creator-column/index.html`, `wine-events/index.html`, `monthly-events/index.html` and `dist/output.css` in sync with their sources. Both event paths forward existing bookmarks to [Wine Events](https://events.grapes.com.tw/). Use `npm run watch` for CSS editing. For changes to the shared layout or policy template, `npm run build:all` also regenerates both policies.
 
 ## Before publishing
 

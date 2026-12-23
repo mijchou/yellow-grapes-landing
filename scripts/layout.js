@@ -24,7 +24,7 @@ const eventSite = 'https://events.grapes.com.tw/';
 const headerPages = [
   { path: '/creator-column/', zh: '創作者專欄', en: 'Creator’s Column' },
   { path: '/wine-events/', zh: '葡萄酒活動', en: 'Wine Events', destination: eventSite, aliases: ['/monthly-events/'] },
-  { path: '/download/', zh: '下載 Yellow Grapes', en: 'Download Yellow Grapes', shortEn: 'Download' },
+  { path: '/about/', zh: '關於我們', en: 'About Us' },
 ];
 
 function pageFiles({ path, aliases = [] }) {
@@ -37,13 +37,10 @@ const policies = [
 ];
 
 function links(items, path, landingBase) {
-  return items.map(({ path: url, zh, en, shortEn, destination }) => {
+  return items.map(({ path: url, zh, en, destination }) => {
     const current = path === url ? ' aria-current="page"' : '';
     const href = destination ? (landingBase ? '/' : destination) : landingBase + url;
-    const label = shortEn
-      ? `<span data-lang="zh">${escapeHtml(zh)}</span><span data-lang="en">${escapeHtml(shortEn)}<span class="long-label">${escapeHtml(en.slice(shortEn.length))}</span></span>`
-      : copy(zh, en);
-    return `        <a href="${href}"${current}>${label}</a>`;
+    return `        <a href="${href}"${current}>${copy(zh, en)}</a>`;
   }).join('\n');
 }
 
