@@ -111,6 +111,16 @@ async function follow(search, crypto = webcrypto) {
 const sample = '?id=2394804604858983442&event=BnrmOwc9g8JxPlqyeeI1';
 const published = 'https://events.grapes.com.tw/event/2216fc8ac9c08af7bfde530a/';
 
+test('guide merchant links offer a safe way back without redirecting', async () => {
+  const result = await follow('?id=shop&guide=taipei-wine-bars');
+  assert.equal(result.webOption.hidden, false);
+  assert.equal(result.eventPage.href, '/guides/taipei-wine-bars/');
+  assert.deepEqual(result.destinations, []);
+  for (const query of ['guide=..', 'guide=https://other.test/', 'guide=a&guide=b']) {
+    assert.equal((await follow('?id=shop&' + query)).webOption.hidden, true);
+  }
+});
+
 test('existing event shares replace the fallback with the published event URL', async () => {
   const result = await follow(sample);
   assert.deepEqual(result.destinations, [published]);
@@ -182,7 +192,7 @@ test('assembled artifact contains merchant fallback, assets, and empty store con
     assert.equal(fs.readFileSync(path.join(directory, route, 'index.html'), 'utf8'), route);
   }
   const read = file => fs.readFileSync(path.join(directory, file), 'utf8');
-  for (const file of ['index.html', 'about/index.html', 'creator-column/index.html']) {
+  for (const file of ['index.html', 'about/index.html', 'guides/index.html']) {
     assert.ok(read(file).includes('href="https://events.grapes.com.tw/"'), file);
   }
   for (const alias of ['monthly-events', 'wine-events']) {

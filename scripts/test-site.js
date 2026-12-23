@@ -70,6 +70,11 @@ test('header destinations and aliases have current bilingual pages', () => {
     }
     assert.ok(html.includes(`rel="canonical" href="https://yellow.grapes.com.tw${page.path}"`));
     assert.ok(html.includes(`href="${page.path}" aria-current="page"`));
+    if (page.path === '/guides/') {
+      assert.match(html, /<h1>.*選店指南.*Guides/);
+      assert.match(source('creator-column/index.html'), /content="0; url=\/guides\/"/);
+      continue;
+    }
     assert.doesNotMatch(html, /<h1/);
     assert.match(html, /<main[^>]*>\s*<p class="label">.*即將推出，敬請期待。.*Coming soon.*<\/p>\s*<\/main>/);
   }
@@ -85,8 +90,8 @@ test('all pages share the masthead switch, navigation and separate social and co
     assert.doesNotMatch(header, /#contact|每月活動|Monthly Events|下載 Yellow Grapes|\/download\//);
     assert.deepEqual([...header.matchAll(/href="([^"]+)"/g)].map(match => match[1]),
       ['/', 'https://apps.apple.com/app/id6784374207', 'https://play.google.com/store/apps/details?id=tw.com.grapes.yellow',
-        '/creator-column/', 'https://events.grapes.com.tw/', '/about/']);
-    assert.match(header, /href="\/creator-column\/"[^>]*>.*創作者專欄.*Creator’s Column/);
+        '/guides/', 'https://events.grapes.com.tw/', '/about/']);
+    assert.match(header, /href="\/guides\/"[^>]*>.*選店指南.*Guides/);
     assert.match(header, /href="https:\/\/events\.grapes\.com\.tw\/"[^>]*>.*葡萄酒活動.*Wine Events/);
     assert.match(header, /href="\/about\/"[^>]*>.*關於我們.*About Us/);
     assert.doesNotMatch(content, /id="contact"/);

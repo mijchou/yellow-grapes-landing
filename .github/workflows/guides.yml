@@ -1,0 +1,28 @@
+name: Test guide publication
+on:
+  push:
+    paths:
+      - 'guides/**'
+      - 'guide-service/**'
+      - 'scripts/**'
+      - 'site.js'
+      - 'dist/output.css'
+      - 'firebase.json'
+      - '.github/workflows/guides.yml'
+      - '.github/workflows/deploy.yml'
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  guides:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: guide-service/package-lock.json
+      - run: npm ci --prefix guide-service
+      - run: npm run test:guides
+      - run: node -e "require('./guide-service')"

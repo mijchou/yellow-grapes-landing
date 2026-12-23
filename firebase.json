@@ -5,5 +5,19 @@
     "runtime": "nodejs22",
     "ignore": ["node_modules", ".git", "test", "preview.js", "audit.js", "operator.js", "README.md", "prepare-assets.js", ".env*", "*.log"],
     "predeploy": ["node \"$RESOURCE_DIR/prepare-assets.js\""]
-  }]
+  },{
+    "source": "guide-service",
+    "codebase": "guides",
+    "runtime": "nodejs22",
+    "ignore": ["node_modules",".git","test","prepare.js",".env*","*.log"],
+    "predeploy": ["node \"$RESOURCE_DIR/prepare.js\""]
+  }],
+  "hosting": {
+    "site": "yellow-grapes-links",
+    "public": "guide-links/public",
+    "predeploy": ["node scripts/build-guide-links.js"],
+    "ignore": ["firebase.json","**/node_modules/**"],
+    "appAssociation": "NONE",
+    "headers": [{"source": "/.well-known/**","headers":[{"key":"Content-Type","value":"application/json"}]}]
+  }
 }

@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="referrer" content="no-referrer" />
     <meta name="robots" content="noindex, follow" />
-    <meta name="theme-color" content="#faf9f5" />
+    <meta name="theme-color" content="#f7f4ea" />
     <title>在 Yellow Grapes 查看這間店</title>
     <meta
       name="description"
@@ -25,7 +25,7 @@
       :root {
         color-scheme: light;
         font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-        background: #faf9f5;
+        background: #f7f4ea;
         color: #1a1814;
       }
       * { box-sizing: border-box; }
@@ -35,9 +35,7 @@
         display: grid;
         place-items: center;
         padding: 32px 20px;
-        background:
-          radial-gradient(circle at 50% 0%, rgba(245, 230, 190, .75), transparent 44%),
-          #faf9f5;
+        background: #f7f4ea;
       }
       main {
         width: min(440px, 100%);
@@ -160,6 +158,15 @@
         }
         const host = readId('id');
         const event = readId('event');
+        const guide = readId('guide');
+        if (host && !params.has('event') && guide && guide.length <= 80 &&
+            /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(guide)) {
+          const back = document.getElementById('eventPage');
+          back.href = '/guides/' + guide + '/';
+          back.textContent = '← 回到選店指南 · Back to the guide';
+          document.getElementById('webOption').hidden = false;
+          return;
+        }
         if (!host || !event) return;
 
         // The OS has already had its chance to open the app. An explicit

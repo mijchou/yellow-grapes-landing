@@ -99,6 +99,7 @@ function renderEventMap() {
 }
 
 function renderHeaderPage(page) {
+  if (page.path === '/guides/') return require('./guides').collection([]);
   if (page.destination) {
     return `<!doctype html>
 <html lang="zh-Hant">
@@ -107,6 +108,7 @@ function renderHeaderPage(page) {
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>${page.zh} · ${page.en} — Yellow Grapes</title>
   <link rel="canonical" href="${page.destination}">
+  <style>html { background: #f7f4ea; color: #383839 }</style>
   <meta http-equiv="refresh" content="0; url=${page.destination}">
 </head>
 <body><a href="${page.destination}">${page.zh} · ${page.en} →</a></body>
@@ -127,6 +129,22 @@ function renderHeaderPage(page) {
 }
 
 if (require.main === module) {
+  // New guide slugs resolve here until the next static Pages snapshot.
+  fs.writeFileSync(path.join(__dirname, '../404.html'), layout({
+    path:'/404.html',languages:['zh','en'],initial:'zh',
+    title:{zh:'找不到頁面 — Yellow Grapes',en:'Page unavailable — Yellow Grapes'},
+    description:'Yellow Grapes',
+    head:'  <meta name="robots" content="noindex">\n  <link rel="stylesheet" href="/guides/guides.css">\n  <script defer src="/guides/reader.js"></script>',
+    main:`<main id="main" class="guide-index" data-missing>
+    <section class="guide-empty">
+      <p>${copy('這個頁面目前無法瀏覽。','This page is unavailable.')}</p>
+      <a href="/guides/">← ${copy('選店指南','Guides')}</a>　 <a href="/">${copy('首頁','Home')}</a>
+    </section></main>`,
+  }));
+
+  fs.writeFileSync(path.join(__dirname, '../creator-column/index.html'), renderHeaderPage({
+    zh: '選店指南', en: 'Guides', destination: '/guides/',
+  }));
   fs.writeFileSync(path.join(__dirname, '../index.html'), renderHome());
   fs.writeFileSync(path.join(__dirname, '../map/events/index.html'), renderEventMap());
   for (const page of headerPages) {

@@ -22,7 +22,7 @@ const stores = {
 };
 const eventSite = 'https://events.grapes.com.tw/';
 const headerPages = [
-  { path: '/creator-column/', zh: '創作者專欄', en: 'Creator’s Column' },
+  { path: '/guides/', zh: '選店指南', en: 'Guides' },
   { path: '/wine-events/', zh: '葡萄酒活動', en: 'Wine Events', destination: eventSite, aliases: ['/monthly-events/'] },
   { path: '/about/', zh: '關於我們', en: 'About Us' },
 ];
@@ -38,7 +38,7 @@ const policies = [
 
 function links(items, path, landingBase) {
   return items.map(({ path: url, zh, en, destination }) => {
-    const current = path === url ? ' aria-current="page"' : '';
+    const current = path === url || (url === '/guides/' && path.startsWith(url)) ? ' aria-current="page"' : '';
     const href = destination ? (landingBase ? '/' : destination) : landingBase + url;
     return `        <a href="${href}"${current}>${copy(zh, en)}</a>`;
   }).join('\n');

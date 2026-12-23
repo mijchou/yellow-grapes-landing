@@ -21,3 +21,9 @@ yellow-grapes-prod-firebase-adminsdk-*.json
 /events/.env*
 /.firebase/
 /firebase-debug*.log
+/guide-service/shared/
+/guide-service/.env*
+/guide-service/.secret*
+/guide-links/public/
+/.guide-candidate.json
+/firepit-log.txt

@@ -11,6 +11,15 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      guide_release:
+        description: Approved guide package digest (leave empty for a normal site build)
+        required: false
+        type: string
+
+env:
+  GUIDE_RELEASE: ${{ inputs.guide_release }}
+  GUIDE_DELIVERY: ${{ vars.GUIDE_DELIVERY }}
 
 # Pages deployment needs these; GITHUB_TOKEN stays read-only for contents.
 permissions:
@@ -44,6 +53,7 @@ jobs:
       # Render terms.html / privacy.html from Firestore. The service-account JSON
       # comes from the repo secret and is never written to the deployed artifact.
       - name: Render legal pages from Firestore
+        if: env.GUIDE_RELEASE == ''
         run: npm run build:legal
         env:
           FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
@@ -61,11 +71,37 @@ jobs:
       # landing page's iOS badge + Smart App Banner AND the manager-invite
       # iPhone redirect. Both store repository variables point to the public listings.
       - name: Assemble site
+        if: env.GUIDE_RELEASE == ''
         env:
           IOS_APP_STORE_URL: ${{ vars.IOS_APP_STORE_URL }}
           ANDROID_PLAY_STORE_URL: ${{ vars.ANDROID_PLAY_STORE_URL }}
           PLAY_APP_SIGNING_CERT_SHA256: ${{ secrets.PLAY_APP_SIGNING_CERT_SHA256 }}
         run: node scripts/assemble-site.js _site
+
+      - name: Reject guide requests until delivery is configured
+        if: env.GUIDE_RELEASE != '' && env.GUIDE_DELIVERY != 'enabled'
+        run: exit 1
+
+      - name: Protect existing guides if delivery configuration is missing
+        if: env.GUIDE_DELIVERY != 'enabled'
+        run: node scripts/guide-deploy.js guard
+
+      - uses: google-github-actions/auth@v3
+        if: env.GUIDE_DELIVERY == 'enabled'
+        with:
+          workload_identity_provider: ${{ vars.GUIDE_IDENTITY_PROVIDER }}
+          project_id: yellow-grapes-prod
+
+      - name: Verify and assemble the approved guide package
+        if: env.GUIDE_DELIVERY == 'enabled'
+        run: node scripts/guide-deploy.js assemble
+
+      - uses: actions/upload-artifact@v4
+        if: env.GUIDE_DELIVERY == 'enabled'
+        with:
+          name: guide-candidate
+          path: .guide-candidate.json
+          include-hidden-files: true
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
@@ -82,3 +118,17 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
+      - uses: actions/checkout@v4
+        if: env.GUIDE_DELIVERY == 'enabled'
+      - uses: actions/download-artifact@v4
+        if: env.GUIDE_DELIVERY == 'enabled'
+        with:
+          name: guide-candidate
+      - uses: google-github-actions/auth@v3
+        if: env.GUIDE_DELIVERY == 'enabled'
+        with:
+          workload_identity_provider: ${{ vars.GUIDE_IDENTITY_PROVIDER }}
+          project_id: yellow-grapes-prod
+      - name: Record the verified baseline for future guide updates
+        if: env.GUIDE_DELIVERY == 'enabled'
+        run: npm ci && node scripts/guide-deploy.js confirm

@@ -33,9 +33,19 @@ for (const { path, outFile } of Object.values(pages)) {
   routes.set('/' + outFile, outFile);
 }
 
+const demo = process.argv.includes('--guides') ?
+  require('./preview-guides').demo(process.env.GUIDE_PREVIEW_IMAGES) : new Map();
 const port = Number(process.env.PORT || 4173);
 createServer(async (request, response) => {
-  const file = routes.get(request.url.split('?')[0]);
+  const path = request.url.split('?')[0];
+  if (demo.has(path)) {
+    const data = demo.get(path);
+    return response.writeHead(200, {
+      'Content-Type': Buffer.isBuffer(data) ? 'image/jpeg' : types['.html'],
+      'Cache-Control': 'no-store', 'X-Robots-Tag':'noindex',
+    }).end(data);
+  }
+  const file = routes.get(path);
   if (!file) return response.writeHead(404).end('Unknown page');
   try {
     const data = await readFile(resolve(__dirname, '..', file));

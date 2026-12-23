@@ -1,0 +1,31 @@
+name: Refresh guide sharing previews
+on:
+  schedule:
+    - cron: '3-59/5 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: write
+concurrency:
+  group: guide-snapshot-check
+  cancel-in-progress: false
+jobs:
+  check:
+    if: vars.GUIDE_DELIVERY == 'enabled' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Request a snapshot only when public content changed
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          stamp=$(date +%s)
+          live=$(curl --fail --silent --show-error --retry 2 "https://asia-east1-yellow-grapes-prod.cloudfunctions.net/guidePublic/guides/release.json?check=$stamp" | jq -er .version)
+          if [[ "$live" == "empty" ]]; then exit 0; fi
+          [[ "$live" =~ ^[a-f0-9]{64}$ ]]
+          static=$(curl --fail --silent --show-error --retry 2 "https://yellow.grapes.com.tw/guides/release.json?check=$stamp" | jq -er .version)
+          if [[ "$live" != "$static" ]]; then
+            gh workflow run deploy.yml --ref main -f guide_release="$live"
+          fi

@@ -77,7 +77,7 @@ test('public HTML, feed and sitemap agree and exclude private data and executabl
   const body = await read(out,'/index.html');
   assert.ok(body.includes('class="wordmark" href="https://yellow.grapes.com.tw/"'));
   assert.ok(body.includes('href="/" aria-current="page"'));
-  for (const path of ['creator-column/', 'about/', 'privacy', 'terms']) {
+  for (const path of ['guides/', 'about/', 'privacy', 'terms']) {
     assert.ok(body.includes('href="https://yellow.grapes.com.tw/'+path+'"'));
   }
   assert.doesNotMatch(body, /\/download\/|\/store-config\.js|calendar-title|品酒會、餐酒會與葡萄酒課程/);
