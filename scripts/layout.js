@@ -20,6 +20,14 @@ const stores = {
   ios: 'https://apps.apple.com/app/id6784374207',
   android: 'https://play.google.com/store/apps/details?id=tw.com.grapes.yellow',
 };
+const badgeFiles = Object.keys(stores).map(platform => `images/${platform}-download.png`);
+const storeBadges = `
+          <a href="${stores.ios}" data-store="ios">
+            <img src="/images/ios-download.png" width="360" height="120" alt="Download on the App Store" data-alt-zh="在 App Store 下載">
+          </a>
+          <a href="${stores.android}" data-store="android">
+            <img src="/images/android-download.png" width="360" height="120" alt="Get it on Google Play" data-alt-zh="在 Google Play 下載">
+          </a>`;
 const eventSite = 'https://events.grapes.com.tw/';
 const headerPages = [
   { path: '/guides/', zh: '選店指南', en: 'Guides' },
@@ -62,6 +70,10 @@ ${links(headerPages, path, landingBase)}
 function footer(path, landingBase) {
   return `  <footer class="site-footer">
     <div class="frame">
+      <section class="footer-column footer-downloads" aria-labelledby="downloads-title">
+        <h2 id="downloads-title" class="label">${copy('下載 Yellow Grapes', 'Download Yellow Grapes')}</h2>
+        <div class="downloads">${storeBadges}</div>
+      </section>
       <nav class="footer-column" aria-labelledby="policies-title">
         <h2 id="policies-title" class="label">${copy('政策與條款', 'Policies')}</h2>
 ${links(policies, path, landingBase)}
@@ -108,4 +120,4 @@ ${footer(path, landingBase)}
 `;
 }
 
-module.exports = { copy, escapeHtml, headerPages, pageFiles, stores, layout };
+module.exports = { copy, escapeHtml, headerPages, pageFiles, stores, badgeFiles, storeBadges, layout };

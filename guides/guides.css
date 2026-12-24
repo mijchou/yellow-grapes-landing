@@ -11,7 +11,7 @@
 .guide-card:nth-child(3n+1),.guide-card:nth-child(3n+2):last-child { grid-column:span 2 }
 .guide-card:only-child { grid-column:1/-1; width:min(100%,54rem); justify-self:center }
 .guide-card:only-child .guide-cover { height:auto; aspect-ratio:3/2 }
-.guide-cover { overflow:hidden; height:min(29vw,32rem); margin-bottom:1.75rem; background:#ece8dc }
+.guide-cover { display:block; overflow:hidden; height:min(29vw,32rem); margin-bottom:1.75rem; background:#ece8dc }
 .guide-cover img,.guide-related img,.guide-still img,.guide-gallery img { width:100%; height:100%; object-fit:cover }
 .guide-monogram { display:grid; place-items:center; width:100%; height:100%; text-align:center; background:#e7dfca; color:#60523b; padding:8%; font:1.65em/1.5 var(--read); letter-spacing:.12em }
 .guide-card h2,.guide-heading h1 { font:500 clamp(1.3rem,1.55vw,1.85rem)/1.5 var(--read); letter-spacing:.055em; text-wrap:balance }
@@ -26,7 +26,6 @@
 .guide-detail { display:grid; grid-template-columns:minmax(0,1fr) 50%; column-gap:6%; grid-template-rows:auto auto 1fr; align-items:start; margin-top:1.25rem }
 .guide-top { display:flex; align-items:center; justify-content:space-between; min-height:3rem; position:relative }
 .guide-top button,.guide-top a,.guide-controls button { min-height:44px; min-width:44px; display:inline-flex; align-items:center; justify-content:center }
-.guide-status { position:absolute; right:0; top:100%; color:var(--muted) }
 .guide-heading { margin:clamp(2rem,4vw,5rem) 0 2.2rem }
 .guide-heading h1 { font-size:clamp(2rem,2.9vw,3.25rem); line-height:1.42; letter-spacing:.045em }
 .guide-gallery,.guide-still { position:sticky; top:calc(var(--header) + 1.25rem); grid-column:2; grid-row:1/4; --height:min(68vw,100svh - var(--header) - 6.5rem) }
@@ -52,9 +51,73 @@
 .guide-prose h2 { font-size:1.37em; margin:2em 0 .8em; line-height:1.4 }
 .guide-prose p+p { margin-top:1.45em }
 .guide-prose a,.guide-top a:hover,.guide-shops li a:hover,.guide-related a:hover { text-decoration:underline; text-underline-offset:.24em }
-@media (hover:hover) and (prefers-reduced-motion:no-preference) {
-  .guide-cover img { transition:transform .7s ease }
-  .guide-card:hover img { transform:scale(1.035) }
+
+/* Keep the exported image separate from all Story sharing controls. */
+html:has(.guide-share[open]) { overflow:hidden }
+.guide-share {
+  --inset:clamp(1rem,3vw,2rem);
+  background:var(--paper);
+  color:var(--ink);
+  margin:auto;
+  padding:var(--inset);
+  width:fit-content;
+  max-width:calc(100% - 1.5rem);
+  max-height:calc(100dvh - 1.5rem);
+  overscroll-behavior:contain;
+}
+.guide-share::backdrop { background:rgb(30 27 22 / 60%) }
+.guide-share [hidden] { display:none }
+.share-panel {
+  display:grid;
+  grid-template-columns:min(43svh,21rem) minmax(16rem,19rem);
+  column-gap:var(--inset);
+  grid-template-rows: auto 1fr;
+}
+.share-panel header { display:flex; align-items:center; justify-content:space-between; gap:1rem }
+.share-panel h2 { font:500 1.55rem/1.35 var(--read); letter-spacing:.04em }
+.share-panel [data-close] { font:300 1.75rem/1 var(--sans); width:2.75rem; height:2.75rem; margin-right:-.6rem }
+.share-preview {
+  grid-area:1/1/3/2;
+  display:grid;
+  place-items:center;
+  align-self:center;
+  width:100%;
+  aspect-ratio:9/16;
+  font-size:.88rem;
+  text-align:center;
+  box-shadow:0 3px 16px rgb(49 47 41 / 12%),0 0 0 1px var(--rule);
+}
+.share-preview img { width:100%; height:auto }
+.share-actions { align-self:center; font-size:.94rem; color:var(--muted); line-height:1.75 }
+.share-actions > p:first-child { margin:1rem 0 1.5rem }
+.share-files { display:flex; gap:.65rem; margin-top:.65rem }
+.share-actions :is(a,button) {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  min-height:2.875rem;
+  width:100%;
+  border-radius:2rem;
+  border:1px solid #aaa397;
+  font-size:.9rem;
+  color:var(--ink);
+}
+.share-actions [data-send], .share-files a:has(+ [hidden]) {
+  color:var(--paper);
+  background:var(--ink);
+  border-color:var(--ink);
+  outline-color:var(--ink);
+}
+.share-actions :is(a,button):hover { opacity:.8; text-decoration:none }
+.share-status { min-height:1.75em; margin-top:.5rem; font-size:.84rem; text-align:center }
+@media (max-width:45rem) {
+  .guide-share { width:min(25rem,100% - 1.5rem); padding-block:.55rem .25rem }
+  .share-panel { display:flex; flex-direction:column; gap:.65rem }
+  .share-panel h2 { font-size:1.3rem }
+  .share-preview { width:min(100%,max(8.5rem, (100svh - 20rem) * .5625)) }
+  .share-actions { width:100%; font-size:.85rem; line-height:1.6 }
+  .share-actions > p:first-child { margin:.25rem 0 .75rem }
+  .share-status { margin-top:.25rem }
 }
 @media(max-width:66rem) {
   .guide-grid { grid-template-columns:repeat(2,minmax(0,1fr)) }

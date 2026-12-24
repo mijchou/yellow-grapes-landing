@@ -3,16 +3,16 @@ const { resolve } = require('node:path');
 const { execFileSync } = require('node:child_process');
 const { build } = require('./build-store-config');
 const { pages } = require('./legal.config');
-const { headerPages, pageFiles } = require('./layout');
+const { headerPages, pageFiles, badgeFiles } = require('./layout');
 
 const root = resolve(__dirname, '..');
 // Keep source artwork and build scripts out of the public site.
 const publicFiles = [
   'index.html', '404.html', 'CNAME',
-  'creator-column/index.html', 'guides/reader.js', 'guides/guides.css',
+  'creator-column/index.html', 'guides/reader.js', 'guides/poster.js', 'guides/guides.css',
   ...headerPages.flatMap(pageFiles),
   'site.js', 'dist/output.css', 'logo/app-icon.png',
-  'images/app-map.png', 'images/map-square.png', 'images/map-events-long.png',
+  'images/app-map.png', 'images/map-square.png', 'images/map-events-long.png', 'images/map-byob.png', ...badgeFiles,
   'fonts/urbanist-latin.woff2', 'fonts/OFL.txt',
   'manager-invite/index.html', 'manager-invite/redirect.js',
   'merchant/index.html', 'delete-account/index.html',

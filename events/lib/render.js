@@ -5,7 +5,7 @@ const { createHash } = require('node:crypto');
 const { join } = require('node:path');
 const { DateTime } = require('luxon');
 const { cities } = require('./model');
-const { copy, escapeHtml:esc, layout } = require('../shared/scripts/layout');
+const { copy, escapeHtml:esc, layout, badgeFiles } = require('../shared/scripts/layout');
 const { siteOrigin:landing } = require('../shared/scripts/legal.config');
 
 const cityOf = e => cities.find(city => city.slug === e.city);
@@ -43,13 +43,11 @@ function card(e) {
     `<img src="${e.thumb}" loading="lazy" decoding="async" alt="">` :
     `<div class="no-photo">${mark}<span>${esc(e.tag || e.host)}</span></div>`;
   return `<article class="listing" data-end="${e.endMs}" data-day="${e.date}" data-last="${e.lastDate}" data-city="${e.city}">
-  <a href="${e.path}">
-    <div class="poster tone-${parseInt(e.key[0],16)%4}">${poster}</div>
-    <div class="when">${dateLabel(e)} <span>${hours(e)}</span></div>
-    <h3>${esc(e.title)}</h3>
-    <p class="place">${city ? cityLabel(city) + (where ? ' · ' : '') : ''}${esc(where)}</p>
-    <p class="cost">${price(e)}</p>
-  </a>
+  <a class="card-image poster tone-${parseInt(e.key[0],16)%4}" href="${e.path}" aria-labelledby="event-${e.key}">${poster}</a>
+  <div class="when">${dateLabel(e)} <span>${hours(e)}</span></div>
+  <h3 id="event-${e.key}"><a class="card-title" href="${e.path}">${esc(e.title)}</a></h3>
+  <p class="place">${city ? cityLabel(city) + (where ? ' · ' : '') : ''}${esc(where)}</p>
+  <p class="cost">${price(e)}</p>
   </article>`;
 }
 
@@ -248,7 +246,7 @@ function render(ctx, events, add) {
   const upcoming = events.filter(e=>!e.ended);
   const places = cities.filter(c=>upcoming.some(e=>e.city===c.slug));
   const paths = ['/'];
-  for (const file of ['dist/output.css','site.js','fonts/urbanist-latin.woff2','fonts/OFL.txt','logo/app-icon.png','logo/logo-symbol.svg']) {
+  for (const file of [...badgeFiles,'dist/output.css','site.js','fonts/urbanist-latin.woff2','fonts/OFL.txt','logo/app-icon.png','logo/logo-symbol.svg']) {
     add('/'+file,readFileSync(join(__dirname,'../shared',file)));
   }
   for (const file of ['events.css','events.js']) add('/'+file,readFileSync(join(__dirname,'../assets',file)));

@@ -48,6 +48,18 @@
       for (const link of document.querySelectorAll('[data-store="android"]')) link.href = android;
     }
 
+    // Some touch browsers wait until release to apply :active. Start feedback
+    // on contact, but let the browser handle scrolling and link navigation.
+    for (const link of document.querySelectorAll('.card-image, .card-title')) {
+      link.addEventListener('pointerdown', event => {
+        if (event.isPrimary && event.pointerType !== 'mouse') link.classList.add('is-pressed');
+      });
+      const release = () => link.classList.remove('is-pressed');
+      link.addEventListener('pointerup', release);
+      link.addEventListener('pointercancel', release);
+      link.addEventListener('pointerleave', release);
+    }
+
     // On phones the copy can enter view well before its image.
     const items = document.querySelectorAll('.feature-copy, .feature img');
     if (!items.length || !window.IntersectionObserver ||

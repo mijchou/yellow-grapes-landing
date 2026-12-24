@@ -195,21 +195,17 @@ html[lang="zh-Hant"] .intro h1 {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: clamp(1.25rem, 4vw, 2.75rem);
+  gap: clamp(0.75rem, 2vw, 1.25rem);
   margin-top: clamp(1.5rem, 2.75vw, 2.25rem);
 }
 .downloads a {
   display: inline-flex;
   align-items: center;
   min-height: 2.75rem;
-  font: 600 0.9375rem/1.4 var(--brand);
-  letter-spacing: 0.035em;
-  justify-content: center;
-  gap: 0.5rem;
-  min-width: 7.25rem;
-  border-bottom: 1px solid var(--muted);
+  width: clamp(8.25rem, 39vw, 10.5rem);
+  border-radius: 0.5rem;
 }
-.downloads svg { height: 1.25em; width: auto; }
+.downloads img { width: 100%; height: auto; }
 .intro-end {
   display: grid;
   width: 100%;
@@ -354,12 +350,20 @@ html[lang="zh-Hant"] .intro h1 {
   line-height: 1.5;
   color: var(--paper);
 }
-.footer-column a {
+.footer-downloads { grid-column: 1 / -1; }
+.footer-downloads .downloads {
+  justify-content: flex-start;
+  margin: 0;
+  gap: 0.75rem;
+}
+.footer-downloads .label { text-transform: none; }
+.footer-downloads a { width: 8.25rem; }
+.footer-column:not(.footer-downloads) a {
   min-width: 2.75rem;
   padding-block: 0.3125rem;
 }
 @media (pointer: coarse) {
-  .footer-column a { padding-block: 0.8125rem; }
+  .footer-column:not(.footer-downloads) a { padding-block: 0.8125rem; }
 }
 .copyright {
   grid-column: 1 / -1;
@@ -375,6 +379,7 @@ html[lang="zh-Hant"] .intro h1 {
     grid-template-columns: 1fr minmax(6.5rem, 13%) minmax(7rem, 13%) minmax(max-content, 18%);
   }
   .site-footer nav { grid-column: 2; }
+  .footer-downloads { grid-column: 1; }
   #contact { grid-column: auto; }
 }
 
@@ -414,18 +419,42 @@ html[lang="zh-Hant"] .intro h1 {
 .legal-article h3 { font-size: 1.125rem; }
 .legal-article p + p { margin-top: 0.875rem; }
 
+/* Keep each line of a wrapped title independently underlined. */
+.card-title {
+  background: linear-gradient(currentColor, currentColor) left bottom / 0 1px no-repeat;
+  padding-bottom: 0.1em;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+.card-title:is(:focus-visible, :active, .is-pressed) {
+  background-size: 100% 1px;
+  color: var(--claret, currentColor);
+}
+.card-image, .card-title { touch-action: manipulation; }
+.downloads a:active { opacity: 0.8; }
 @media (hover: hover) {
-  a:hover { text-decoration: underline; text-underline-offset: 0.28em; }
-  .wordmark:hover, .downloads a:hover {
+  a:where(:not(.card-title, .card-image)):hover { text-decoration: underline; text-underline-offset: 0.28em; }
+  .wordmark:hover {
     color: var(--muted);
     border-color: var(--rule);
     text-decoration: none;
   }
+  .downloads a:hover { opacity: 0.85; }
+  .card-title:hover { background-size: 100% 1px; color: var(--claret, currentColor); }
   #langToggle:hover { color: var(--ink); }
 }
 @media screen and (prefers-reduced-motion: no-preference) {
   html { scroll-behavior: smooth; }
-  .wordmark, .downloads a { transition: color 160ms, border-color 160ms; }
+  .wordmark { transition: color 160ms; }
+  .downloads a { transition: opacity 160ms; }
+  .card-title { transition: background-size 320ms ease, color 240ms ease; }
+  .card-image > img { transition: transform 700ms ease; }
+  .card-image:focus-visible > img { transform: scale(1.035); }
+  @media (hover: hover) {
+    .card-image:hover > img { transform: scale(1.035); }
+  }
+  .card-image:is(:active, .is-pressed) > img { transform: scale(1.035); transition-duration: 140ms; }
+  .card-title:is(:active, .is-pressed) { transition-duration: 140ms; }
   .feature-copy { transition: opacity 600ms ease-out; }
   .feature img {
     transition: opacity 600ms ease-out, transform 700ms cubic-bezier(0.22, 0.61, 0.36, 1);

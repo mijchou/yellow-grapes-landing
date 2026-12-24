@@ -13,7 +13,7 @@
       Object.assign(title.dataset, labels);
       document.title = title.dataset[document.documentElement.lang === 'en' ? 'en' : 'zh'];
     }
-    const pending = current.querySelector('[data-loading]');
+    const pending = current.hasAttribute('data-missing') && current.querySelector('[data-loading]');
     const originalTitle = {...title.dataset};
     if (pending) {
       current.querySelector('[data-unavailable]').hidden = true;
@@ -37,16 +37,22 @@
       const canonical = html.querySelector('link[rel="canonical"]');
       if (!main || !canonical || canonical.href !== location.origin + path ||
           main.querySelector('script, iframe, object, embed, form')) return;
-      if (main.isEqualNode(current)) return;
-      for (const image of main.querySelectorAll('img')) {
+      if (main.isEqualNode(current) || current.querySelector('#guide-share')?.open) return;
+      for (const image of main.querySelectorAll('img[src]')) {
         const src = image.getAttribute('src');
         if (!/^\/guides\/media\/[a-f0-9]{64}\.jpg$/.test(src)) return;
         image.src = origin + src;
+      }
+      const dialog = main.querySelector('#guide-share');
+      if (dialog?.dataset.cover) {
+        if (!/^\/guides\/media\/[a-f0-9]{64}\.jpg$/.test(dialog.dataset.cover)) return;
+        dialog.dataset.cover = origin + dialog.dataset.cover;
       }
       setTitle(html.querySelector('title').dataset);
       document.querySelector('link[rel="canonical"]').href = canonical.href;
       current.replaceWith(main);
       bind(main);
+      if (dialog) document.dispatchEvent(new Event('guide-loaded'));
     } catch {
       // A disconnected reader can still read the last static edition.
     } finally {
@@ -93,19 +99,6 @@
         else if (Math.hypot(dx,dy) < 8) gallery.classList.toggle('is-fit');
       };
     }
-    const share = root.querySelector('[data-share]');
-    if (share) share.onclick = async () => {
-      const url = document.querySelector('[rel=canonical]').href;
-      try {
-        if (navigator.share) return await navigator.share({title:document.title, url});
-        await navigator.clipboard.writeText(url);
-        const status = document.querySelector('.guide-status');
-        status.textContent = document.documentElement.lang === 'en' ? 'Link copied' : '已複製連結';
-        setTimeout(()=>{status.textContent='';},2500);
-      } catch (error) {
-        if (error.name !== 'AbortError') window.prompt('複製連結 · Copy link',url);
-      }
-    };
   }
 
   bind(document);

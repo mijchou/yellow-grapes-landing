@@ -73,20 +73,24 @@ test('new guide URLs wait for Firebase before showing an unavailable page', asyn
   }
 });
 
-test('the homepage has working store links in the masthead and hero', () => {
+test('the homepage has working store links in the masthead, hero and footer', () => {
   assert.equal(home, source('index.html'));
   assert.doesNotMatch(home, /<form|<template|script\.google\.com|#waitlist|href="#map"/);
   assert.match(home, /<!-- @ios-smart-app-banner -->/);
   for (const url of [
     'https://apps.apple.com/app/id6784374207',
     'https://play.google.com/store/apps/details?id=tw.com.grapes.yellow',
-  ]) assert.equal(home.split(`href="${url}"`).length, 3, url);
+  ]) assert.equal(home.split(`href="${url}"`).length, 4, url);
+  assert.match(home, /一張地圖，探索地方、職人，與葡萄酒。/);
+  for (const platform of ['ios', 'android']) {
+    assert.ok(home.split('</section>')[0].includes(`src="/images/${platform}-download.png"`));
+  }
   assert.doesNotMatch(home, /<h1[^>]*>Yellow Grapes/i);
   assert.doesNotMatch(home, /第一版|Edition 01/);
 });
 
-test('the map and events follow the hero with bilingual text before each image', () => {
-  const [intro, map, events] = home.split('</section>');
+test('the map, events and BYOB follow the hero with bilingual text before each image', () => {
+  const [intro, map, events, byob] = home.split('</section>');
   assert.match(intro, /id="download"/);
   assert.match(intro, /class="credit label"><span data-lang="zh">TORSADE TECH 製作 \| 2026<\/span><span data-lang="en">BY TORSADE TECH \| 2026<\/span><\/p>/);
   assert.match(intro, /href="#wine-map">\s*<span data-lang="zh">往下探索<\/span><span data-lang="en">Explore<\/span>\s*<svg/);
@@ -96,7 +100,9 @@ test('the map and events follow the hero with bilingual text before each image',
   assert.match(events, /最近有什麼葡萄酒活動？/);
   assert.match(events, /參加活動認識葡萄酒、認識新朋友，一起度過愉快的週末下午。/);
   assert.match(events, /width="1630" height="1217"/);
-  for (const [section, image] of [[map, 'map-square.png'], [events, 'map-events-long.png']]) {
+  assert.match(byob, /想帶自己的酒去餐廳？/);
+  assert.match(byob, /width="1157" height="891"/);
+  for (const [section, image] of [[map, 'map-square.png'], [events, 'map-events-long.png'], [byob, 'map-byob.png']]) {
     assert.match(section, /<h2[^>]*><span data-lang="zh">[^<]+<\/span><span data-lang="en">[^<]+<\/span><\/h2>/);
     assert.match(section, /<p><span data-lang="zh">[^<]+<\/span><span data-lang="en">[^<]+<\/span><\/p>/);
     assert.ok(section.indexOf(`<img src="/images/${image}"`) > section.lastIndexOf('</p>'));
@@ -141,6 +147,11 @@ test('all pages share the masthead switch, navigation and separate social and co
     assert.match(header, /href="\/about\/"[^>]*>.*關於我們.*About Us/);
     assert.doesNotMatch(content, /id="contact"/);
     assert.doesNotMatch(footer, /href="\/"/);
+    assert.match(footer, /下載 Yellow Grapes.*Download Yellow Grapes/);
+    for (const platform of ['ios', 'android']) {
+      assert.ok(footer.includes(`data-store="${platform}">`));
+      assert.ok(footer.includes(`src="/images/${platform}-download.png"`));
+    }
     const nav = footer.match(/<nav[^>]*>([\s\S]*?)<\/nav>/)[1];
     assert.match(nav, /政策與條款[\s\S]*Policies/);
     assert.match(nav, /href="\/privacy"[\s\S]*href="\/terms"/);

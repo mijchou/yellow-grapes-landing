@@ -140,7 +140,6 @@
 .events h2, .events .list-title h1 { font-size: clamp(1.5rem,2.7vw,2rem); letter-spacing: -.01em; }
 #count { color: var(--claret); font: 600 1rem var(--brand); }
 .listings { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 3rem 2vw; }
-.listing a { display: block; }
 .poster {
   aspect-ratio: 4 / 3;
   overflow: hidden;
@@ -175,7 +174,6 @@
 }
 .listing h3 { font-size: clamp(1.45rem,2.1vw,1.95rem); line-height: 1.25; letter-spacing: -.012em; }
 .listing h3:lang(zh-Hant) { font-size: clamp(1.25rem,1.7vw,1.55rem); }
-.listing a:hover h3 { color: var(--claret); text-decoration: underline; text-underline-offset: .18em; }
 .place,.cost { font-size: .92rem; line-height: 1.65; margin-top: .45rem; color: var(--muted); }
 .cost { color: var(--ink); margin-top: .12rem; }
 .city-links, .warning { margin-top: 4.5rem; border-top: 1px solid var(--rule); padding-top: 1.25rem; }

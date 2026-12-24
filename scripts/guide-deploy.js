@@ -7,7 +7,7 @@ const assert=require('node:assert/strict');
 const renderer=1;
 const hash=bytes=>createHash('sha256').update(bytes).digest('hex');
 const valid=s=>typeof s==='string' && /^[a-f0-9]{64}$/.test(s);
-const guideFile=/^(?:index\.html|reader\.js|guides\.css|media\/[a-f0-9]{64}\.jpg|[a-z0-9]+(?:-[a-z0-9]+)*\/(?:index\.html|map\.json))$/;
+const guideFile=/^(?:index\.html|reader\.js|poster\.js|guides\.css|media\/[a-f0-9]{64}\.jpg|[a-z0-9]+(?:-[a-z0-9]+)*\/(?:index\.html|map\.json))$/;
 function inventory(root) {
   const entries={};
   function list(folder) {
@@ -64,7 +64,7 @@ async function run(mode,root,version,bucket,request=fetch,record='.guide-candida
   assert.equal(mode,'assemble');
   const guideRoot=path.join(root,'guides');
   if(fs.existsSync(guideRoot)) {
-    assert(fs.readdirSync(guideRoot).every(name=>['index.html','reader.js','guides.css'].includes(name)),
+    assert(fs.readdirSync(guideRoot).every(name=>['index.html','reader.js','poster.js','guides.css'].includes(name)),
       'Guide output requires a fresh site assembly');
   }
   let base;

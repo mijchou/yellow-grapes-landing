@@ -45,6 +45,8 @@ test('private draft, preview, publish five, draft six, update, review, withdraw 
   assert.equal(f.requests().length,0);
   const {html}=await call('preview',{content});
   assert.match(html,/noindex/);
+  assert.match(html,/data-share disabled/);
+  assert.doesNotMatch(html,/<dialog|poster\.js|src="\/images\//);
   assert.match(html,/Shop e/);
   assert.doesNotMatch(html,/PRIVATE TRANSLATION|<script>alert|unselected|<script src/);
   await assert.rejects(call('save',{version:0,content}),/另一個編輯/);
@@ -53,6 +55,8 @@ test('private draft, preview, publish five, draft six, update, review, withdraw 
   assert.deepEqual(map(first.files).merchantIds,ids.slice(0,5));
   const page=read(first.files,'taipei-wine-bars/index.html');
   assert.match(page,/2026 五月/);
+  assert(first.files.has('poster.js') && page.includes('src="/guides/poster.js"'));
+  assert(page.includes('分享圖卡') && page.includes('複製文章連結'));
   assert.match(page,/May 2026/);
   assert.match(page,/og:image" content="https:\/\/yellow.grapes.com.tw\/guides\/media\//);
   assert.match(page,/map\/guide\/\?slug=taipei-wine-bars/);
@@ -113,7 +117,7 @@ test('removed photos never cause automatic selection, even when the last shop di
   for(const key of f.ids) f.docs.delete('merchants/'+key);
   const withdrawn=await build(f);
   assert(!withdrawn.results[0].live);
-  assert.equal(withdrawn.files.size,3);
+  assert.equal(withdrawn.files.size,4);
   assert.equal((await call('get')).content.photos.length,2);
 });
 
@@ -127,7 +131,7 @@ test('a custom cover stays private until approved, never adds an unselected gall
   await call('publish',{version:1});
   assert.match(read((await build(f)).files,'taipei-wine-bars/index.html'),/guide-still/);
   for(const id of f.ids) f.docs.get('merchants/'+id).status='closed';
-  assert.equal((await build(f)).files.size,3);
+  assert.equal((await build(f)).files.size,4);
 });
 
 test('duplicate slugs stay reserved and network errors cannot silently drop an image',async()=>{
@@ -172,6 +176,12 @@ test('collection counts, selected-only gallery and related articles follow edito
   const guides=[row,other('two','台中',['餐酒']),other('three','台北',[]),other('four','台北',['餐酒']),other('five','高雄',[])];
   assert.deepEqual(related(row,guides).map(g=>g.slug),['four','three','two']);
   for(const n of [0,1,2,3,5]) assert.equal((collection(guides.slice(0,n)).match(/class="guide-card"/g)||[]).length,n);
+  const card=collection([row]).match(/<article class="guide-card">([\s\S]*?)<\/article>/)[1];
+  const anchors=[...card.matchAll(/<a class="([^"]+)" href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/g)];
+  assert.deepEqual(anchors.map(m=>[m[1],m[2]]),[['card-image guide-cover','/guides/one/'],['card-title','/guides/one/']]);
+  assert.match(anchors[0][3],/guide-monogram/);
+  assert.equal(anchors[1][3],'<span lang="zh-Hant">A</span>');
+  assert.doesNotMatch(anchors[0][3]+anchors[1][3],/guide-(meta|summary|tags)/);
   assert.doesNotMatch(article(row,[]),/data-step|guide-related|guide-map/);
 });
 

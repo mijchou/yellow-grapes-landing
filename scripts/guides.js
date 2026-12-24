@@ -43,6 +43,7 @@ function frame(g, content) {
   const description = g?.zh.intro || '從一間店出發，探索台灣的葡萄酒風景。';
   const head = `  <link rel="stylesheet" href="/guides/guides.css">
   <script defer src="/guides/reader.js"></script>
+  <script defer src="/guides/poster.js"></script>
   <meta property="og:type" content="${g?'article':'website'}">
   ${g?.version?'<meta name="guide-version" content="'+esc(g.version)+'">\n  ':''}<meta property="og:site_name" content="Yellow Grapes">
   <meta property="og:url" content="${siteOrigin+path}">
@@ -57,11 +58,12 @@ function cover(g) {
     `<span class="guide-monogram" aria-hidden="true">${label(g,'title')}</span>`;
 }
 function collection(guides) {
-  const cards = guides.map(g => `<a class="guide-card" href="${pathFor(g)}">
-    <div class="guide-cover">${cover(g)}</div>
-    <h2>${label(g,'title')}</h2><p class="guide-summary">${label(g,'intro')}</p>
+  const cards = guides.map(g => `<article class="guide-card">
+    <a class="card-image guide-cover" href="${pathFor(g)}" aria-labelledby="guide-${g.slug}">${cover(g)}</a>
+    <h2 id="guide-${g.slug}"><a class="card-title" href="${pathFor(g)}">${label(g,'title')}</a></h2>
+    <p class="guide-summary">${label(g,'intro')}</p>
     ${tags(g)}${metadata(g)}
-  </a>`).join('\n');
+  </article>`).join('\n');
   return frame(null, `<main id="main" class="guide-index">
     <h1>${copy('選店指南','Guides')}</h1>
     ${cards ? '<div class="guide-grid">'+cards+'</div>' : `<section class="guide-empty">
@@ -88,7 +90,33 @@ function gallery(g) {
       <button aria-label="上一張照片 · Previous" data-step="-1">←</button>
       <button aria-label="下一張照片 · Next" data-step="1">→</button></div>`:''}</section>`;
 }
-function article(g, all, {linkHost='',mapEnabled=false}={}) {
+function shareDialog(g) {
+  return `<dialog class="guide-share" id="guide-share" aria-labelledby="share-heading"
+      data-cover="${esc(g.cover || '')}" data-x="${g.focusX ?? 50}" data-y="${g.focusY ?? 50}">
+    <div class="share-panel">
+      <header>
+        <h2 id="share-heading">${copy('分享圖卡','Share a Story card')}</h2>
+        <button type="button" data-close autofocus aria-label="關閉 · Close">×</button>
+      </header>
+      <div class="share-preview">
+        <img hidden width="1080" height="1920" alt="Story card preview" data-alt-zh="限時動態圖卡預覽">
+        <p role="status" data-loading>${copy('正在製作圖卡…','Preparing your card…')}</p>
+        <button type="button" hidden data-retry>${copy('無法製作圖卡，點此重試','Couldn’t create the card. Try again')}</button>
+      </div>
+      <div class="share-actions">
+        <p>${copy('先複製文章連結，再把圖卡加入 Instagram 限時動態，將網址貼到「連結」貼圖中。',
+          'Copy the guide link, add the image to your Instagram Story, then paste the URL into a Link sticker.')}</p>
+        <button type="button" data-copy>${copy('複製文章連結','Copy guide link')}</button>
+        <div class="share-files">
+          <a hidden download>${copy('下載圖卡','Download image')}</a>
+          <button type="button" hidden data-send>${copy('分享圖卡','Share image')} ↗</button>
+        </div>
+        <p class="share-status" role="status"></p>
+      </div>
+    </div>
+  </dialog>`;
+}
+function article(g, all, {linkHost='',mapEnabled=false,preview=false}={}) {
   const others = related(g,all);
   const rows = g.shops.map((s,i)=>{
     const base = linkHost || siteOrigin;
@@ -98,9 +126,9 @@ function article(g, all, {linkHost='',mapEnabled=false}={}) {
   return frame(g,`<main id="main" class="guide-detail">
     <div class="guide-top">
       <a href="/guides/">←　${copy('選店指南','Guides')}</a>
-      <button data-share>${copy('分享','Share')}　↗</button>
-      <span role="status" class="guide-status"></span>
+      <button data-share${preview?' disabled':' aria-haspopup="dialog" aria-controls="guide-share"'}>${copy('分享圖卡','Share a Story card')}　↗</button>
     </div>
+    ${preview?'':shareDialog(g)}
     <div class="guide-heading"><h1>${label(g,'title')}</h1>${metadata(g)}</div>
     ${gallery(g)}
     <div class="guide-story">

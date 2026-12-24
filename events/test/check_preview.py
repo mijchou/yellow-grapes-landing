@@ -70,7 +70,10 @@ with sync_playwright() as browser_api:
         page.click('.reset')
         page.wait_for_url(base+'/')
         assert cards.count() == 6
-        cards.first.locator('a').click()
+        assert cards.first.locator('a').count() == 2
+        cards.first.locator('.when').click()
+        assert page.url == base+'/'
+        cards.first.locator('.card-title').click()
         assert page.is_visible('.register') and page.locator('.gallery img').count() == 2
         capture(page,'detail'+str(width))
         page.click('#langToggle')

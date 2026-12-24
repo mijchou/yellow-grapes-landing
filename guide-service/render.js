@@ -4,6 +4,7 @@ const {join} = require('node:path');
 const sharp=require('sharp');
 const {collection,article,links}=require('./shared/scripts/guides');
 const {hash,project,merchantData,check}=require('./model');
+const {badgeFiles}=require('./shared/scripts/layout');
 const asset=path=>readFileSync(join(__dirname,'shared',path));
 async function merchants(db,bucket,ids) {
   const rows=new Map();
@@ -39,16 +40,18 @@ async function preview(db,bucket,id,d) {
     return image?'data:image/jpeg;base64,'+(await convert(image,900)).toString('base64'):null;
   },{strict:true});
   check(guide,'請先選擇店家');
-  const raw=article(guide,[],{linkHost:links,mapEnabled:true});
+  let raw=article(guide,[],{linkHost:links,mapEnabled:true,preview:true});
+  for(const file of badgeFiles) {
+    raw=raw.replace(`src="/${file}"`,`src="data:image/png;base64,${asset(file).toString('base64')}"`);
+  }
   // The private iframe is sandboxed without same-origin access or navigation.
   const css=asset('dist/output.css').toString().replace('/fonts/urbanist-latin.woff2',
     'data:font/woff2;base64,'+asset('fonts/urbanist-latin.woff2').toString('base64'))+asset('guides/guides.css');
   return raw.replace(/<link [^>]+>|<script [^>]+><\/script>/g,'')
     .replace('<head>',()=>`<head><meta name="referrer" content="no-referrer"><meta name="robots" content="noindex"><style>${css}</style>`)
     .replace('</body>',()=>`<script>${asset('site.js')}
-      document.querySelectorAll('a,[data-share]').forEach(a=>a.onclick=e=>e.preventDefault());
+      document.querySelectorAll('a').forEach(a=>a.onclick=e=>e.preventDefault());
       ${asset('guides/reader.js')}
-      document.querySelector('[data-share]').disabled=true;
     </script></body>`);
 }
 
@@ -97,7 +100,7 @@ async function buildFiles(db,bucket,requests,options) {
   }
   guides.sort((a,b)=>b.month.localeCompare(a.month)||a.slug.localeCompare(b.slug));
   put('index.html',collection(guides));
-  for(const file of ['reader.js','guides.css']) put(file,asset('guides/'+file));
+  for(const file of ['reader.js','poster.js','guides.css']) put(file,asset('guides/'+file));
   for(const g of guides) {
     put(g.slug+'/index.html',article(g,guides,options));
     put(g.slug+'/map.json',JSON.stringify({schema:1,slug:g.slug,version:g.version,

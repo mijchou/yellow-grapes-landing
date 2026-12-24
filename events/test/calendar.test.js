@@ -75,6 +75,20 @@ test('public HTML, feed and sitemap agree and exclude private data and executabl
   record.description = '</script><script>alert(1)</script> $& "safe"';
   const out = await build({...input,...settings});
   const body = await read(out,'/index.html');
+  for (const platform of ['ios','android']) {
+    const badge='/images/'+platform+'-download.png';
+    assert.ok(out.files.has(badge) && body.includes('src="'+badge+'"'));
+  }
+  const cards=[...body.matchAll(/<article class="listing"[^>]*>([\s\S]*?)<\/article>/g)];
+  assert.equal(cards.length,6);
+  for (const [,card] of cards) {
+    const links=[...card.matchAll(/<a class="([^"]+)" href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/g)];
+    assert.equal(links.length,2);
+    assert.match(links[0][1],/^card-image poster /);
+    assert.equal(links[1][1],'card-title');
+    assert.equal(links[0][2],links[1][2]);
+    assert.doesNotMatch(links[0][3]+links[1][3],/<time|class="(when|place|cost)"/);
+  }
   assert.ok(body.includes('class="wordmark" href="https://yellow.grapes.com.tw/"'));
   assert.ok(body.includes('href="/" aria-current="page"'));
   for (const path of ['guides/', 'about/', 'privacy', 'terms']) {
