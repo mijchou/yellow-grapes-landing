@@ -1,5 +1,8 @@
 'use strict';
 
+const { createHash } = require('node:crypto');
+const { readFileSync } = require('node:fs');
+const { join } = require('node:path');
 const { copy, escapeHtml, layout, storeBadges } = require('./layout');
 
 // Each pair is [Traditional Chinese, English]. Image stems match the supplied originals.
@@ -8,12 +11,12 @@ const sections = [
     id: 'claim',
     label: ['認領店家', 'Claim'],
     title: ['認領店家，隨時發佈資訊與活動。', 'Claim your listing. Share updates and events anytime.'],
-    subtitle: ['在 Yellow Grapes 完成店家認領後，您就能親自更新營業時間、整理酒單，讓客人掌握最新活動。',
+    subtitle: ['在 Yellow Grapes 完成店家認領後，你就能親自更新營業時間、整理酒單，讓客人掌握最新活動。',
       'Verify your listing on Yellow Grapes to keep your hours current, update your wine list and share upcoming tastings with guests.'],
     shots: [
       {
         file: 'area1-1', alt: ['店家頁面下方的「認領商家」按鈕', 'Claim business (認領商家) near the bottom of a listing'],
-        title: ['找到您的店', 'Find your listing'],
+        title: ['找到你的店', 'Find your listing'],
         text: ['登入 Yellow Grapes，從地圖打開店家頁面，滑到下方點選「認領商家」。',
           'Sign in, open your listing on the map and tap Claim business (認領商家) near the bottom.'],
       },
@@ -45,7 +48,7 @@ const sections = [
       {
         file: 'area2-1', alt: ['個人頁店主卡片上的「管理商家」', 'Business (管理商家) on the owner card'],
         title: ['進入管理頁面', 'Open your listing'],
-        text: ['在個人頁找到您的店家，點選「管理商家」，就能開啟編輯面板。',
+        text: ['在個人頁找到你的店家，點選「管理商家」，就能開啟編輯面板。',
           'Find your venue on your profile and tap Business (管理商家) to open the editor.'],
       },
       {
@@ -94,7 +97,7 @@ const sections = [
       {
         file: 'area3-4', alt: ['地圖上開啟「活動」篩選後顯示的店家與日期', 'Map showing venues and dates with the events filter on'],
         title: ['從地圖發現活動', 'Find events nearby'],
-        text: ['開啟地圖上的「活動」篩選，附近的客人也能找到您的品酒會。',
+        text: ['開啟地圖上的「活動」篩選，附近的客人也能找到你的品酒會。',
           'People exploring the area can turn on the Events (活動) filter to find your tasting on the map.'],
       },
     ],
@@ -119,7 +122,7 @@ const sections = [
       {
         file: 'area4-3', alt: ['店主用手機掃描夥伴出示的帳號 QR Code', 'An owner scanning a teammate’s account QR code'],
         title: ['由店主掃描', 'Scan their code'],
-        text: ['用您的手機掃描夥伴的帳號 QR Code，也可以選擇手動輸入帳號 ID。',
+        text: ['用你的手機掃描夥伴的帳號 QR Code，也可以選擇手動輸入帳號 ID。',
           'Scan your teammate’s account QR code with your phone, or enter their account ID.'],
       },
       {
@@ -211,7 +214,7 @@ function startClaim() {
   return `        <details class="claim-start">
           <summary>${copy('立即認領', 'Start your claim')}<span aria-hidden="true"></span></summary>
           <div class="claim-instructions">
-            <p>${copy('登入 Yellow Grapes，搜尋並打開您的店家頁面。滑到下方點選「認領商家」，選擇聯絡管道，再點選「提交認領申請」。',
+            <p>${copy('登入 Yellow Grapes，搜尋並打開你的店家頁面。滑到下方點選「認領商家」，選擇聯絡管道，再點選「提交認領申請」。',
               'Sign in to Yellow Grapes and find your listing. Scroll down to Claim business (認領商家), choose how we can reach you and tap Submit claim request.')}</p>
             <p>${copy('收到解鎖密碼後，回到個人頁，在店家卡片輸入密碼，即可開始管理。',
               'When you receive your passkey, enter it on the business card in your profile to unlock the listing.')}</p>
@@ -267,12 +270,14 @@ ${shots.map((shot, i) => figure(shot, intro && i === 0)).join('\n')}
 }
 
 function renderMerchantClaim({ path, zh, en }) {
+  const css = readFileSync(join(__dirname, '../merchant-claim/claim.css'));
+  const cssVersion = createHash('sha256').update(css).digest('hex').slice(0, 12);
   return layout({
     path,
     title: { zh: `${zh} — Yellow Grapes`, en: `${en} — Yellow Grapes` },
     description: '在 Yellow Grapes 認領店家，管理店家資訊與酒單、發布葡萄酒活動，並邀請夥伴一起管理。 Claim your listing, update your wine list and publish events.',
     languages: ['zh', 'en'], initial: 'zh',
-    head: `  <link rel="stylesheet" href="/merchant-claim/claim.css">
+    head: `  <link rel="stylesheet" href="/merchant-claim/claim.css?v=${cssVersion}">
   <script defer src="/merchant-claim/claim.js"></script>`,
     main: `  <main id="main" class="claim-page">
 ${navigation()}

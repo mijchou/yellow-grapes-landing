@@ -146,6 +146,7 @@ test('the owner guide links six sections and serves the requested screenshots in
   assert.deepEqual(sections.map(match => match[1]), ids);
   assert.deepEqual([...main.matchAll(/href="#([^"]+)"/g)].map(match => match[1]), ids);
   assert.match(html, /data-languages="zh en"/);
+  assert.doesNotMatch(main, /您/);
   assert.match(main, /<h1[^>]*>.*認領店家，隨時發佈資訊與活動。.*<\/h1>\s*<p class="claim-overview">.*在 Yellow Grapes 完成店家認領後/);
   assert.match(main, /<div class="claim-invitation">\s*<h2[^>]*>.*<\/h2>\s*<p><span data-lang="zh">我們正在邀請首批店家成為我們的合作伙伴，一起帶大家認識你的店、認識葡萄酒。/);
   for (const [i, [, id, body]] of sections.entries()) {

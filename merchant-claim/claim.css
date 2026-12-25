@@ -18,7 +18,7 @@
   scroll-margin-top: var(--header);
   --page-width: min(90%, 78rem);
   --gap: clamp(1.25rem, 2.45vw, 2.375rem);
-  --space: clamp(3rem, 5.4vw, 5.75rem);
+  --space: clamp(3rem, 4vw, 4rem);
 }
 .claim-page [hidden] { display: none; }
 .claim-sr {
@@ -75,13 +75,12 @@
 
 /* Each chapter keeps its image and caption edges aligned. */
 .claim-page section {
-  scroll-margin-top: calc(var(--header) + var(--claim-bar) - 1px);
+  scroll-margin-top: calc(var(--header) + var(--claim-bar));
   width: var(--page-width);
   margin-inline: auto;
   padding-block: var(--space);
   outline: none;
 }
-.claim-page section + section { border-top: 1px solid var(--rule); }
 .claim-page h1, .claim-page h2 {
   color: var(--ink);
   font: 400 clamp(2rem, 3.1vw, 3.15rem)/1.23 var(--read);
@@ -145,7 +144,7 @@
 .claim-overview {
   margin-top: .75rem;
   padding-bottom: 1.25rem;
-  border-bottom: 1px solid rgb(49 47 41 / 12%);
+  border-bottom: 1px solid var(--rule);
   font-size: 1.025rem;
 }
 .claim-start summary {
