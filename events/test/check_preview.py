@@ -14,7 +14,7 @@ def capture(page, name):
 
 with sync_playwright() as browser_api:
     browser = getattr(browser_api,os.environ.get('BROWSER','chromium')).launch()
-    for width in (1280, 769, 704, 390, 320):
+    for width in (1600, 1280, 769, 704, 390, 320):
         page = browser.new_page(viewport=dict(width=width,height=880),locale='zh-TW',timezone_id='America/Los_Angeles')
         page.set_default_timeout(4500)
         errors = []
@@ -24,6 +24,15 @@ with sync_playwright() as browser_api:
         assert cards.count() == 6
         assert page.locator('#view-map').is_visible()
         assert page.locator('#filters').evaluate('el=>getComputedStyle(el).borderRadius') == '0px'
+        assert page.locator('#filters').evaluate("""el => {
+            const header = document.querySelector('.masthead').getBoundingClientRect()
+            const box = el.getBoundingClientRect()
+            const paper = getComputedStyle(document.documentElement).backgroundColor
+            const poster = getComputedStyle(document.querySelector('.poster'))
+            return box.left === header.left && box.right === header.right &&
+                getComputedStyle(el).backgroundColor === paper && getComputedStyle(el).borderTopWidth === '1px' &&
+                poster.backgroundColor === paper && poster.borderBottomWidth === '1px'
+        }"""), width
         assert not page.locator('[aria-pressed=true]').count()
         assert page.locator('#filters').evaluate('el=>el.scrollWidth<=el.clientWidth')
         assert not page.locator('#map-dialog').is_visible()
@@ -75,6 +84,15 @@ with sync_playwright() as browser_api:
         assert page.url == base+'/'
         cards.first.locator('.card-title').click()
         assert page.is_visible('.register') and page.locator('.gallery img').count() == 2
+        assert page.locator('.gallery').evaluate("""gallery => {
+            const stacked = getComputedStyle(document.querySelector('.detail')).flexDirection === 'column'
+            const box = gallery.getBoundingClientRect()
+            const last = gallery.lastElementChild.getBoundingClientRect()
+            return getComputedStyle(gallery).borderBottomWidth === (stacked ? '1px' : '0px') &&
+                Math.abs(last.left + last.right - box.left - box.right) < 1 &&
+                getComputedStyle(gallery.querySelector('img')).backgroundColor ===
+                    getComputedStyle(document.documentElement).backgroundColor
+        }"""), width
         capture(page,'detail'+str(width))
         page.click('#langToggle')
         capture(page,'zhdetail'+str(width))

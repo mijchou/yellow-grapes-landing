@@ -138,6 +138,8 @@ main { flex: 1 0 auto; }
   overflow-wrap: normal;
   text-underline-offset: 0.35em;
 }
+/* Older guide snapshots retain the About link until they are republished. */
+.header-links a[href="/about/"] { display: none; }
 .header-links:lang(zh) { text-transform: none; }
 @media (max-width: 60rem) {
   .header-links:lang(en) { gap: 1rem; letter-spacing: 0.035em; text-transform: none; }
@@ -206,6 +208,8 @@ html[lang="zh-Hant"] .intro h1 {
   border-radius: 0.5rem;
 }
 .downloads img { width: 100%; height: auto; }
+.home .downloads { gap: clamp(1rem, 2vw + 0.25rem, 1.5rem); }
+.home .downloads a { width: clamp(7.5rem, 35vw, 9.25rem); }
 .intro-end {
   display: grid;
   width: 100%;
@@ -295,7 +299,7 @@ html[lang="zh-Hant"] .intro h1 {
   text-wrap: pretty;
 }
 .feature-copy p:last-child:lang(zh) { line-height: 1.95; }
-.feature img { width: 100%; height: auto; }
+.feature img { width: 100%; height: auto; border: 1px solid var(--rule); }
 @media (min-width: 48rem) {
   .feature {
     padding-inline: max(5%, (100% - 73rem) / 2);
@@ -354,7 +358,7 @@ html[lang="zh-Hant"] .intro h1 {
 .footer-downloads .downloads {
   justify-content: flex-start;
   margin: 0;
-  gap: 0.75rem;
+  gap: 1rem;
 }
 .footer-downloads .label { text-transform: none; }
 .footer-downloads a { width: 8.25rem; }
@@ -376,6 +380,7 @@ html[lang="zh-Hant"] .intro h1 {
 #contact { grid-column: 1 / -1; }
 @media (min-width: 48rem) {
   .site-footer .frame {
+    column-gap: min(2.5vw, 2rem);
     grid-template-columns: 1fr minmax(6.5rem, 13%) minmax(7rem, 13%) minmax(max-content, 18%);
   }
   .site-footer nav { grid-column: 2; }

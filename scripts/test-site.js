@@ -120,7 +120,8 @@ test('header destinations and aliases have current bilingual pages', () => {
       continue;
     }
     assert.ok(html.includes(`rel="canonical" href="https://yellow.grapes.com.tw${page.path}"`));
-    assert.ok(html.includes(`href="${page.path}" aria-current="page"`));
+    if (page.hidden) assert.ok(!html.includes(`href="${page.path}"`));
+    else assert.ok(html.includes(`href="${page.path}" aria-current="page"`));
     if (page.path === '/guides/') {
       assert.match(html, /<h1>.*選店指南.*Guides/);
       assert.match(source('creator-column/index.html'), /content="0; url=\/guides\/"/);
@@ -141,10 +142,10 @@ test('all pages share the masthead switch, navigation and separate social and co
     assert.doesNotMatch(header, /#contact|每月活動|Monthly Events|下載 Yellow Grapes|\/download\//);
     assert.deepEqual([...header.matchAll(/href="([^"]+)"/g)].map(match => match[1]),
       ['/', 'https://apps.apple.com/app/id6784374207', 'https://play.google.com/store/apps/details?id=tw.com.grapes.yellow',
-        '/guides/', 'https://events.grapes.com.tw/', '/about/']);
+        '/guides/', 'https://events.grapes.com.tw/']);
     assert.match(header, /href="\/guides\/"[^>]*>.*選店指南.*Guides/);
     assert.match(header, /href="https:\/\/events\.grapes\.com\.tw\/"[^>]*>.*葡萄酒活動.*Wine Events/);
-    assert.match(header, /href="\/about\/"[^>]*>.*關於我們.*About Us/);
+    assert.doesNotMatch(header, /\/about\/|關於我們|About Us/);
     assert.doesNotMatch(content, /id="contact"/);
     assert.doesNotMatch(footer, /href="\/"/);
     assert.match(footer, /下載 Yellow Grapes.*Download Yellow Grapes/);
@@ -206,7 +207,8 @@ test('an unavailable translation has a notice, and a blank policy fails the buil
 });
 
 // Run the small browser script offline, with just the controls it uses.
-function openPage({ saved, available = 'zh en', stores = {}, images = [] } = {}) {
+function openPage({ saved, available = 'zh en', stores = {}, images = [],
+  hostname = 'yellow.grapes.com.tw', cookies = { value: '' } } = {}) {
   const root = { dataset: { languages: available } };
   const toggle = { setAttribute() {}, addEventListener(_, fn) { this.click = fn; } };
   const elements = {
@@ -216,6 +218,11 @@ function openPage({ saved, available = 'zh en', stores = {}, images = [] } = {})
   };
   const document = {
     documentElement: root,
+    get cookie() { return cookies.value; },
+    set cookie(value) {
+      cookies.lastWrite = value;
+      cookies.value = value.split(';')[0];
+    },
     getElementById: () => toggle,
     querySelector: key => elements[key],
     querySelectorAll: key => key === 'img[data-alt-zh]' ? images : elements[key] || [],
@@ -226,9 +233,53 @@ function openPage({ saved, available = 'zh en', stores = {}, images = [] } = {})
     setItem: (key, value) => { localStorage[key] = value; },
     'yg-lang': saved,
   };
-  vm.runInNewContext(source('site.js'), { document, localStorage, navigator: { language: 'en' }, window: stores });
-  return { document, root, toggle, localStorage, elements };
+  const listeners = {};
+  const window = { ...stores, location: { hostname }, addEventListener: (key, fn) => { listeners[key] = fn; } };
+  vm.runInNewContext(source('site.js'), { document, localStorage, navigator: { language: 'en' }, window });
+  return { document, root, toggle, localStorage, elements, restore: () => listeners.pageshow({ persisted: true }) };
 }
+
+test('the last explicit choice follows navigation, a later visit and browser Back across sites', () => {
+  const cookies = { value: '' };
+  const home = openPage({ cookies });
+  assert.equal(cookies.lastWrite, undefined);
+  home.toggle.click();
+  assert.match(cookies.lastWrite, /^yg-lang=zh; Domain=grapes\.com\.tw; Path=\/; Max-Age=31536000; SameSite=Lax; Secure$/);
+  const guides = openPage({ cookies, hostname: 'guides.grapes.com.tw', saved: 'en' });
+  assert.equal(guides.root.lang, 'zh-Hant');
+  const events = openPage({ cookies, hostname: 'events.grapes.com.tw' });
+  assert.equal(events.root.lang, 'zh-Hant');
+  events.toggle.click();
+  assert.equal(openPage({ cookies, saved: 'zh' }).root.lang, 'en');
+  home.restore();
+  assert.equal(home.root.lang, 'en');
+  assert.equal(home.document.title, 'Terms');
+  assert.equal(home.toggle.textContent, '中');
+});
+
+test('an existing selection migrates, but browser defaults and missing translations never replace it', () => {
+  const cookies = { value: '' };
+  openPage({ saved: 'zh', cookies });
+  assert.equal(cookies.value, 'yg-lang=zh');
+  cookies.value = 'other=1; yg-lang=zh; last=2';
+  const policy = openPage({ cookies, available: 'en' });
+  assert.equal(policy.root.lang, 'en');
+  assert.equal(cookies.value, 'other=1; yg-lang=zh; last=2');
+  assert.equal(openPage({ cookies, hostname: 'guides.grapes.com.tw' }).root.lang, 'zh-Hant');
+  assert.equal(openPage({ cookies: { value: 'yg-lang=zh-invalid' } }).root.lang, 'en');
+});
+
+test('when cookies are unavailable the per-site switch still works', () => {
+  const cookies = {
+    get value() { throw new Error('blocked'); },
+    set value(_) { throw new Error('blocked'); },
+  };
+  const page = openPage({ cookies, saved: 'zh' });
+  assert.equal(page.root.lang, 'zh-Hant');
+  page.toggle.click();
+  assert.equal(page.localStorage['yg-lang'], 'en');
+  assert.equal(page.root.lang, 'en');
+});
 
 test('a missing translation falls back without overwriting the previous language', () => {
   const page = openPage({ saved: 'zh', available: 'en' });

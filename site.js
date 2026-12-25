@@ -4,10 +4,32 @@
   const languages = root.dataset.languages.split(' ');
   const title = document.querySelector('title');
   const browser = /^zh/i.test(navigator.language) ? 'zh' : 'en';
-  let saved;
-  try { saved = localStorage.getItem('yg-lang'); } catch { /* Storage may be disabled. */ }
+  const shared = ['yellow', 'guides', 'events'].some(site => window.location.hostname === site + '.grapes.com.tw');
 
-  let language = [saved, browser, ...languages].find(key => languages.includes(key));
+  function saveSharedLanguage(value) {
+    if (!shared) return;
+    try {
+      document.cookie = `yg-lang=${value}; Domain=grapes.com.tw; Path=/; Max-Age=31536000; SameSite=Lax; Secure`;
+    } catch { /* Local storage can still remember the choice on this site. */ }
+  }
+
+  function savedLanguage() {
+    // A newer choice on another subdomain takes precedence over this site's copy.
+    if (shared) {
+      try {
+        const match = document.cookie.match(/(?:^|;\s*)yg-lang=(zh|en)(?:;|$)/);
+        if (match) return match[1];
+      } catch { /* Cookies may be disabled. */ }
+    }
+    let local;
+    try { local = localStorage.getItem('yg-lang'); } catch { /* Storage may be disabled. */ }
+    if (local === 'zh' || local === 'en') {
+      saveSharedLanguage(local); // Carry forward a choice made before the sites shared it.
+      return local;
+    }
+  }
+
+  let language = [savedLanguage(), browser, ...languages].find(key => languages.includes(key));
 
   function applyLanguage() {
     root.lang = language === 'zh' ? 'zh-Hant' : 'en';
@@ -35,7 +57,16 @@
       language = language === 'zh' ? 'en' : 'zh';
       applyLanguage();
       updateTranslations();
+      saveSharedLanguage(language);
       try { localStorage.setItem('yg-lang', language); } catch { /* Keep the in-page choice. */ }
+    });
+    window.addEventListener('pageshow', event => {
+      if (!event.persisted) return;
+      const saved = savedLanguage();
+      if (saved === language || !languages.includes(saved)) return;
+      language = saved;
+      applyLanguage();
+      updateTranslations();
     });
 
     // Preserve the direct links if deployment settings are unavailable.

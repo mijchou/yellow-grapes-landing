@@ -23,14 +23,14 @@ The homepage and tests work without Firebase credentials. For a full preview, `n
 | Legal document IDs, language codes and permanent URLs | [scripts/legal.config.js](scripts/legal.config.js) |
 | Public assets and app routes | [scripts/assemble-site.js](scripts/assemble-site.js) |
 
-Use `copy('繁體中文', 'English')` in the templates for short translated labels. The browser remembers an explicit language selection in `yg-lang`. A policy with one available language opens in that language and preserves the visitor's preference.
+Use `copy('繁體中文', 'English')` in the templates for short translated labels. The homepage, Guides and Wine Events share the visitor's choice through a one-year `yg-lang` cookie on `grapes.com.tw`. Local storage preserves the choice per site if cookies are unavailable. A policy with one available language opens in that language and preserves the visitor's preference.
 
 Run `npm run build` after editing the homepage, shared layout or CSS. Keep the generated `index.html`, `about/index.html`, `guides/index.html`, `creator-column/index.html`, `wine-events/index.html`, `monthly-events/index.html` and `dist/output.css` in sync with their sources. Both event paths forward existing bookmarks to [Wine Events](https://events.grapes.com.tw/). Use `npm run watch` for CSS editing. For changes to the shared layout or policy template, `npm run build:all` also regenerates both policies.
 
 ## Before publishing
 
 1. Run `npm test` for offline checks of the page templates, translations, store settings, app links and site assembly.
-2. Check the local site in both languages. Follow the three header links and use the wordmark to return home. Verify the footer links to /privacy and /terms, the social profiles and the contact email. Test a narrow phone screen, a desktop and keyboard navigation.
+2. Check the local site in both languages. Follow the visible header links and use the wordmark to return home. Verify the footer links to /privacy and /terms, the social profiles and the contact email. Test a narrow phone screen, a desktop and keyboard navigation.
 3. To inspect the files for GitHub Pages, run `node scripts/assemble-site.js _site` after building all pages. Use an empty output directory. The assembly copies only listed assets and writes store configuration and app associations.
 
 GitHub Actions publishes on a push to main or a manual deployment. The build reads the official policy text from Firestore each time. Edit policies in the master panel and run a new deployment after publication there. Keep /privacy and /terms stable for the app and store listings.

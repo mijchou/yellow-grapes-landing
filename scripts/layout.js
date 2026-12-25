@@ -32,7 +32,7 @@ const eventSite = 'https://events.grapes.com.tw/';
 const headerPages = [
   { path: '/guides/', zh: '選店指南', en: 'Guides' },
   { path: '/wine-events/', zh: '葡萄酒活動', en: 'Wine Events', destination: eventSite, aliases: ['/monthly-events/'] },
-  { path: '/about/', zh: '關於我們', en: 'About Us' },
+  { path: '/about/', zh: '關於我們', en: 'About Us', hidden: true },
 ];
 
 function pageFiles({ path, aliases = [] }) {
@@ -60,7 +60,7 @@ function header(path, landingBase) {
         <span class="platforms" lang="en"><a href="${stores.ios}" data-store="ios">iOS</a> / <a href="${stores.android}" data-store="android">Android</a></span>
       </div>
       <nav class="header-links">
-${links(headerPages, path, landingBase)}
+${links(headerPages.filter(page => !page.hidden), path, landingBase)}
       </nav>
       <button type="button" id="langToggle" hidden></button>
     </div>

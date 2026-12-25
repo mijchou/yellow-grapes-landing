@@ -1,8 +1,13 @@
 .events {
   --claret: #7a3239;
   --leaf: #344637;
-  max-width: 81rem;
+  --image-divider: 1px solid rgb(56 56 57 / 16%);
   margin-bottom: 2rem;
+}
+/* The filter uses the full header frame. Keep the reading width below it. */
+:where(.events > :not(#filters)) {
+  max-width: 81rem;
+  margin-inline: auto;
 }
 .events [hidden] { display: none; }
 .events h1, .events h2, .listing h3 {
@@ -23,7 +28,8 @@
   grid-template-columns: minmax(9rem, 14rem) 1fr auto;
   margin-top: clamp(1.25rem, 3vw, 2.5rem);
   padding: .875rem clamp(1rem, 2.5vw, 2rem);
-  background: #f0efeb;
+  background: var(--paper);
+  border: 1px solid var(--rule);
   gap: .65rem clamp(1.5rem, 4vw, 4rem);
 }
 .city-filter, .date-filter, .date-options, .month, .range-footer, #view-map, .list-title > div {
@@ -136,14 +142,15 @@
   text-underline-offset: .3em;
 }
 .reset, #share { margin-left: auto; min-height: 2.75rem; font-size: .875rem; }
-.list-title { margin: 2.75rem 0 1.4rem; gap: .8rem; flex-wrap: nowrap; }
+.list-title { margin-block: 2.75rem 1.4rem; gap: .8rem; flex-wrap: nowrap; }
 .events h2, .events .list-title h1 { font-size: clamp(1.5rem,2.7vw,2rem); letter-spacing: -.01em; }
 #count { color: var(--claret); font: 600 1rem var(--brand); }
 .listings { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 3rem 2vw; }
 .poster {
   aspect-ratio: 4 / 3;
   overflow: hidden;
-  background: #efede6;
+  background: var(--paper);
+  border-bottom: var(--image-divider);
   display: grid;
   place-items: center;
 }
@@ -182,7 +189,7 @@
 .warning { text-align:center; font-size: 1rem; letter-spacing: .08em; }
 #empty { padding: 5rem 0; text-align: center; }
 #empty a, .more > a { display: inline-block; margin-top: 1.5rem; }
-.crumb { margin: 1.35rem 0 2rem; font-size: .9rem; }
+.crumb { margin-block: 1.35rem 2rem; font-size: .9rem; }
 #copied { color: var(--leaf); }
 .detail {
   display: grid;
@@ -199,9 +206,19 @@
 .detail dl { border-bottom: 1px solid var(--rule); }
 .detail dl div { display: grid; grid-template-columns: 7rem 1fr; border-top: 1px solid var(--rule); padding: .95rem 0; line-height: 1.65; }
 .detail dt { color: var(--muted); font-size: .9rem; }
-.gallery { grid-column: 1; grid-row: 1 / span 2; display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; align-content: start; }
+.gallery {
+  grid-column: 1;
+  grid-row: 1 / span 2;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1rem;
+  align-content: start;
+}
+.gallery a { grid-column: span 2; }
 .gallery a:first-child { grid-column: 1 / -1; }
-.gallery img { width: 100%; max-height: 78vh; object-fit: contain; background: #f1efe9; }
+/* Center an unpaired thumbnail without enlarging it. */
+.gallery a:last-child:nth-child(even) { grid-column: 2 / span 2; }
+.gallery img { width: 100%; max-height: 78vh; object-fit: contain; background: var(--paper); }
 .actions { margin-top: 1.5rem; gap: .9rem; }
 .actions a { padding: .9rem 1.2rem; border: 1px solid var(--leaf); font-size: .95rem; }
 .register { background: var(--leaf); color: white; }
@@ -246,7 +263,7 @@
 @media (max-width: 44rem) {
   .list-title { margin-top: 1.75rem; }
   .detail { display: flex; flex-direction: column; gap: 1.75rem; }
-  .gallery { order: -1; gap: .65rem; }
+  .gallery { order: -1; gap: .65rem; border-bottom: var(--image-divider); }
   .gallery a:not(:first-child) img { max-height: 8rem; }
   .crumb { margin: .8rem 0 1.5rem; }
   .actions a { flex: 1 1 100%; text-align: center; }
