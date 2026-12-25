@@ -97,7 +97,14 @@
 .claim-gallery {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: var(--gap);
+  grid-template-rows: auto auto;
+  column-gap: var(--gap);
+}
+/* Share the caption row so wrapped text never pushes one screenshot lower. */
+.claim-gallery figure {
+  display: grid;
+  grid-row: span 2;
+  grid-template-rows: subgrid;
 }
 .claim-image {
   background: #ebe6d9;
@@ -107,10 +114,9 @@
   border-radius: .25rem;
 }
 .claim-image img { width: 100%; height: auto; }
-.claim-wide { grid-column: span 2; display: grid; grid-template-rows: 1fr auto; }
 .claim-wide .claim-image { display: grid; place-items: center; }
 .claim-wide img { width: 92%; box-shadow: 0 .25rem 1.25rem #312f2912; }
-.claim-page figcaption { padding-top: clamp(1.125rem, 1.8vw, 1.65rem); }
+.claim-page figcaption { padding-bottom: clamp(1.125rem, 1.8vw, 1.65rem); }
 .claim-page figcaption strong {
   display: block;
   font: 500 clamp(1.18rem, 1.5vw, 1.5rem)/1.4 var(--read);
@@ -135,8 +141,8 @@
 /* Opening line and in-place instructions. */
 #claim { padding-top: clamp(2.5rem, 4.15vw, 4rem); }
 #claim .claim-heading { position: relative; }
-.claim-page h1 { padding-right: 11.5rem; }
-.claim-overview { margin-top: 2rem; font-size: 1.025rem; }
+.claim-page h1, .claim-overview { padding-right: 11.5rem; }
+.claim-overview { margin-top: .75rem; font-size: 1.025rem; }
 .claim-start summary {
   position: absolute;
   top: .1rem;
@@ -201,9 +207,20 @@
   #partnership { padding-inline: 3%; gap: 8%; }
 }
 @media (min-width: 48rem) {
-  /* The wide image should match the phones, even when the captions wrap differently. */
-  #web .claim-gallery { grid-template-rows: auto auto; row-gap: 0; }
-  #web figure { display: grid; grid-row: span 2; grid-template-rows: subgrid; }
+  .claim-wide { grid-column: span 2; }
+  .claim-gallery .claim-link { font-size: clamp(.8rem, 1.65vw, .9rem); gap: .45em; }
+  .claim-gallery figure + figure figcaption { position: relative; }
+  .claim-gallery figure + figure figcaption::before {
+    content: "";
+    position: absolute;
+    left: calc(var(--gap) / -2);
+    top: .82rem;
+    width: .55rem;
+    height: .55rem;
+    border: solid #a59c89;
+    border-width: 1.5px 1.5px 0 0;
+    transform: translate(-50%, -50%) rotate(45deg);
+  }
 }
 @media (max-width: 47.999rem) {
   :root { --claim-bar: 3rem; }
@@ -247,12 +264,12 @@
   #claim, .claim-page section { padding-top: 2.5rem; }
   #claim .claim-heading { margin-bottom: 1.25rem; }
   .claim-heading { margin-bottom: .75rem; }
-  .claim-page h1 { padding: 0; }
+  .claim-page h1, .claim-overview { padding: 0; }
   .claim-page h1, .claim-page h2 { font-size: clamp(1.8rem, 6.9vw, 2.25rem); line-height: 1.23; }
   .claim-page :is(h1,h2):lang(zh) { font-size: clamp(1.5rem, 6.25vw, 2rem); }
   .claim-start summary { position: static; margin-top: 1.4rem; }
   .claim-instructions { grid-template-columns: 1fr; margin-top: 1.25rem; }
-  .claim-overview { margin-top: 1.35rem; font-size: 1rem; }
+  .claim-overview { font-size: 1rem; }
   .claim-controls {
     display: flex;
     align-items: center;
@@ -268,7 +285,9 @@
   .claim-controls button:disabled { opacity: .25; }
   .claim-gallery {
     position: relative;
-    display: flex;
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: min(78vw, 20rem);
     margin-inline: calc(-1 * var(--gutter));
     padding-inline: var(--gutter);
     overflow-x: auto;
@@ -277,10 +296,9 @@
     scrollbar-width: none;
   }
   .claim-gallery::-webkit-scrollbar { display: none; }
-  .claim-gallery figure { flex: 0 0 min(78vw, 20rem); scroll-snap-align: center; }
+  .claim-gallery figure { scroll-snap-align: center; scroll-snap-stop: always; }
   .claim-gallery:focus-visible { outline-offset: -2px; }
-  .claim-wide { display: flex; flex-direction: column; justify-content: center; padding-bottom: 20%; }
-  .claim-wide .claim-image { padding: 4%; }
+  .claim-wide .claim-image { align-self: start; padding: 4%; }
   .claim-wide img { width: 100%; }
   #partnership { display: flex; flex-direction: column; gap: 2rem; padding-inline: 0; align-items: start; }
   #partnership figure { width: min(100%, 20rem); }

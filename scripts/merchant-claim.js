@@ -7,12 +7,34 @@ const sections = [
   {
     id: 'claim',
     label: ['認領店家', 'Claim'],
-    title: ['認領店家，隨時更新資訊、發布活動。', 'Claim your page. Edit\u00a0anytime. Share your events.'],
+    title: ['認領店家，隨時發佈資訊與活動。', 'Claim your listing. Share updates and events anytime.'],
+    subtitle: ['在 Yellow Grapes 完成店家認領後，您就能親自更新營業時間、整理酒單，讓客人掌握最新活動。',
+      'Verify your listing on Yellow Grapes to keep your hours current, update your wine list and share upcoming tastings with guests.'],
     shots: [
-      { file: 'area1-1', alt: ['店家頁面下方的「認領商家」按鈕', 'Claim business (認領商家) near the bottom of a listing'] },
-      { file: 'area1-2', alt: ['店家認領申請中的 Instagram 與 Facebook 聯絡選項', 'Instagram and Facebook contact options on the listing claim form'] },
-      { file: 'area1-3', alt: ['個人頁上輸入解鎖密碼的欄位', 'The passkey field on the member page'] },
-      { file: 'area1-4', alt: ['解鎖後的店主卡片與「管理商家」按鈕', 'The Business button on the unlocked owner card'] },
+      {
+        file: 'area1-1', alt: ['店家頁面下方的「認領商家」按鈕', 'Claim business (認領商家) near the bottom of a listing'],
+        title: ['找到您的店', 'Find your listing'],
+        text: ['登入 Yellow Grapes，從地圖打開店家頁面，滑到下方點選「認領商家」。',
+          'Sign in, open your listing on the map and tap Claim business (認領商家) near the bottom.'],
+      },
+      {
+        file: 'area1-2', alt: ['店家認領申請中的 Instagram 與 Facebook 聯絡選項', 'Instagram and Facebook contact options on the listing claim form'],
+        title: ['選擇聯絡方式', 'Send your request'],
+        text: ['選擇 Instagram 或 Facebook 作為聯絡管道，再點選「提交認領申請」。',
+          'Choose Instagram or Facebook so we can reach you, then tap Submit claim request (提交認領申請).'],
+      },
+      {
+        file: 'area1-3', alt: ['個人頁上輸入解鎖密碼的欄位', 'The passkey field on the member page'],
+        title: ['解鎖店家卡片', 'Unlock your listing'],
+        text: ['收到我們傳送的解鎖密碼後，回到個人頁，在店家卡片上輸入密碼。',
+          'Once we send you a passkey, go to your profile and enter it on your business card.'],
+      },
+      {
+        file: 'area1-4', alt: ['解鎖後的店主卡片與「管理商家」按鈕', 'The Business button on the unlocked owner card'],
+        title: ['開始管理店家', 'Manage your listing'],
+        text: ['在店主卡片上點選「管理商家」，就能更新店家資訊、編輯酒單與發佈活動。',
+          'Tap Business (管理商家) on your owner card to update your details, edit your wine list and publish events.'],
+      },
     ],
   },
   {
@@ -137,11 +159,13 @@ const sections = [
   {
     id: 'partnership',
     label: ['合作計畫', 'Partnership'],
-    title: ['邀請您加入貴賓款待計畫', 'Join the Member Benefits Program'],
+    title: ['帶喜歡葡萄酒的人，找到你的店。', 'Bring wine lovers to your door.'],
     shots: [
       {
         file: 'area6-2', alt: ['貴賓款待計畫的合作邀請與「我有興趣」按鈕', 'Program invitation with the “I’m interested” button'],
         title: ['貴賓款待計畫・籌備中', 'Member Benefits Program · Coming soon'],
+        text: ['在店主卡片上開啟「貴賓款待計畫」，點選「我有興趣」，和我們分享你的想法。禮遇經你確認後才會上線。',
+          'Open the Member Benefits Program (貴賓款待計畫) on your owner card and tap “I’m interested” (我有興趣) to share your idea. Your offer goes live only after you approve it.'],
       },
     ],
   },
@@ -153,17 +177,16 @@ const claimImages = sections.flatMap(section => section.shots.map(imageFile));
 function figure(shot, first) {
   const [zh, en] = shot.alt;
   const portal = shot.portal ? `<a class="claim-link" href="https://golden.grapes.com.tw/">golden.grapes.com.tw <span aria-hidden="true">↗</span></a>` : '';
-  const caption = shot.title ? `
-          <figcaption>
-            <strong>${copy(...shot.title)}</strong>${shot.text ? `
-            <p>${copy(...shot.text)}</p>` : ''}${portal}
-          </figcaption>` : '';
   return `        <figure${shot.wide ? ' class="claim-wide"' : ''}>
+          <figcaption>
+            <strong>${copy(...shot.title)}</strong>
+            <p>${copy(...shot.text)}</p>${portal}
+          </figcaption>
           <div class="claim-image">
             <img src="/${imageFile(shot)}" ${shot.wide ? 'width="1145" height="731"' : 'width="780" height="1688"'}
               ${first ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async"
               alt="${escapeHtml(en)}" data-alt-zh="${escapeHtml(zh)}">
-          </div>${caption}
+          </div>
         </figure>`;
 }
 
@@ -210,19 +233,19 @@ function controls({ id, shots }) {
 }
 
 function sectionMarkup(section, index) {
-  const { id, title, shots } = section;
+  const { id, title, subtitle, shots } = section;
   const heading = `<h${index ? 2 : 1} id="${id}-title">${copy(...title)}</h${index ? 2 : 1}>`;
   const open = `    <section id="${id}" aria-labelledby="${id}-title" tabindex="-1">`;
   if (id === 'partnership') {
     return `${open}
       <div class="claim-invitation">
         ${heading}
-        <p>${copy('單杯酒第二杯半價，或是精選酒款的專屬折扣，都能成為客人第一次走進您店裡的理由。',
-          'A special price on a glass or a discount on a favourite bottle can give someone a reason to visit for the first time.')}</p>
-        <p>${copy('Yellow Grapes 正在邀請首批合作店家。加入免費，只需為會員準備一項專屬款待。',
-          'We’re inviting our first partners to offer one benefit exclusively to Yellow Grapes members. It’s free to join.')}</p>
-        <p>${copy('在店主卡片上開啟「貴賓款待計畫」，點選「我有興趣」，告訴我們您的想法。合作內容經您確認後才會上線。',
-          'Open the Member Benefits Program (貴賓款待計畫) on your owner card and tap “I’m interested” (我有興趣) to share your idea. You’ll confirm the details before your offer goes live.')}</p>
+        <p>${copy('我們正在邀請首批店家成為我們的合作伙伴，一起帶大家認識你的店、認識葡萄酒。',
+          'Join us as one of our first partners. Together, we’ll introduce people to your venue and the wines you love.')}</p>
+        <p>${copy('今晚去哪裡喝一杯？週末哪裡有品酒會？當有人帶著這些問題打開 Yellow Grapes，就能在地圖上找到你的店，看看你挑的酒、你辦的活動。',
+          'Where can I go for a glass tonight? Is there a tasting this weekend? When people open Yellow Grapes with those questions, they can find you on the map, browse your wine list and see what’s coming up.')}</p>
+        <p>${copy('成為合作伙伴，只要為貴賓會員準備一份專屬禮遇。比如，客人點一杯酒，你就招待一份佐酒小點，讓第一次來店裡的人也嚐嚐你最喜歡的搭配。禮遇由你決定，我們不收合作費，也不抽成。',
+          'As a partner, you choose one special way to welcome our members. You might offer a complimentary bite with a glass of wine so a first-time guest can try your favourite pairing. It’s free to join, and we take no commission.')}</p>
         <a class="claim-link" href="mailto:contact@grapes.com.tw">${copy('聯絡我們', 'Contact us')} <span aria-hidden="true">↗</span></a>
       </div>
 ${figure(shots[0])}
@@ -232,15 +255,14 @@ ${figure(shots[0])}
   const intro = index === 0;
   return `${open}
       <div class="claim-heading">
-        ${heading}
+        ${heading}${subtitle ? `
+        <p class="claim-overview">${copy(...subtitle)}</p>` : ''}
 ${intro ? startClaim() : ''}
       </div>
 ${controls(section)}
       <div class="claim-gallery" id="${id}-images" role="group" aria-labelledby="${id}-title">
 ${shots.map((shot, i) => figure(shot, intro && i === 0)).join('\n')}
-      </div>${intro ? `
-      <p class="claim-overview">${copy('在 Yellow Grapes 完成店家認領後，您就能親自更新營業時間、整理酒單，讓客人掌握最新活動。',
-        'Verify your listing on Yellow Grapes to keep your hours current, update your wine list and share upcoming tastings with guests.')}</p>` : ''}
+      </div>
     </section>`;
 }
 
