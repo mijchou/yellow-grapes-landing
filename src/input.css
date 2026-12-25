@@ -145,8 +145,8 @@ main { flex: 1 0 auto; }
   .header-links:lang(en) { gap: 1rem; letter-spacing: 0.035em; text-transform: none; }
 }
 @media (max-width: 33rem) {
-  .header-links { justify-content: space-between; gap: 0.5rem; letter-spacing: 0.04em; }
-  .header-links:lang(en) { gap: 0.5rem; letter-spacing: 0; }
+  .header-links { gap: 0.75rem; letter-spacing: 0.04em; }
+  .header-links:lang(en) { gap: 0.75rem; letter-spacing: 0; }
   .header-links a { text-wrap: balance; }
 }
 @media (max-width: 24rem) {
