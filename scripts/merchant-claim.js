@@ -17,25 +17,25 @@ const sections = [
       {
         file: 'area1-1', alt: ['店家頁面下方的「認領商家」按鈕', 'Claim business (認領商家) near the bottom of a listing'],
         title: ['找到你的店', 'Find your listing'],
-        text: ['登入 Yellow Grapes，從地圖打開店家頁面，滑到下方點選「認領商家」。',
+        text: ['從地圖打開店家頁面，滑到下方點選「認領商家」。',
           'Sign in, open your listing on the map and tap Claim business (認領商家) near the bottom.'],
       },
       {
         file: 'area1-2', alt: ['店家認領申請中的 Instagram 與 Facebook 聯絡選項', 'Instagram and Facebook contact options on the listing claim form'],
         title: ['選擇聯絡方式', 'Send your request'],
-        text: ['選擇 Instagram 或 Facebook 作為聯絡管道，再點選「提交認領申請」。',
+        text: ['選擇一個聯絡方式作為聯絡管道，再點選「提交認領申請」。',
           'Choose Instagram or Facebook so we can reach you, then tap Submit claim request (提交認領申請).'],
       },
       {
         file: 'area1-3', alt: ['個人頁上輸入解鎖密碼的欄位', 'The passkey field on the member page'],
         title: ['解鎖店家卡片', 'Unlock your listing'],
-        text: ['收到我們傳送的解鎖密碼後，回到個人頁，在店家卡片上輸入密碼。',
+        text: ['收到我們傳送的解鎖密碼後，在店家卡片上輸入密碼。',
           'Once we send you a passkey, go to your profile and enter it on your business card.'],
       },
       {
         file: 'area1-4', alt: ['解鎖後的店主卡片與「管理商家」按鈕', 'The Business button on the unlocked owner card'],
         title: ['開始管理店家', 'Manage your listing'],
-        text: ['在店主卡片上點選「管理商家」，就能更新店家資訊、編輯酒單與發佈活動。',
+        text: ['就可以在店主卡片上管理店家。',
           'Tap Business (管理商家) on your owner card to update your details, edit your wine list and publish events.'],
       },
     ],
@@ -43,30 +43,30 @@ const sections = [
   {
     id: 'listing',
     label: ['店家管理', 'Your listing'],
-    title: ['從營業時間到今天的酒單', 'From opening hours to today’s wine list'],
+    title: ['管理你的店家', 'From opening hours to today’s wine list'],
     shots: [
       {
         file: 'area2-1', alt: ['個人頁店主卡片上的「管理商家」', 'Business (管理商家) on the owner card'],
         title: ['進入管理頁面', 'Open your listing'],
-        text: ['在個人頁找到你的店家，點選「管理商家」，就能開啟編輯面板。',
+        text: ['點選「管理商家」，就能開啟編輯面板。',
           'Find your venue on your profile and tap Business (管理商家) to open the editor.'],
       },
       {
         file: 'area2-2', alt: ['總覽中的地圖顯示設定、商家照片與基本資訊', 'Map visibility, photos and business details in the overview'],
         title: ['更新店家資訊', 'Keep details current'],
-        text: ['換一張店內照片，寫下店家的特色，或調整營業時間與預約方式。',
+        text: ['更新店家照片、介紹、營業時間、預約方式等資訊。',
           'Add a new photo, tell visitors about your venue and keep your hours and booking details up to date.'],
       },
       {
         file: 'area2-3', alt: ['葡萄酒分頁中的酒款照片、產區與單瓶售價', 'Wine list with bottle photos, regions and prices'],
         title: ['編輯葡萄酒單', 'Edit your wine list'],
-        text: ['在「葡萄酒」分頁新增酒款，讓客人來店前就能看看最近有哪些酒。',
+        text: ['在「葡萄酒」分類新增酒款，讓客人來店前先瀏覽酒單。',
           'Add bottles under Wines (葡萄酒) so guests can browse your selection before they visit.'],
       },
       {
         file: 'area2-4', alt: ['店家活動清單中的海報、日期與顯示設定', 'Event posters, dates and visibility settings in the editor'],
         title: ['管理店內活動', 'Manage events'],
-        text: ['在「活動」分頁查看接下來的品酒會、回顧過去的場次，或點選「＋」新增活動。',
+        text: ['在「活動」分頁查看或新增活動，也能回顧過往場次。',
           'Open Events (活動) to check upcoming tastings, revisit past events or tap + to add a new date.'],
       },
     ],
@@ -74,30 +74,30 @@ const sections = [
   {
     id: 'events',
     label: ['活動發布', 'Events'],
-    title: ['讓客人在地圖上找到活動', 'Put your next tasting on the map'],
+    title: ['發布活動，讓客人輕鬆找到', 'Put your next tasting on the map'],
     shots: [
       {
         file: 'area3-1', alt: ['活動編輯頁的照片、日期、時間與入場費選項', 'Event editor with photo, date, time and admission options'],
         title: ['新增活動', 'Create an event'],
-        text: ['上傳活動照片，填寫名稱、日期與時間，再說明入場費用或參加條件。',
+        text: ['上傳照片，填寫活動名稱、日期與時間，並說明入場費用或參加條件。',
           'Choose a photo, name the event and set the date and time. Include the price or any entry requirements.'],
       },
       {
         file: 'area3-2', alt: ['店家頁面「活動」分頁中的近期場次、時間與票價', 'Upcoming events, times and prices on the listing’s Events tab'],
         title: ['在店家頁面查看', 'On your listing'],
-        text: ['發布後，客人打開店家頁面的「活動」分頁，就能看到近期場次。',
+        text: ['發布後，客人可在店家頁面的「活動」分頁查看近期場次。',
           'Once you publish, guests can see upcoming dates under Events (活動) on your listing.'],
       },
       {
         file: 'area3-3', alt: ['「杯中哲學家」活動詳情頁的時間、票價與地點', 'Date, ticket price and venue for Philosophers in a Glass'],
         title: ['查看活動詳情', 'All the details'],
-        text: ['點進活動，就能確認時間與地點、開啟地圖，或把活動分享給朋友。',
+        text: ['點進活動即可查看時間、地點，開啟地圖或分享給朋友。',
           'Guests can open the event to check the time and address, get directions or share it with friends.'],
       },
       {
         file: 'area3-4', alt: ['地圖上開啟「活動」篩選後顯示的店家與日期', 'Map showing venues and dates with the events filter on'],
         title: ['從地圖發現活動', 'Find events nearby'],
-        text: ['開啟地圖上的「活動」篩選，附近的客人也能找到你的品酒會。',
+        text: ['附近的客人可透過地圖上的「活動」篩選，找到你的活動。',
           'People exploring the area can turn on the Events (活動) filter to find your tasting on the map.'],
       },
     ],
@@ -105,30 +105,30 @@ const sections = [
   {
     id: 'team',
     label: ['管理員', 'Your team'],
-    title: ['和店內夥伴一起管理', 'Manage your page together'],
+    title: ['邀請夥伴，一起管理店家', 'Manage your page together'],
     shots: [
       {
         file: 'area4-1', alt: ['店主卡片上的「店內夥伴」入口', 'Team (店內夥伴) on the owner card'],
         title: ['開啟店內夥伴', 'Open Team'],
-        text: ['在個人頁的店主卡片上點選「店內夥伴」，查看誰正在協助管理店家。',
+        text: ['點選店主卡片上的「店內夥伴」，進入店內夥伴頁面。',
           'Tap Team (店內夥伴) on your owner card to see who helps manage your page.'],
       },
       {
         file: 'area4-2', alt: ['管理員名單與「邀請管理員」按鈕', 'Manager list and invitation button'],
         title: ['邀請管理員', 'Invite a manager'],
-        text: ['店主可以在這裡查看管理員名單，點選「邀請管理員」邀請新夥伴。',
+        text: ['在此查看管理員名單，點選「邀請管理員」邀請新夥伴。',
           'As the owner, tap Invite a manager (邀請管理員) to add a teammate.'],
       },
       {
         file: 'area4-3', alt: ['店主用手機掃描夥伴出示的帳號 QR Code', 'An owner scanning a teammate’s account QR code'],
         title: ['由店主掃描', 'Scan their code'],
-        text: ['用你的手機掃描夥伴的帳號 QR Code，也可以選擇手動輸入帳號 ID。',
+        text: ['用手機掃描夥伴的帳號 QR Code，或手動輸入帳號 ID。',
           'Scan your teammate’s account QR code with your phone, or enter their account ID.'],
       },
       {
         file: 'area4-4', alt: ['夥伴手機上的「我的帳號 QR Code」畫面', 'My account QR code on the teammate’s phone'],
         title: ['由夥伴出示', 'Show the account code'],
-        text: ['請夥伴在自己的手機上開啟個人頁，點選個人卡片上的 QR Code，出示給店主掃描。',
+        text: ['請夥伴開啟個人頁，點選個人卡片上的 QR Code，出示給店主掃描。',
           'Ask your teammate to open their profile and tap the QR symbol on their card to show you their code.'],
       },
     ],
@@ -136,25 +136,25 @@ const sections = [
   {
     id: 'web',
     label: ['電腦版', 'Web portal'],
-    title: ['換到大螢幕，輕鬆編輯酒單', 'A bigger screen for a longer wine list'],
+    title: ['換到大螢幕，在電腦上編輯資訊', 'A bigger screen for a longer wine list'],
     shots: [
       {
         file: 'area5-1', alt: ['店主卡片上的「在電腦上編輯」選項', 'Edit on computer on the owner card'],
         title: ['從手機開始', 'Start on your phone'],
-        text: ['在個人頁的店主卡片下方，點選「在電腦上編輯」，開啟掃描器。',
+        text: ['點選店主卡片下方的「在電腦上編輯」，開啟掃描器。',
           'On your owner card, tap Edit on computer (在電腦上編輯) to open the scanner.'],
       },
       {
         file: 'area5-2', alt: ['用手機連接網頁版的掃描畫面', 'The web sign-in scanner in the app'],
         title: ['掃描網頁上的 QR Code', 'Scan the sign-in code'],
-        text: ['在電腦開啟下方連結，用手機掃描登入頁面上的 QR Code。',
+        text: ['在電腦開啟下方連結，用手機掃描登入頁面的 QR Code。',
           'Open the portal on your computer using the link below. Scan its QR code with your phone.'],
         portal: true,
       },
       {
         file: 'area5-3', wide: true, alt: ['Golden Grapes 網頁登入頁面上的 QR Code 與連線碼', 'Golden Grapes sign-in page showing a QR code and connection number'],
         title: ['確認連線，開始編輯', 'Confirm the connection'],
-        text: ['核對手機和電腦顯示的連線碼。確認兩邊一致後，在手機上同意連線，就能在電腦上編輯店家資訊與酒單。',
+        text: ['確認手機與電腦的連線碼一致，在手機上同意連線後，即可在電腦編輯店家資訊與酒單。',
           'Check that the numbers on your phone and computer match. Confirm on your phone to edit your listing and wine list on the web.'],
       },
     ],
@@ -167,8 +167,6 @@ const sections = [
       {
         file: 'area6-2', alt: ['貴賓款待計畫的合作邀請與「我有興趣」按鈕', 'Program invitation with the “I’m interested” button'],
         title: ['貴賓款待計畫・籌備中', 'Member Benefits Program · Coming soon'],
-        text: ['在店主卡片上開啟「貴賓款待計畫」，點選「我有興趣」，和我們分享你的想法。禮遇經你確認後才會上線。',
-          'Open the Member Benefits Program (貴賓款待計畫) on your owner card and tap “I’m interested” (我有興趣) to share your idea. Your offer goes live only after you approve it.'],
       },
     ],
   },
@@ -182,8 +180,8 @@ function figure(shot, first) {
   const portal = shot.portal ? `<a class="claim-link" href="https://golden.grapes.com.tw/">golden.grapes.com.tw <span aria-hidden="true">↗</span></a>` : '';
   return `        <figure${shot.wide ? ' class="claim-wide"' : ''}>
           <figcaption>
-            <strong>${copy(...shot.title)}</strong>
-            <p>${copy(...shot.text)}</p>${portal}
+            <strong>${copy(...shot.title)}</strong>${shot.text ? `
+            <p>${copy(...shot.text)}</p>` : ''}${portal}
           </figcaption>
           <div class="claim-image">
             <img src="/${imageFile(shot)}" ${shot.wide ? 'width="1145" height="731"' : 'width="780" height="1688"'}
@@ -242,7 +240,7 @@ function sectionMarkup(section, index) {
   if (id === 'partnership') {
     return `${open}
       <div class="claim-invitation">
-        ${heading}
+        ${heading.replace('，找到', '，<br>找到')}
         <p>${copy('我們正在邀請首批店家成為我們的合作伙伴，一起帶大家認識你的店、認識葡萄酒。',
           'Join us as one of our first partners. Together, we’ll introduce people to your venue and the wines you love.')}</p>
         <p>${copy('今晚去哪裡喝一杯？週末哪裡有品酒會？當有人帶著這些問題打開 Yellow Grapes，就能在地圖上找到你的店，看看你挑了什麼葡萄酒、哪些活動即將到來。',

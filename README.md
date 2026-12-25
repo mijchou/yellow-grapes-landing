@@ -32,7 +32,7 @@ Run `npm run build` after editing the homepage, shared layout or CSS. Keep the g
 
 Open [the local business owner guide](http://127.0.0.1:4173/merchant-claim/) with the preview server running. Edit the Chinese and English text together in `scripts/merchant-claim.js`. Run `npm run build` to refresh `merchant-claim/index.html` and the shared header.
 
-The site uses the WebP files in `merchant-claim/images/`. The original PNGs stay outside the deployment.
+The site uses the WebP files in `merchant-claim/images/`. To refresh them, put the source PNGs in `images/merchant-claim/` and run `node scripts/prepare-claim-images.js` with `cwebp` installed. A file named `update-area2-3.PNG`, for example, takes priority over `area2-3.PNG` without overwriting it. The regular site build needs only the WebP copies. Check that the account and sign-in QR codes and example event data are suitable for publication before releasing.
 
 ## Before publishing
 
