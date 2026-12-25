@@ -32,6 +32,7 @@ const eventSite = 'https://events.grapes.com.tw/';
 const headerPages = [
   { path: '/guides/', zh: '選店指南', en: 'Guides' },
   { path: '/wine-events/', zh: '葡萄酒活動', en: 'Wine Events', destination: eventSite, aliases: ['/monthly-events/'] },
+  { path: '/merchant-claim/', zh: '認領店家', en: 'Claim Your Business' },
   { path: '/about/', zh: '關於我們', en: 'About Us', hidden: true },
 ];
 

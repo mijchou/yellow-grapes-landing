@@ -92,7 +92,7 @@ test('public HTML, feed and sitemap agree and exclude private data and executabl
   assert.ok(body.includes('class="wordmark" href="https://yellow.grapes.com.tw/"'));
   assert.ok(body.includes('href="/" aria-current="page"'));
   assert.doesNotMatch(body, /\/about\/|關於我們|About Us/);
-  for (const path of ['guides/', 'privacy', 'terms']) {
+  for (const path of ['guides/', 'merchant-claim/', 'privacy', 'terms']) {
     assert.ok(body.includes('href="https://yellow.grapes.com.tw/'+path+'"'));
   }
   assert.doesNotMatch(body, /\/download\/|\/store-config\.js|calendar-title|品酒會、餐酒會與葡萄酒課程/);
@@ -176,9 +176,11 @@ test('the map link and QR are present only on calendar pages',async()=>{
   for (const path of ['/index.html','/taipei/index.html']) {
     const page = await read(output,path);
     assert.ok(page.includes('id="view-map" href="https://yellow.grapes.com.tw/map/events/"'));
+    assert.match(page, /id="view-map"[^>]*>\s*<img src="\/images\/logo\.svg" width="16" height="23" alt="">/);
     assert.ok(page.includes('src="/event-map-qr.png"'));
   }
   assert.ok(output.files.has('/event-map-qr.png'));
+  assert.ok(output.files.has('/images/logo.svg'));
   const detail = await read(output,'/event/'+output.state.published[0]+'/index.html');
   assert.doesNotMatch(detail,/id="view-map"/);
 });

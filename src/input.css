@@ -145,9 +145,13 @@ main { flex: 1 0 auto; }
   .header-links:lang(en) { gap: 1rem; letter-spacing: 0.035em; text-transform: none; }
 }
 @media (max-width: 33rem) {
-  .header-links { gap: 0.75rem; letter-spacing: 0.04em; }
-  .header-links:lang(en) { gap: 0.75rem; letter-spacing: 0; }
+  .header-links { justify-content: space-between; gap: 0.5rem; letter-spacing: 0.04em; }
+  .header-links:lang(en) { gap: 0.5rem; letter-spacing: 0; }
   .header-links a { text-wrap: balance; }
+}
+@media (max-width: 24rem) {
+  .header-links:lang(en) { font-size: 0.75rem; }
+  .header-links:lang(en) [aria-current="page"] { --wordmark-size: 0.8125rem; }
 }
 @media (max-width: 22rem) {
   .header-links:lang(zh) { gap: 0.5rem; letter-spacing: 0; }
@@ -165,6 +169,11 @@ main { flex: 1 0 auto; }
     justify-content: center;
     border-top: 0;
   }
+}
+/* Leave room for the wordmark and store links before centring the navigation. */
+@media (min-width: 44rem) and (max-width: 64rem) {
+  .masthead { grid-template-columns: max-content 1fr auto; }
+  .header-links:lang(en) { gap: 1rem; letter-spacing: 0.035em; text-transform: none; }
 }
 .header-links [aria-current="page"] {
   color: var(--ink);
@@ -453,12 +462,12 @@ html[lang="zh-Hant"] .intro h1 {
   .wordmark { transition: color 160ms; }
   .downloads a { transition: opacity 160ms; }
   .card-title { transition: background-size 320ms ease, color 240ms ease; }
-  .card-image > img { transition: transform 700ms ease; }
-  .card-image:focus-visible > img { transform: scale(1.035); }
+  .card-image { transition: transform 300ms ease; }
+  .card-image:focus-visible { transform: scale(1.03); }
   @media (hover: hover) {
-    .card-image:hover > img { transform: scale(1.035); }
+    .card-image:hover { transform: scale(1.03); }
   }
-  .card-image:is(:active, .is-pressed) > img { transform: scale(1.035); transition-duration: 140ms; }
+  .card-image:is(:active, .is-pressed) { transform: scale(1.03); transition-duration: 100ms; }
   .card-title:is(:active, .is-pressed) { transition-duration: 140ms; }
   .feature-copy { transition: opacity 600ms ease-out; }
   .feature img {

@@ -23,16 +23,27 @@ with sync_playwright() as browser_api:
         cards = page.locator('.listing:visible')
         assert cards.count() == 6
         assert page.locator('#view-map').is_visible()
+        assert page.locator('#view-map img').evaluate('icon=>icon.naturalWidth===16 && icon.naturalHeight===23')
         assert page.locator('#filters').evaluate('el=>getComputedStyle(el).borderRadius') == '0px'
         assert page.locator('#filters').evaluate("""el => {
             const header = document.querySelector('.masthead').getBoundingClientRect()
             const box = el.getBoundingClientRect()
             const paper = getComputedStyle(document.documentElement).backgroundColor
-            const poster = getComputedStyle(document.querySelector('.poster'))
+            const poster = document.querySelector('.poster')
+            const info = document.querySelector('.when')
+            const topGap = info.getBoundingClientRect().top - poster.getBoundingClientRect().bottom
             return box.left === header.left && box.right === header.right &&
                 getComputedStyle(el).backgroundColor === paper && getComputedStyle(el).borderTopWidth === '1px' &&
-                poster.backgroundColor === paper && poster.borderBottomWidth === '1px'
+                getComputedStyle(poster).backgroundColor === paper && getComputedStyle(info).borderTopWidth === '1px' &&
+                topGap > 0 && Math.abs(topGap - parseFloat(getComputedStyle(info).paddingTop)) < 1
         }"""), width
+        poster = cards.first.locator('.poster')
+        initial = poster.bounding_box()
+        poster.hover()
+        page.wait_for_function("""width => document.querySelector('.poster').getBoundingClientRect().width > width""",
+                               arg=initial['width'] * 1.02)
+        assert poster.locator('img').evaluate("img=>getComputedStyle(img).transform==='none'")
+        page.mouse.move(0, 0)
         assert not page.locator('[aria-pressed=true]').count()
         assert page.locator('#filters').evaluate('el=>el.scrollWidth<=el.clientWidth')
         assert not page.locator('#map-dialog').is_visible()
@@ -88,7 +99,10 @@ with sync_playwright() as browser_api:
             const stacked = getComputedStyle(document.querySelector('.detail')).flexDirection === 'column'
             const box = gallery.getBoundingClientRect()
             const last = gallery.lastElementChild.getBoundingClientRect()
-            return getComputedStyle(gallery).borderBottomWidth === (stacked ? '1px' : '0px') &&
+            const divider = getComputedStyle(gallery, '::after')
+            const space = document.querySelector('.intro-event').getBoundingClientRect().top - box.bottom
+            return divider.borderBottomWidth === (stacked ? '1px' : '0px') &&
+                (!stacked || (space > 0 && Math.abs(space / 2 + parseFloat(divider.bottom)) < 1)) &&
                 Math.abs(last.left + last.right - box.left - box.right) < 1 &&
                 getComputedStyle(gallery.querySelector('img')).backgroundColor ===
                     getComputedStyle(document.documentElement).backgroundColor

@@ -54,7 +54,7 @@ function card(e) {
 function page(ctx, { path, title, description, image, content, schema, missing=false }) {
   const url = ctx.origin + path;
   const social = ctx.origin + (image || '/logo/app-icon.png');
-  const head = `  <link rel="stylesheet" href="/events.css?v=2">
+  const head = `  <link rel="stylesheet" href="/events.css?v=3">
   <script src="/events.js?v=2" defer></script>
   ${ctx.noindex || missing ? '<meta name="robots" content="noindex,nofollow">' : ''}
   <meta property="og:type" content="website">
@@ -78,9 +78,7 @@ function page(ctx, { path, title, description, image, content, schema, missing=f
 
 function eventMapLink() {
   return `<a id="view-map" href="${landing}/map/events/">
-    <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round">
-      <path d="m2 5 7-3 6 3 7-3v17l-7 3-6-3-7 3zM9 2v17M15 5v17"/>
-    </svg>${copy('查看地圖','View map')}</a>
+    <img src="/images/logo.svg" width="16" height="23" alt="">${copy('查看地圖','View map')}</a>
   <dialog id="map-dialog" aria-labelledby="map-title">
     <form method="dialog"><button type="submit" autofocus>${copy('關閉','Close')} ×</button></form>
     <h2 id="map-title">${copy('在手機上查看地圖','View the map on your phone')}</h2>
@@ -204,7 +202,7 @@ function detail(ctx,e,recommendations) {
   const share = ctx.origin === 'https://events.grapes.com.tw' && e.hostId.length <= 128 && e.eventId.length <= 128
     ? link : ctx.origin+e.path;
   const app = link+'&open=app';
-  const gallery = e.gallery.map((src,i)=>`<a href="${src}" target="_blank" rel="noopener">
+  const gallery = e.gallery.map((src,i)=>`<a class="card-image" href="${src}" target="_blank" rel="noopener">
     <img src="${src}" alt="${esc(e.title)} · ${i+1}" ${i?'loading="lazy"':''} decoding="async"></a>`).join('');
   const row = (zh,en,value) => value ? `<div><dt>${copy(zh,en)}</dt><dd>${value}</dd></div>` : '';
   const venue = [e.venue,e.address].filter(Boolean).map(esc).join('<br>');
@@ -246,7 +244,7 @@ function render(ctx, events, add) {
   const upcoming = events.filter(e=>!e.ended);
   const places = cities.filter(c=>upcoming.some(e=>e.city===c.slug));
   const paths = ['/'];
-  for (const file of [...badgeFiles,'dist/output.css','site.js','fonts/urbanist-latin.woff2','fonts/OFL.txt','logo/app-icon.png','logo/logo-symbol.svg']) {
+  for (const file of [...badgeFiles,'images/logo.svg','dist/output.css','site.js','fonts/urbanist-latin.woff2','fonts/OFL.txt','logo/app-icon.png','logo/logo-symbol.svg']) {
     add('/'+file,readFileSync(join(__dirname,'../shared',file)));
   }
   for (const file of ['events.css','events.js']) add('/'+file,readFileSync(join(__dirname,'../assets',file)));

@@ -5,6 +5,8 @@ const { build } = require('./build-store-config');
 const { pages } = require('./legal.config');
 const { headerPages, pageFiles, badgeFiles } = require('./layout');
 
+const { claimImages } = require('./merchant-claim');
+
 const root = resolve(__dirname, '..');
 // Keep source artwork and build scripts out of the public site.
 const publicFiles = [
@@ -15,6 +17,7 @@ const publicFiles = [
   'images/app-map.png', 'images/map-square.png', 'images/map-events-long.png', 'images/map-byob.png', ...badgeFiles,
   'fonts/urbanist-latin.woff2', 'fonts/OFL.txt',
   'manager-invite/index.html', 'manager-invite/redirect.js',
+  'merchant-claim/claim.css', 'merchant-claim/claim.js', ...claimImages,
   'merchant/index.html', 'delete-account/index.html',
   'map/events/index.html', 'map/events/redirect.js',
 ];

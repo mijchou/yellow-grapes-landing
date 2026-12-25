@@ -4,7 +4,7 @@ const { cpSync } = require('node:fs');
 const path = require('node:path');
 const { badgeFiles } = require('../scripts/layout');
 for (const asset of [
-  ...badgeFiles,
+  ...badgeFiles, 'images/logo.svg',
   'scripts/layout.js', 'scripts/legal.config.js', 'site.js', 'dist/output.css',
   'fonts/urbanist-latin.woff2', 'fonts/OFL.txt', 'logo/app-icon.png', 'logo/logo-symbol.svg',
 ]) {

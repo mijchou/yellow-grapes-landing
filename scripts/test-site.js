@@ -127,9 +127,40 @@ test('header destinations and aliases have current bilingual pages', () => {
       assert.match(source('creator-column/index.html'), /content="0; url=\/guides\/"/);
       continue;
     }
+    if (page.path === '/merchant-claim/') {
+      assert.match(html, /<h1 id="claim-title">/);
+      assert.doesNotMatch(html, /Coming soon\.|noindex|即將推出/);
+      continue;
+    }
     assert.doesNotMatch(html, /<h1/);
     assert.match(html, /<main[^>]*>\s*<p class="label">.*即將推出，敬請期待。.*Coming soon.*<\/p>\s*<\/main>/);
   }
+});
+
+test('the owner guide links six sections and serves the requested screenshots in order', () => {
+  const { publicFiles } = require('./assemble-site');
+  const html = source('merchant-claim/index.html');
+  const main = html.match(/<main[^>]*>([\s\S]*?)<\/main>/)[1];
+  const sections = [...main.matchAll(/<section id="([^"]+)"[^>]*>([\s\S]*?)<\/section>/g)];
+  const ids = ['claim', 'listing', 'events', 'team', 'web', 'partnership'];
+  assert.deepEqual(sections.map(match => match[1]), ids);
+  assert.deepEqual([...main.matchAll(/href="#([^"]+)"/g)].map(match => match[1]), ids);
+  assert.match(html, /data-languages="zh en"/);
+  for (const [i, [, id, body]] of sections.entries()) {
+    const shots = [...body.matchAll(/<img src="\/(merchant-claim\/images\/[^"]+)"[^>]+>/g)];
+    assert.equal(shots.length, [4, 4, 4, 4, 3, 1][i], id);
+    assert.equal((body.match(/<figcaption>/g) || []).length, i === 0 ? 0 : shots.length);
+    for (const [j, [tag, file]] of shots.entries()) {
+      assert.equal(file, 'merchant-claim/images/area' + (i + 1) + '-' + (i === 5 ? 2 : j + 1) + '.webp');
+      assert.match(tag, /alt="[^"]+" data-alt-zh="[^"]+"/);
+      assert.ok(publicFiles.includes(file), file);
+    }
+  }
+  assert.ok(!publicFiles.some(file => file.startsWith('images/merchant-claim/')));
+  assert.match(main, /<summary>.*立即認領.*Start your claim/);
+  for (const store of ['ios', 'android']) assert.ok(main.includes('data-store="' + store + '"'));
+  assert.match(main, /href="https:\/\/golden\.grapes\.com\.tw\/"/);
+  assert.match(main, /href="mailto:contact@grapes\.com\.tw"/);
 });
 
 test('all pages share the masthead switch, navigation and separate social and contact links', () => {
@@ -142,9 +173,10 @@ test('all pages share the masthead switch, navigation and separate social and co
     assert.doesNotMatch(header, /#contact|每月活動|Monthly Events|下載 Yellow Grapes|\/download\//);
     assert.deepEqual([...header.matchAll(/href="([^"]+)"/g)].map(match => match[1]),
       ['/', 'https://apps.apple.com/app/id6784374207', 'https://play.google.com/store/apps/details?id=tw.com.grapes.yellow',
-        '/guides/', 'https://events.grapes.com.tw/']);
+        '/guides/', 'https://events.grapes.com.tw/', '/merchant-claim/']);
     assert.match(header, /href="\/guides\/"[^>]*>.*選店指南.*Guides/);
     assert.match(header, /href="https:\/\/events\.grapes\.com\.tw\/"[^>]*>.*葡萄酒活動.*Wine Events/);
+    assert.match(header, /href="\/merchant-claim\/"[^>]*>.*認領店家.*Claim Your Business/);
     assert.doesNotMatch(header, /\/about\/|關於我們|About Us/);
     assert.doesNotMatch(content, /id="contact"/);
     assert.doesNotMatch(footer, /href="\/"/);

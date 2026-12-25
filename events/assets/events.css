@@ -2,6 +2,7 @@
   --claret: #7a3239;
   --leaf: #344637;
   --image-divider: 1px solid rgb(56 56 57 / 16%);
+  --divider-gap: .75rem;
   margin-bottom: 2rem;
 }
 /* The filter uses the full header frame. Keep the reading width below it. */
@@ -150,7 +151,6 @@
   aspect-ratio: 4 / 3;
   overflow: hidden;
   background: var(--paper);
-  border-bottom: var(--image-divider);
   display: grid;
   place-items: center;
 }
@@ -174,7 +174,9 @@
 .tone-2 { --tint: #dce3d7; }
 .tone-3 { --tint: #f5ecba; }
 .when {
-  margin: 1.15rem 0 .45rem;
+  margin: var(--divider-gap) 0 .45rem;
+  border-top: var(--image-divider);
+  padding-top: var(--divider-gap);
   color: var(--claret);
   font: 650 .9rem/1.5 var(--brand);
   gap: .2rem .85rem;
@@ -263,7 +265,17 @@
 @media (max-width: 44rem) {
   .list-title { margin-top: 1.75rem; }
   .detail { display: flex; flex-direction: column; gap: 1.75rem; }
-  .gallery { order: -1; gap: .65rem; border-bottom: var(--image-divider); }
+  .gallery {
+    order: -1;
+    gap: .65rem;
+    position: relative;
+  }
+  .gallery::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 -.875rem;
+    border-bottom: var(--image-divider);
+  }
   .gallery a:not(:first-child) img { max-height: 8rem; }
   .crumb { margin: .8rem 0 1.5rem; }
   .actions a { flex: 1 1 100%; text-align: center; }

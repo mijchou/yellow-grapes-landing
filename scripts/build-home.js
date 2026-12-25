@@ -5,6 +5,8 @@ const path = require('node:path');
 const { copy, escapeHtml, headerPages, pageFiles, storeBadges, layout } = require('./layout');
 const { siteOrigin } = require('./legal.config');
 
+const { renderMerchantClaim } = require('./merchant-claim');
+
 const title = {
   zh: 'Yellow Grapes — 一張地圖，探索地方、職人，與葡萄酒',
   en: "Yellow Grapes — Discover Taiwan's wine world on one map",
@@ -103,6 +105,7 @@ function renderEventMap() {
 
 function renderHeaderPage(page) {
   if (page.path === '/guides/') return require('./guides').collection([]);
+  if (page.path === '/merchant-claim/') return renderMerchantClaim(page);
   if (page.destination) {
     return `<!doctype html>
 <html lang="zh-Hant">

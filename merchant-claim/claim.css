@@ -1,0 +1,301 @@
+/* The site masthead and the guide index stay on separate rows. */
+:root {
+  --ink: #312f29;
+  --muted: #676359;
+  --rule: #d6d0c1;
+  --claim-bar: 3.5rem;
+  --read: Baskerville, Georgia, "Songti TC", "Noto Serif TC", serif;
+  --accent: #784537;
+  scroll-padding-top: 0;
+}
+.site-header { z-index: 3; }
+/* Reserve space above content targets, without scrolling the sticky controls
+   themselves out of place when they receive keyboard focus. */
+.claim-page section :focus, .site-footer :focus {
+  scroll-margin-top: calc(var(--header) + var(--claim-bar));
+}
+.claim-page {
+  scroll-margin-top: var(--header);
+  --page-width: min(90%, 78rem);
+  --gap: clamp(1.25rem, 2.45vw, 2.375rem);
+  --space: clamp(3rem, 5.4vw, 5.75rem);
+}
+.claim-page [hidden] { display: none; }
+.claim-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.claim-nav {
+  position: sticky;
+  z-index: 2;
+  top: var(--header);
+  background: var(--paper);
+  color: var(--muted);
+  font-size: .875rem;
+  letter-spacing: .04em;
+}
+#claim-links, .claim-nav > button {
+  display: flex;
+  width: var(--page-width);
+  margin-inline: auto;
+  align-items: center;
+  height: var(--claim-bar);
+  border-bottom: 1px solid var(--rule);
+}
+#claim-links { justify-content: space-between; }
+.claim-number {
+  color: var(--accent);
+  font: italic 1rem/1 var(--read);
+  letter-spacing: .035em;
+}
+.claim-nav a {
+  display: flex;
+  gap: .65rem;
+  align-items: center;
+  min-height: 2.75rem;
+  height: 100%;
+  position: relative;
+}
+.claim-nav a[aria-current], .claim-nav a:hover { color: var(--ink); text-decoration: none; }
+.claim-nav a::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 -1px;
+  height: 1px;
+  transform-origin: left;
+  transform: scaleX(0);
+  background: var(--accent);
+}
+.claim-nav a[aria-current]::after, .claim-nav a:hover::after { transform: scaleX(1); }
+.claim-nav > button, .claim-controls { display: none; }
+
+/* Each chapter keeps its image and caption edges aligned. */
+.claim-page section {
+  scroll-margin-top: calc(var(--header) + var(--claim-bar) - 1px);
+  width: var(--page-width);
+  margin-inline: auto;
+  padding-block: var(--space);
+  outline: none;
+}
+.claim-page section + section { border-top: 1px solid var(--rule); }
+.claim-page h1, .claim-page h2 {
+  color: var(--ink);
+  font: 400 clamp(2rem, 3.1vw, 3.15rem)/1.23 var(--read);
+  text-wrap: balance;
+}
+.claim-page :is(h1, h2):lang(zh) {
+  font-size: clamp(1.75rem, 2.65vw, 2.625rem);
+  letter-spacing: .055em;
+  line-height: 1.45;
+  word-break: keep-all;
+}
+.claim-heading { margin-bottom: clamp(2rem, 3.2vw, 3.5rem); }
+.claim-gallery {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--gap);
+}
+.claim-image {
+  background: #ebe6d9;
+  outline: 1px solid rgb(49 47 41 / 7%);
+  outline-offset: -1px;
+  overflow: hidden;
+  border-radius: .25rem;
+}
+.claim-image img { width: 100%; height: auto; }
+.claim-wide { grid-column: span 2; display: grid; grid-template-rows: 1fr auto; }
+.claim-wide .claim-image { display: grid; place-items: center; }
+.claim-wide img { width: 92%; box-shadow: 0 .25rem 1.25rem #312f2912; }
+.claim-page figcaption { padding-top: clamp(1.125rem, 1.8vw, 1.65rem); }
+.claim-page figcaption strong {
+  display: block;
+  font: 500 clamp(1.18rem, 1.5vw, 1.5rem)/1.4 var(--read);
+}
+.claim-page figcaption strong:lang(zh) { font-size: 1.12rem; letter-spacing: .065em; }
+.claim-page p { line-height: 1.8; color: #555149; text-wrap: pretty; }
+.claim-page p:lang(zh) { letter-spacing: .035em; line-height: 1.95; }
+.claim-page figcaption p { margin-top: .65rem; font-size: .925rem; }
+.claim-link {
+  display: inline-flex;
+  align-items: center;
+  gap: .75em;
+  min-height: 2.75rem;
+  margin-top: .75rem;
+  font-size: .9rem;
+  letter-spacing: .035em;
+  color: var(--accent);
+  border-bottom: 1px solid;
+}
+.claim-link:hover { text-decoration: none; color: var(--ink); }
+
+/* Opening line and in-place instructions. */
+#claim { padding-top: clamp(2.5rem, 4.15vw, 4rem); }
+#claim .claim-heading { position: relative; }
+.claim-page h1 { padding-right: 11.5rem; }
+.claim-overview { margin-top: 2rem; font-size: 1.025rem; }
+.claim-start summary {
+  position: absolute;
+  top: .1rem;
+  right: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  min-height: 2.875rem;
+  padding: .6rem 1.35rem;
+  border-radius: 2rem;
+  background: var(--ink);
+  color: var(--paper);
+  outline-color: var(--ink);
+  font-size: .9rem;
+  letter-spacing: .035em;
+  cursor: pointer;
+  list-style: none;
+}
+.claim-start summary::-webkit-details-marker { display: none; }
+.claim-start summary:hover { background: var(--accent); }
+.claim-start summary [aria-hidden] { width: .85rem; height: 1px; background: currentColor; }
+.claim-start:not([open]) summary [aria-hidden]::after {
+  content: "";
+  display: block;
+  height: 1px;
+  background: currentColor;
+  transform: rotate(90deg);
+}
+.claim-instructions {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr auto;
+  align-items: start;
+  gap: var(--gap);
+  margin-top: 2rem;
+  padding-block: 1.6rem;
+  border-block: 1px solid var(--rule);
+  font-size: .95rem;
+}
+.claim-instructions .downloads { align-self: center; justify-content: start; margin: 0; gap: .75rem; }
+.claim-instructions .downloads a { width: 8.25rem; }
+
+#partnership {
+  display: grid;
+  grid-template-columns: 34% minmax(0,1fr);
+  align-items: center;
+  gap: 10%;
+  padding-inline: 6%;
+}
+#partnership figure { grid-area: 1/1; }
+#partnership figcaption strong { font: 400 .84rem/1.6 var(--sans); color: var(--muted); }
+.claim-invitation { max-width: 32rem; }
+.claim-invitation h2 { margin-bottom: 1.8rem; }
+.claim-invitation p + p { margin-top: 1rem; }
+.claim-invitation .claim-link { margin-top: 1.65rem; font-size: 1rem; }
+
+@media (max-width: 66rem) {
+  .claim-page { --page-width: 92%; }
+  .claim-nav a { gap: .4rem; }
+  .claim-instructions { grid-template-columns: 1fr 1fr; }
+  .claim-instructions .downloads { grid-column: 1/-1; }
+  #partnership { padding-inline: 3%; gap: 8%; }
+}
+@media (min-width: 48rem) {
+  /* The wide image should match the phones, even when the captions wrap differently. */
+  #web .claim-gallery { grid-template-rows: auto auto; row-gap: 0; }
+  #web figure { display: grid; grid-row: span 2; grid-template-rows: subgrid; }
+}
+@media (max-width: 47.999rem) {
+  :root { --claim-bar: 3rem; }
+  .claim-page { --page-width: calc(100% - 2 * var(--gutter)); --gap: .9rem; }
+  .claim-nav { box-shadow: inset 0 1px var(--rule); }
+  .claim-nav > button { display: flex; gap: 1rem; color: var(--ink); }
+  .claim-menu-label { margin-left: auto; font-size: .8rem; }
+  .claim-menu-label::after {
+    content: "";
+    display: inline-block;
+    width: .5rem;
+    height: .5rem;
+    border: solid currentColor;
+    border-width: 0 1px 1px 0;
+    transform: translateY(-.18rem) rotate(45deg);
+    margin-inline: .75rem .2rem;
+  }
+  [aria-expanded="true"] .claim-menu-label::after { transform: translateY(.05rem) rotate(225deg); }
+  #claim-links {
+    height: auto;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .claim-nav button:not([hidden]) + #claim-links {
+    position: absolute;
+    inset: 100% 0 auto;
+    width: 100%;
+    display: block;
+    padding: .4rem var(--gutter) .8rem;
+    background: var(--paper);
+    box-shadow: 0 .8rem 1.25rem #312f2910;
+    max-height: calc(100dvh - var(--header) - var(--claim-bar) - 1rem);
+    overflow-y: auto;
+  }
+  .claim-nav button[aria-expanded="false"]:not([hidden]) + #claim-links { display: none; }
+  .claim-nav a { gap: 1rem; padding-inline: .5rem; }
+  .claim-nav a::after { display: none; }
+  .claim-nav a[aria-current] { background: #ece7da; }
+  .claim-nav a[aria-current]::after { display: block; content: "•"; position: static; height: auto; margin-left: auto; background: none; }
+
+  #claim, .claim-page section { padding-top: 2.5rem; }
+  #claim .claim-heading { margin-bottom: 1.25rem; }
+  .claim-heading { margin-bottom: .75rem; }
+  .claim-page h1 { padding: 0; }
+  .claim-page h1, .claim-page h2 { font-size: clamp(1.8rem, 6.9vw, 2.25rem); line-height: 1.23; }
+  .claim-page :is(h1,h2):lang(zh) { font-size: clamp(1.5rem, 6.25vw, 2rem); }
+  .claim-start summary { position: static; margin-top: 1.4rem; }
+  .claim-instructions { grid-template-columns: 1fr; margin-top: 1.25rem; }
+  .claim-overview { margin-top: 1.35rem; font-size: 1rem; }
+  .claim-controls {
+    display: flex;
+    align-items: center;
+    gap: .25rem;
+    margin: 0 -.5rem .65rem 0;
+    color: var(--muted);
+    font-size: .8rem;
+    letter-spacing: .06em;
+    font-variant-numeric: tabular-nums;
+  }
+  .claim-controls > span { margin-right: auto; }
+  .claim-controls button { width: 2.75rem; min-height: 2.75rem; font: 1.45rem/1 var(--read); color: var(--ink); }
+  .claim-controls button:disabled { opacity: .25; }
+  .claim-gallery {
+    position: relative;
+    display: flex;
+    margin-inline: calc(-1 * var(--gutter));
+    padding-inline: var(--gutter);
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+  .claim-gallery::-webkit-scrollbar { display: none; }
+  .claim-gallery figure { flex: 0 0 min(78vw, 20rem); scroll-snap-align: center; }
+  .claim-gallery:focus-visible { outline-offset: -2px; }
+  .claim-wide { display: flex; flex-direction: column; justify-content: center; padding-bottom: 20%; }
+  .claim-wide .claim-image { padding: 4%; }
+  .claim-wide img { width: 100%; }
+  #partnership { display: flex; flex-direction: column; gap: 2rem; padding-inline: 0; align-items: start; }
+  #partnership figure { width: min(100%, 20rem); }
+  .claim-invitation h2 { margin-bottom: 1.25rem; }
+}
+@media (max-width: 38rem) {
+  /* Keep the next image visible without a sliver of the next paragraph. */
+  .claim-controls:not([hidden]) + .claim-gallery figure:not(.is-current, :focus-within) figcaption {
+    opacity: 0;
+    pointer-events: none;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .claim-page figcaption { transition: opacity .18s ease; }
+  .claim-gallery { scroll-behavior: smooth; }
+  .claim-nav a::after { transition: transform .25s ease; }
+  .claim-start summary { transition: background-color .2s; }
+}
