@@ -242,10 +242,10 @@ function sectionMarkup(section, index) {
         ${heading}
         <p>${copy('我們正在邀請首批店家成為我們的合作伙伴，一起帶大家認識你的店、認識葡萄酒。',
           'Join us as one of our first partners. Together, we’ll introduce people to your venue and the wines you love.')}</p>
-        <p>${copy('今晚去哪裡喝一杯？週末哪裡有品酒會？當有人帶著這些問題打開 Yellow Grapes，就能在地圖上找到你的店，看看你挑的酒、你辦的活動。',
-          'Where can I go for a glass tonight? Is there a tasting this weekend? When people open Yellow Grapes with those questions, they can find you on the map, browse your wine list and see what’s coming up.')}</p>
-        <p>${copy('成為合作伙伴，只要為貴賓會員準備一份專屬禮遇。比如，客人點一杯酒，你就招待一份佐酒小點，讓第一次來店裡的人也嚐嚐你最喜歡的搭配。禮遇由你決定，我們不收合作費，也不抽成。',
-          'As a partner, you choose one special way to welcome our members. You might offer a complimentary bite with a glass of wine so a first-time guest can try your favourite pairing. It’s free to join, and we take no commission.')}</p>
+        <p>${copy('今晚去哪裡喝一杯？週末哪裡有品酒會？當有人帶著這些問題打開 Yellow Grapes，就能在地圖上找到你的店，看看你挑了什麼葡萄酒、哪些活動即將到來。',
+          'Where can I go for a glass tonight? Is there a tasting this weekend? When people open Yellow Grapes with those questions, they can find you on the map, explore the wines you’ve chosen and see which events are coming up.')}</p>
+        <p>${copy('成為我們的合作伙伴，只要為貴賓會員準備一份小禮。比如，客人點一杯酒，你就招待一份點心，讓第一次來店的客人也試試你設計的餐酒搭。這份禮遇由你決定，我們不收合作費，也不抽成。',
+          'To become a partner, all you need to do is offer our members a small treat. For example, you could serve a complimentary bite with a glass of wine so first-time guests can try a pairing you’ve created. You choose the offer. There’s no fee to join, and we take no commission.')}</p>
         <a class="claim-link" href="mailto:contact@grapes.com.tw">${copy('聯絡我們', 'Contact us')} <span aria-hidden="true">↗</span></a>
       </div>
 ${figure(shots[0])}

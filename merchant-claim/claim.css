@@ -140,9 +140,14 @@
 
 /* Opening line and in-place instructions. */
 #claim { padding-top: clamp(2.5rem, 4.15vw, 4rem); }
-#claim .claim-heading { position: relative; }
+#claim .claim-heading { position: relative; margin-bottom: 1.25rem; }
 .claim-page h1, .claim-overview { padding-right: 11.5rem; }
-.claim-overview { margin-top: .75rem; font-size: 1.025rem; }
+.claim-overview {
+  margin-top: .75rem;
+  padding-bottom: 1.25rem;
+  border-bottom: 1px solid rgb(49 47 41 / 12%);
+  font-size: 1.025rem;
+}
 .claim-start summary {
   position: absolute;
   top: .1rem;
@@ -177,9 +182,8 @@
   grid-template-columns: 1.2fr 1fr auto;
   align-items: start;
   gap: var(--gap);
-  margin-top: 2rem;
   padding-block: 1.6rem;
-  border-block: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule);
   font-size: .95rem;
 }
 .claim-instructions .downloads { align-self: center; justify-content: start; margin: 0; gap: .75rem; }
@@ -262,13 +266,12 @@
   .claim-nav a[aria-current]::after { display: block; content: "•"; position: static; height: auto; margin-left: auto; background: none; }
 
   #claim, .claim-page section { padding-top: 2.5rem; }
-  #claim .claim-heading { margin-bottom: 1.25rem; }
   .claim-heading { margin-bottom: .75rem; }
-  .claim-page h1, .claim-overview { padding: 0; }
+  .claim-page h1, .claim-overview { padding-right: 0; }
   .claim-page h1, .claim-page h2 { font-size: clamp(1.8rem, 6.9vw, 2.25rem); line-height: 1.23; }
   .claim-page :is(h1,h2):lang(zh) { font-size: clamp(1.5rem, 6.25vw, 2rem); }
   .claim-start summary { position: static; margin-top: 1.4rem; }
-  .claim-instructions { grid-template-columns: 1fr; margin-top: 1.25rem; }
+  .claim-instructions { grid-template-columns: 1fr; }
   .claim-overview { font-size: 1rem; }
   .claim-controls {
     display: flex;
