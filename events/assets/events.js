@@ -10,18 +10,38 @@
   const language = () => document.documentElement.lang === 'en' ? 'en' : 'zh';
   if (!main || !form && !detail) return;
 
+  const batchSize = 9;
+  // Keep the expanded list on this history entry so Back can restore its scroll position.
+  let limit = form ? (history.state?.eventLimit ?? batchSize) : Infinity;
+  let matches = [];
+
+  function revealBatch() {
+    for (const card of matches.slice(limit, limit + batchSize)) card.hidden = false;
+    limit += batchSize;
+    history.replaceState({...history.state, eventLimit:limit}, '');
+  }
+
+  function fillViewport() {
+    // At high resolutions or low zoom there may be no scrollbar to trigger the next batch.
+    while (limit < matches.length && document.documentElement.scrollHeight <= innerHeight) {
+      revealBatch();
+    }
+  }
+
   function filter() {
     const now = Date.now();
     const {start,end} = form ? activeDates() : {};
-    let count = 0;
+    matches = [];
     for (const card of listings) {
       const d = card.dataset;
-      card.hidden = Number(d.end) <= now || !!(start && (end < d.day || start > d.last));
-      if (!card.hidden) count++;
+      const match = Number(d.end) > now && (!start || (end >= d.day && start <= d.last));
+      if (match) matches.push(card);
+      card.hidden = !match || matches.length > limit;
     }
     if (form) {
-      one('#count').textContent = count;
-      one('#empty').hidden = !!count;
+      one('#count').textContent = matches.length;
+      one('#empty').hidden = !!matches.length;
+      if (!form.hidden) fillViewport();
     }
     if (detail && now >= Number(detail.dataset.end)) {
       one('#ended').hidden = false;
@@ -126,6 +146,7 @@
       drawSelection();
     }
     function apply(query) {
+      limit = batchSize;
       history.replaceState(null,'',location.pathname+query);
       closePicker();
       filter();
@@ -181,6 +202,13 @@
     translate();
     window.addEventListener('pageshow',restore);
     form.hidden = false;
+    const eventGrid = one('.listings');
+    window.addEventListener('scroll', () => {
+      if (limit < matches.length && eventGrid.getBoundingClientRect().bottom <= innerHeight + 200) {
+        revealBatch();
+      }
+    }, {passive:true});
+    window.addEventListener('resize', fillViewport);
     form.addEventListener('submit',event=>event.preventDefault());
     form.addEventListener('reset',event=>{
       event.preventDefault();
@@ -218,6 +246,88 @@
       };
     }
   }
+
+  function setupGallery(gallery) {
+    // Recalculate the sticky offset as lazy images load or the columns resize.
+    if (window.ResizeObserver) {
+      new ResizeObserver(([entry]) => {
+        gallery.style.setProperty('--gallery-height',entry.contentRect.height+'px');
+      }).observe(gallery);
+    }
+
+    const viewer = one('#image-viewer');
+    if (!viewer?.showModal) return;
+    const links = [...gallery.querySelectorAll('a')];
+    const photo = one('.viewer-photo');
+    const zoom = one('#viewer-zoom');
+    const count = one('#viewer-count');
+    let index, opener;
+
+    function setZoom(enlarged) {
+      zoom.setAttribute('aria-pressed',String(enlarged));
+      photo.classList.toggle('zoomed',enlarged);
+      photo.scrollLeft = enlarged ? (photo.scrollWidth - photo.clientWidth) / 2 : 0;
+      photo.scrollTop = enlarged ? (photo.scrollHeight - photo.clientHeight) / 2 : 0;
+    }
+    function show(i) {
+      index = (i + links.length) % links.length;
+      setZoom(false);
+      // Only load the rest of the gallery once the viewer is used.
+      if (!photo.childElementCount) {
+        for (const link of links) {
+          const image = new Image();
+          image.alt = link.querySelector('img').alt;
+          image.src = link.href;
+          photo.append(image);
+        }
+      }
+      for (const [n,image] of Array.from(photo.children).entries()) {
+        image.setAttribute('aria-hidden',String(n !== index));
+      }
+      if (count) count.textContent = (index + 1)+' / '+links.length;
+    }
+    links.forEach((link,i) => {
+      link.onclick = event => {
+        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        opener = link;
+        show(i);
+        viewer.showModal();
+      };
+    });
+    zoom.onclick = () => setZoom(!photo.classList.contains('zoomed'));
+    one('#viewer-close').onclick = () => viewer.close();
+    viewer.onclick = event => {
+      if (event.target === viewer) viewer.close();
+    };
+    viewer.onclose = () => opener.focus({preventScroll:true});
+
+    if (links.length < 2) return;
+    one('#viewer-prev').onclick = () => show(index - 1);
+    one('#viewer-next').onclick = () => show(index + 1);
+    viewer.onkeydown = event => {
+      if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+      event.preventDefault();
+      show(index + (event.key === 'ArrowRight' ? 1 : -1));
+    };
+    // Leave zoomed images free to pan in both directions.
+    let start;
+    photo.onpointerdown = event => {
+      start = event.isPrimary && event.pointerType !== 'mouse' && !photo.classList.contains('zoomed')
+        ? event : null;
+    };
+    photo.onpointercancel = () => { start = null; };
+    photo.onpointerup = event => {
+      if (!start || event.pointerId !== start.pointerId) return;
+      const dx = event.clientX - start.clientX;
+      const dy = event.clientY - start.clientY;
+      start = null;
+      if (Math.abs(dx) > Math.max(40, Math.abs(dy) * 1.5)) show(index + (dx < 0 ? 1 : -1));
+    };
+  }
+
+  const gallery = one('.gallery');
+  if (gallery) setupGallery(gallery);
 
   const share = one('#share');
   if (share) {

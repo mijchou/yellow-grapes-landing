@@ -76,19 +76,19 @@ main { flex: 1 0 auto; }
   z-index: 1;
   background: var(--page-bg);
 }
-/* Extend the water behind the status bar and keep the masthead below the notch. */
-:root.home-page {
+/* Use the same safe area and badge layout on the homepage and its three sections. */
+:root.has-store-badges {
   --safe-top: env(safe-area-inset-top, 0px);
   --header-offset: calc(var(--header) + var(--safe-top));
   --gutter: max(1.25rem, 2.5vw, env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
 }
-.home-page body { background-color: inherit; }
-.home-header { container-type: inline-size; }
-.home-header .masthead {
+.has-store-badges body { background-color: inherit; }
+.has-store-badges .site-header { container-type: inline-size; }
+.has-store-badges .masthead {
   padding-top: var(--safe-top);
   min-height: calc(var(--header) + var(--safe-top));
 }
-.home-header .platforms img { display: none; }
+.has-store-badges .platforms img { display: none; }
 .home-header:not(.is-scrolled) { background-color: transparent; }
 @media (scripting: none) {
   .home-header { position: relative; }
@@ -175,7 +175,7 @@ main { flex: 1 0 auto; }
 }
 @media (max-width: 22rem) {
   .header-links:lang(zh) { gap: 0.5rem; letter-spacing: 0; }
-  :root.home-page { --gutter: max(4vw, env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px)); }
+  :root.has-store-badges { --gutter: max(4vw, env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px)); }
 }
 @media (min-width: 44rem) {
   :root { --header: 4rem; }
@@ -203,8 +203,8 @@ main { flex: 1 0 auto; }
 }
 /* Let the navigation reflow if the visitor enlarges text on a narrow phone. */
 @container (width < 20rem) {
-  .home-header .header-links { justify-content: space-between; column-gap: 0.375rem; }
-  .home-header .header-links a { min-height: 2.25rem; }
+  .has-store-badges .header-links { justify-content: space-between; column-gap: 0.375rem; }
+  .has-store-badges .header-links a { min-height: 2.25rem; }
 }
 
 /* The water can run past the first screen and blend into the rest of the homepage. */
@@ -305,22 +305,22 @@ main { flex: 1 0 auto; }
 
 /* Share the first row with the wordmark and keep the badge tap targets full height. */
 @media (width < 44rem), (width < 75rem) and (orientation: portrait), (width < 60rem) and (height < 30rem) {
-  .home-header .brand {
+  .has-store-badges .brand {
     align-items: center;
     gap: clamp(0.5rem, 2.75vw, 1rem);
     min-width: 0;
   }
-  .home-header .wordmark {
+  .has-store-badges .wordmark {
     font-size: clamp(0.75rem, 3.55vw, 0.875rem);
     letter-spacing: clamp(0.13em, 1vw - 0.075rem, 0.23em);
   }
-  .home-header .platforms {
+  .has-store-badges .platforms {
     display: flex;
     gap: clamp(0.25rem, 1.5vw, 0.5rem);
     min-width: 0;
   }
-  .home-header .platforms span { display: none; }
-  .home-header .platforms a {
+  .has-store-badges .platforms span { display: none; }
+  .has-store-badges .platforms a {
     display: flex;
     align-items: center;
     width: clamp(4rem, 20vw, 5.25rem);
@@ -329,8 +329,8 @@ main { flex: 1 0 auto; }
     margin: 0;
     padding: 0;
   }
-  .home-header .platforms img { display: block; width: 100%; }
-  .home-header #langToggle {
+  .has-store-badges .platforms img { display: block; width: 100%; }
+  .has-store-badges #langToggle {
     padding-right: min(0.75rem, var(--gutter));
     margin-right: max(-0.75rem, -1 * var(--gutter));
   }
@@ -385,11 +385,26 @@ main { flex: 1 0 auto; }
   .explore path { transform: scaleX(.85); transform-origin: center; }
 }
 @container (width < 20rem) {
-  .home-header .wordmark { font-size: max(.625rem, 3.55vw); letter-spacing: .1em; }
+  .has-store-badges .wordmark { font-size: max(.625rem, 3.55vw); letter-spacing: .1em; }
 }
 @container (width < 17.5rem) {
-  .home-header .brand { flex-wrap: wrap; row-gap: 0; }
-  .home-header .wordmark { white-space: normal; min-height: 0; }
+  .has-store-badges .brand { flex-wrap: wrap; row-gap: 0; }
+  .has-store-badges .wordmark { white-space: normal; min-height: 0; }
+}
+
+/* Guide tags and links to city calendars */
+.chip-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .44rem;
+}
+.chip-list > * {
+  font: 400 .76rem/1.4 var(--sans);
+  letter-spacing: .05em;
+  color: var(--muted);
+  border: 1px solid var(--rule);
+  border-radius: 2rem;
+  padding: .29rem .78rem;
 }
 
 /* Map and events */

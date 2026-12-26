@@ -1,21 +1,17 @@
 /* The site masthead and the guide index stay on separate rows. */
 :root {
-  --ink: #312f29;
-  --muted: #676359;
-  --rule: #d6d0c1;
   --claim-bar: 3.5rem;
   --read: Baskerville, Georgia, "Songti TC", "Noto Serif TC", serif;
-  --accent: #784537;
   scroll-padding-top: 0;
 }
 .site-header { z-index: 3; }
 /* Reserve space above content targets, without scrolling the sticky controls
    themselves out of place when they receive keyboard focus. */
 .claim-page section :focus, .site-footer :focus {
-  scroll-margin-top: calc(var(--header) + var(--claim-bar));
+  scroll-margin-top: calc(var(--header-offset) + var(--claim-bar));
 }
 .claim-page {
-  scroll-margin-top: var(--header);
+  scroll-margin-top: var(--header-offset);
   --page-width: min(90%, 78rem);
   --gap: clamp(1.25rem, 2.45vw, 2.375rem);
   --space: clamp(3rem, 4vw, 4rem);
@@ -32,8 +28,8 @@
 .claim-nav {
   position: sticky;
   z-index: 2;
-  top: var(--header);
-  background: var(--page-bg, var(--paper));
+  top: var(--header-offset);
+  background: var(--page-bg);
   color: var(--muted);
   font-size: .875rem;
   letter-spacing: .04em;
@@ -48,7 +44,7 @@
 }
 #claim-links { justify-content: space-between; }
 .claim-number {
-  color: var(--accent);
+  color: var(--ink);
   font: italic 1rem/1 var(--read);
   letter-spacing: .035em;
 }
@@ -68,14 +64,14 @@
   height: 1px;
   transform-origin: left;
   transform: scaleX(0);
-  background: var(--accent);
+  background: var(--ink);
 }
 .claim-nav a[aria-current]::after, .claim-nav a:hover::after { transform: scaleX(1); }
 .claim-nav > button, .claim-controls { display: none; }
 
 /* Each chapter keeps its image and caption edges aligned. */
 .claim-page section {
-  scroll-margin-top: calc(var(--header) + var(--claim-bar));
+  scroll-margin-top: calc(var(--header-offset) + var(--claim-bar));
   width: var(--page-width);
   margin-inline: auto;
   padding-block: var(--space);
@@ -106,8 +102,8 @@
   grid-template-rows: subgrid;
 }
 .claim-image {
-  background: #ebe6d9;
-  outline: 1px solid rgb(49 47 41 / 7%);
+  background: var(--page-bg);
+  outline: 1px solid var(--rule);
   outline-offset: -1px;
   overflow: hidden;
   border-radius: .25rem;
@@ -121,7 +117,7 @@
   font: 500 clamp(1.18rem, 1.5vw, 1.5rem)/1.4 var(--read);
 }
 .claim-page figcaption strong:lang(zh) { font-size: 1.12rem; letter-spacing: .065em; }
-.claim-page p { line-height: 1.8; color: #555149; text-wrap: pretty; }
+.claim-page p { line-height: 1.8; color: var(--ink); text-wrap: pretty; }
 .claim-page p:lang(zh) { letter-spacing: .035em; line-height: 1.95; }
 .claim-page figcaption p { margin-top: .65rem; font-size: .925rem; }
 .claim-link {
@@ -132,10 +128,10 @@
   margin-top: .75rem;
   font-size: .9rem;
   letter-spacing: .035em;
-  color: var(--accent);
+  color: var(--ink);
   border-bottom: 1px solid;
 }
-.claim-link:hover { text-decoration: none; color: var(--ink); }
+.claim-link:hover { text-decoration: none; color: var(--muted); }
 
 /* Opening line and in-place instructions. */
 #claim { padding-top: clamp(2.5rem, 4.15vw, 4rem); }
@@ -167,7 +163,7 @@
   list-style: none;
 }
 .claim-start summary::-webkit-details-marker { display: none; }
-.claim-start summary:hover { background: var(--accent); }
+.claim-start summary:hover { background: var(--muted); }
 .claim-start summary [aria-hidden] { width: .85rem; height: 1px; background: currentColor; }
 .claim-start:not([open]) summary [aria-hidden]::after {
   content: "";
@@ -221,7 +217,7 @@
     top: .82rem;
     width: .55rem;
     height: .55rem;
-    border: solid #a59c89;
+    border: solid var(--muted);
     border-width: 1.5px 1.5px 0 0;
     transform: translate(-50%, -50%) rotate(45deg);
   }
@@ -254,9 +250,9 @@
     width: 100%;
     display: block;
     padding: .4rem var(--gutter) .8rem;
-    background: var(--page-bg, var(--paper));
+    background: var(--page-bg);
     box-shadow: 0 .8rem 1.25rem #312f2910;
-    max-height: calc(100dvh - var(--header) - var(--claim-bar) - 1rem);
+    max-height: calc(100dvh - var(--header-offset) - var(--claim-bar) - 1rem);
     overflow-y: auto;
   }
   .claim-nav button[aria-expanded="false"]:not([hidden]) + #claim-links { display: none; }

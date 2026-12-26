@@ -54,6 +54,10 @@ test('private draft, preview, publish five, draft six, update, review, withdraw 
   const first=await build(f);
   assert.deepEqual(map(first.files).merchantIds,ids.slice(0,5));
   const page=read(first.files,'taipei-wine-bars/index.html');
+  for(const html of [read(first.files,'index.html'),page]){
+    assert.match(html,/class="has-store-badges"/);
+    assert.equal(html.split('</header>')[0].match(/-download\.png/g).length,2);
+  }
   assert.match(page,/2026 五月/);
   assert(first.files.has('poster.js') && page.includes('src="/guides/poster.js"'));
   assert(page.includes('分享圖卡') && page.includes('複製文章連結'));

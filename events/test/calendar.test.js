@@ -77,7 +77,7 @@ test('public HTML, feed and sitemap agree and exclude private data and executabl
   const body = await read(out,'/index.html');
   for (const platform of ['ios','android']) {
     const badge='/images/'+platform+'-download.png';
-    assert.ok(out.files.has(badge) && body.includes('src="'+badge+'"'));
+    assert.ok(out.files.has(badge) && body.split('</header>')[0].includes('src="'+badge+'"'));
   }
   const cards=[...body.matchAll(/<article class="listing"[^>]*>([\s\S]*?)<\/article>/g)];
   assert.equal(cards.length,6);
@@ -116,6 +116,7 @@ test('public HTML, feed and sitemap agree and exclude private data and executabl
   assert.equal(first.description,undefined);
   assert.ok(out.files.has(first.thumb));
   const html = await read(out,first.path+'index.html');
+  assert.match(html, /class="has-store-badges"/);
   assert.match(html,/rel="canonical" href="https:\/\/yellow-grapes-events-dev.web.app\/event\//);
   assert.ok(html.includes('href="https://yellow.grapes.com.tw/merchant/?id=sample-0&amp;event=tasting&amp;open=app"'));
   assert.ok(html.includes('data-share-url="'+settings.origin+first.path+'"'));

@@ -8,7 +8,8 @@ const bucket = 'yellow-grapes-dev-media';
 
 // Fictional posters exercise different aspect ratios without production photos.
 function poster(path) {
-  const variant = path.endsWith('_0.jpg') ? 0 : path.includes('sample-1/') ? 1 : 2;
+  const variant = path.includes('sample-5/') ? Number(path.at(-5)) % 3 :
+    path.endsWith('_0.jpg') ? 0 : path.includes('sample-1/') ? 1 : 2;
   const [paper,ink,fill,title,subtitle] = [
     ['#792b39','#f9eacd','#be6770','Bourgogne','PINOT NOIR   /   CHARDONNAY'],
     ['#e7ebc2','#264638','#99b17a','Vin Nature','A TASTING OF NATURAL WINES'],
@@ -59,6 +60,13 @@ function samples(now=Date.now()) {
         event_url:'https://example.com/registration',
         photos:i===0?[photo(id,'tasting',0),photo(id,'tasting',1)]:[1,4].includes(i)?[photo(id,'tasting',1)]:[],
       }]};
+    // Exercise a gallery taller than the viewport alongside a long programme.
+    if (i===5) {
+      host.events[0].photos = Array.from({length:7},(_,n)=>photo(id,'tasting',n));
+      for (let n=1; n<=12; n++) {
+        host.events[0].event_description += `\n\n第 ${n} 款酒 · Tasting notes\n從葡萄園的土壤、氣候到釀造方式，跟著釀酒師認識這款酒的香氣與風味。`;
+      }
+    }
     const entry = projectMerchant(id,host,bucket);
     merchants.set(id,entry);
     if (i===6) published.push(entry.events[0].key);

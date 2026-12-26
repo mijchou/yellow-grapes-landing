@@ -192,14 +192,18 @@ test('all pages share the masthead switch, navigation and separate social and co
   const policies = Object.values(pages).map(page => renderPage(page, documentWith(chinese, english)));
   for (const html of [home, ...navigationPages.filter((_, i) => !headerPages[i].destination), ...policies]) {
     const [content, footer] = html.split('<footer');
+    const badges = html === home || html.includes('id="claim-title"') || html.includes('class="guide-index"');
     assert.equal(content.includes('class="site-header home-header"'), html === home);
-    assert.equal(content.includes('class="home-page"'), html === home);
-    assert.equal(content.includes('viewport-fit=cover'), html === home);
+    assert.equal(content.includes('class="has-store-badges"'), badges);
+    assert.equal(content.includes('viewport-fit=cover'), badges);
     assert.ok(content.includes('<meta name="theme-color" content="#CBEFFF">'));
     const header = content.match(/<header[^>]*>([\s\S]*?)<\/header>/)[1];
     const platforms = header.match(/<span class="platforms"[^>]*>.*<\/span>/)[0];
     assert.equal(platforms.replace(/<[^>]+>/g, ''), 'iOS / Android');
     assert.deepEqual([...platforms.matchAll(/data-store="(\w+)"/g)].map(match => match[1]), ['ios', 'android']);
+    for (const platform of ['ios', 'android']) {
+      assert.equal(platforms.includes(`src="/images/${platform}-download.png"`), badges);
+    }
     assert.match(header, /<nav class="header-links">[\s\S]*<\/nav>\s*<button[^>]*id="langToggle"/);
     assert.doesNotMatch(header, /#contact|每月活動|Monthly Events|下載 Yellow Grapes|\/download\//);
     assert.deepEqual([...header.matchAll(/href="([^"]+)"/g)].map(match => match[1]),

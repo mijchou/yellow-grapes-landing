@@ -15,7 +15,7 @@ function metadata(g) {
 }
 function tags(g) {
   const list = lang => g[lang].tags.map(tag => `<span>${esc(tag)}</span>`).join('');
-  return `<div class="guide-tags"><div${g.en?' data-lang="zh"':''}>${list('zh')}</div>${g.en?'<div data-lang="en">'+list('en')+'</div>':''}</div>`;
+  return `<div class="guide-tags"><div class="chip-list"${g.en?' data-lang="zh"':''}>${list('zh')}</div>${g.en?'<div class="chip-list" data-lang="en">'+list('en')+'</div>':''}</div>`;
 }
 
 // Only these text constructs can produce markup. All other input is literal.
@@ -41,7 +41,7 @@ function frame(g, content) {
   const path = g ? pathFor(g) : '/guides/';
   const title = {zh:(g?.zh.title||'選店指南')+' — Yellow Grapes',en:(g?.en?.title||g?.zh.title||'Guides')+' — Yellow Grapes'};
   const description = g?.zh.intro || '從一間店出發，探索台灣的葡萄酒風景。';
-  const head = `  <link rel="stylesheet" href="/guides/guides.css">
+  const head = `  <link rel="stylesheet" href="/guides/guides.css?v=2">
   <script defer src="/guides/reader.js"></script>
   <script defer src="/guides/poster.js"></script>
   <meta property="og:type" content="${g?'article':'website'}">

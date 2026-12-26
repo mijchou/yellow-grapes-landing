@@ -42,7 +42,7 @@ async function preview(db,bucket,id,d) {
   check(guide,'請先選擇店家');
   let raw=article(guide,[],{linkHost:links,mapEnabled:true,preview:true});
   for(const file of badgeFiles) {
-    raw=raw.replace(`src="/${file}"`,`src="data:image/png;base64,${asset(file).toString('base64')}"`);
+    raw=raw.replaceAll(`src="/${file}"`,`src="data:image/png;base64,${asset(file).toString('base64')}"`);
   }
   // The private iframe is sandboxed without same-origin access or navigation.
   const css=asset('dist/output.css').toString().replace('/fonts/urbanist-latin.woff2',

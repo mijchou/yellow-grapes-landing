@@ -54,8 +54,8 @@ function card(e) {
 function page(ctx, { path, title, description, image, content, schema, missing=false }) {
   const url = ctx.origin + path;
   const social = ctx.origin + (image || '/logo/app-icon.png');
-  const head = `  <link rel="stylesheet" href="/events.css?v=3">
-  <script src="/events.js?v=2" defer></script>
+  const head = `  <link rel="stylesheet" href="/events.css?v=5">
+  <script src="/events.js?v=4" defer></script>
   ${ctx.noindex || missing ? '<meta name="robots" content="noindex,nofollow">' : ''}
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Yellow Grapes">
@@ -132,7 +132,7 @@ function calendar(ctx, city, upcoming, places) {
     <p>${copy('目前沒有符合的活動。','No events match your selection.')}</p>
     <a href="/">${copy('查看所有活動','View all events')} →</a>
   </section>
-  <nav class="city-links">${city ? `<a href="/">${copy('全台灣','All locations')}</a>` : ''}
+  <nav class="city-links chip-list">${city ? `<a href="/">${copy('全台灣','All locations')}</a>` : ''}
     ${places.map(c=>`<a href="/${c.slug}/"${city===c?' aria-current="page"':''}>${cityLabel(c)}</a>`).join('')}
   </nav>`;
   return page(ctx, {path, title:{zh:zh+' — Yellow Grapes', en:en+' — Yellow Grapes'}, description,content});
@@ -193,6 +193,24 @@ function descriptionHtml(event) {
   return output;
 }
 
+function imageViewer(count) {
+  const icon = paths => `<svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none"
+    stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${paths}</svg>`;
+  const label = (zh,en) => `<span class="sr-only">${copy(zh,en)}</span>`;
+  return `<dialog id="image-viewer" aria-labelledby="viewer-title">
+    <div class="viewer-bar">
+      <span id="viewer-title" class="sr-only">${copy('活動圖片','Event images')}</span>
+      ${count > 1 ? `<button type="button" id="viewer-prev">${label('上一張','Previous image')}${icon('<path d="m15 5-7 7 7 7"/>')}</button>
+      <output id="viewer-count" aria-atomic="true"></output>
+      <button type="button" id="viewer-next">${label('下一張','Next image')}${icon('<path d="m9 5 7 7-7 7"/>')}</button>` : ''}
+      <button type="button" id="viewer-zoom" aria-pressed="false">${label('放大圖片','Zoom image')}
+        ${icon('<circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M7 10h6"/><path class="plus" d="M10 7v6"/>')}</button>
+      <button type="button" id="viewer-close" autofocus>${label('關閉','Close')}${icon('<path d="m5 5 14 14M19 5 5 19"/>')}</button>
+    </div>
+    <div class="viewer-photo"></div>
+  </dialog>`;
+}
+
 function detail(ctx,e,recommendations) {
   const city = cityOf(e);
   const summary = [e.date,e.start,city?.zh,e.venue,e.description].filter(Boolean).join(' · ').replace(/\s+/g,' ').slice(0,160);
@@ -202,7 +220,7 @@ function detail(ctx,e,recommendations) {
   const share = ctx.origin === 'https://events.grapes.com.tw' && e.hostId.length <= 128 && e.eventId.length <= 128
     ? link : ctx.origin+e.path;
   const app = link+'&open=app';
-  const gallery = e.gallery.map((src,i)=>`<a class="card-image" href="${src}" target="_blank" rel="noopener">
+  const gallery = e.gallery.map((src,i)=>`<a class="card-image" href="${src}" aria-haspopup="dialog">
     <img src="${src}" alt="${esc(e.title)} · ${i+1}" ${i?'loading="lazy"':''} decoding="async"></a>`).join('');
   const row = (zh,en,value) => value ? `<div><dt>${copy(zh,en)}</dt><dd>${value}</dd></div>` : '';
   const venue = [e.venue,e.address].filter(Boolean).map(esc).join('<br>');
@@ -234,6 +252,7 @@ function detail(ctx,e,recommendations) {
     ${gallery?`<div class="gallery">${gallery}</div>`:''}
     ${e.description ? `<section class="description"><h2>${copy('活動介紹','About the event')}</h2>${descriptionHtml(e)}</section>`:''}
   </article>
+  ${gallery ? imageViewer(e.gallery.length) : ''}
   ${e.ended ? `<section class="more"><h2>${copy('近期活動','Upcoming events')}</h2><div class="listings">${recommendations.map(card).join('')}</div>
     <a href="/">${copy('查看所有活動','View all events')} →</a></section>` : ''}`;
   const title = {zh:(e.ended?'活動已結束 · ':'')+e.title+' — Yellow Grapes',en:(e.ended?'Event ended · ':'')+e.title+' — Yellow Grapes'};

@@ -45,12 +45,13 @@
     if (homeHeader) {
       updateHeader();
       window.addEventListener('scroll', updateHeader, { passive: true });
-      // The header can grow when navigation wraps at larger text sizes.
-      if (window.ResizeObserver) {
-        new ResizeObserver(([entry]) => {
-          root.style.setProperty('--header-offset', entry.contentRect.height + 'px');
-        }).observe(homeHeader);
-      }
+    }
+    // Keep sticky galleries and menus below the header when navigation wraps.
+    const header = document.querySelector('.has-store-badges .site-header');
+    if (header && window.ResizeObserver) {
+      new ResizeObserver(([entry]) => {
+        root.style.setProperty('--header-offset', entry.contentRect.height + 'px');
+      }).observe(header);
     }
 
     const toggle = document.getElementById('langToggle');
