@@ -10,6 +10,7 @@
 
 :root {
   --paper: #f7f4ea;
+  --sea-top: #cbefff;
   --sea: #abe8ff;
   --ink: #383839;
   --muted: #61615d;
@@ -75,9 +76,22 @@ main { flex: 1 0 auto; }
   z-index: 1;
   background: var(--paper);
 }
+/* Extend the water behind the status bar and keep the masthead below the notch. */
+:root.home-page {
+  --safe-top: env(safe-area-inset-top, 0px);
+  --header-offset: calc(var(--header) + var(--safe-top));
+  --gutter: max(1.25rem, 2.5vw, env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
+  background-color: var(--sea-top);
+}
+.home-page:has(.home-header.is-scrolled) { background-color: var(--sea); }
+.home-page body { background-color: inherit; }
 .home-header {
   container-type: inline-size;
   background-color: var(--sea);
+}
+.home-header .masthead {
+  padding-top: var(--safe-top);
+  min-height: calc(var(--header) + var(--safe-top));
 }
 .home-header:not(.is-scrolled) { background-color: transparent; }
 @media (scripting: none) {
@@ -210,7 +224,7 @@ main { flex: 1 0 auto; }
   overflow: clip;
   margin-top: calc(-1 * var(--header-offset));
   background-color: var(--sea);
-  background-image: linear-gradient(#cbefff 48%, var(--sea));
+  background-image: linear-gradient(var(--sea-top) 48%, var(--sea));
   background-size: 100% 100svh;
   background-repeat: no-repeat;
 }
@@ -224,18 +238,17 @@ main { flex: 1 0 auto; }
   padding-top: var(--header-offset);
 }
 .intro-copy {
-  --title-inset: clamp(0.5rem, 6svh - 1.75rem, 2rem);
-  --lift: clamp(0.25rem, 3svh - 1rem, 1rem);
   display: grid;
-  grid-template-rows: auto minmax(min(10rem, 65vw), 1fr) auto;
+  grid-template-rows: auto minmax(12rem, 1fr);
   row-gap: clamp(0.5rem, 1.5svh, 1rem);
-  padding-top: calc(var(--title-inset) - var(--lift));
+  padding-top: clamp(0.5rem, 6svh - 1.75rem, 2rem);
   text-align: center;
 }
-/* The single-line Chinese title already lifts the map. Keep the extra room below it. */
-.intro-copy:lang(zh) { --lift: 0rem; }
+/* Share the row so the store badges use the empty water northwest of Taiwan. */
+.intro-art, .intro .downloads { grid-area: 2 / 1; }
 .intro-art {
   position: relative;
+  margin-top: clamp(2.5rem, 6svh, 3.25rem);
   z-index: -1;
   pointer-events: none;
 }
@@ -255,12 +268,14 @@ main { flex: 1 0 auto; }
   mask-composite: intersect;
 }
 .intro h1 {
-  width: min(90%, 24rem);
+  width: min(87.5%, 24rem);
   margin-inline: auto;
   font: 400 clamp(1.5rem, 7.2vw, 2rem)/1.25 var(--serif);
   letter-spacing: 0.015em;
   text-wrap: balance;
+  text-align: left;
 }
+.intro h1:where(:lang(zh)) { width: min(90%, 24rem); text-align: center; }
 .intro h1:lang(zh) {
   font-size: clamp(0.875rem, 4.6vw, 1.25rem);
   letter-spacing: 0.05em;
@@ -283,11 +298,12 @@ main { flex: 1 0 auto; }
 }
 .downloads img { width: 100%; height: auto; }
 .intro .downloads {
-  gap: clamp(1rem, 2vw + 0.25rem, 1.5rem);
-  margin-top: var(--lift);
+  place-self: start;
+  flex-flow: column nowrap;
+  gap: 0.125rem;
+  margin: 0 0 0 max(var(--gutter), 6.25vw, (100% - 24rem) / 2);
 }
-.intro:where(:lang(zh)) .downloads { margin-top: clamp(1.375rem, 7vw, 2rem); }
-.intro .downloads a { width: clamp(120px, 36vw, 9.25rem); }
+.intro .downloads a { width: clamp(5.75rem, 27.5vw, 7.25rem); }
 .intro-end {
   display: grid;
   padding-block: clamp(0.5rem, 2svh, 1.25rem) max(0.75rem, env(safe-area-inset-bottom));
@@ -342,6 +358,8 @@ main { flex: 1 0 auto; }
 }
 @media (min-width: 75rem), (min-width: 35rem) and (orientation: landscape) {
   .intro-art {
+    grid-area: auto;
+    margin-top: 0;
     position: absolute;
     inset: var(--header-offset) 0 0;
   }
@@ -353,11 +371,11 @@ main { flex: 1 0 auto; }
     display: block;
     align-self: center;
     width: min(41%, 36rem);
-    margin-left: max(7%, (100% - 84rem) / 2);
+    margin-left: max(var(--gutter), 7%, (100% - 84rem) / 2);
     padding-top: 0;
     text-align: left;
   }
-  .intro h1 { width: 100%; font-size: clamp(1.5rem, 3.1vw, 2.75rem); }
+  .intro h1 { width: 100%; text-align: left; font-size: clamp(1.5rem, 3.1vw, 2.75rem); }
   .intro h1:lang(zh) {
     font-size: clamp(1.25rem, 2.5vw, 2.125rem);
     letter-spacing: 0.08em;
@@ -365,12 +383,23 @@ main { flex: 1 0 auto; }
   }
   .intro .downloads {
     justify-content: flex-start;
-    margin-top: clamp(1rem, 3.5svh, 2.25rem);
+    margin: clamp(0.5rem, 2svh, 1rem) 0 0;
   }
-  .intro .downloads a { width: min(46%, 9.25rem); }
 }
 @media (min-width: 60rem) and (orientation: landscape), (min-width: 75rem) {
   .intro-art img { height: min(126%, 72vw); }
+}
+@media (min-width: 35rem) and (max-width: 44rem) and (max-height: 22rem) {
+  .intro h1 { font-size: 1.125rem; }
+  .intro h1:lang(zh) { font-size: 1rem; }
+}
+@media (min-width: 75rem), (min-width: 35rem) and (orientation: landscape) and (min-height: 30rem) {
+  .intro .downloads {
+    flex-flow: row wrap;
+    gap: clamp(1rem, 2vw + 0.25rem, 1.5rem);
+    margin-top: clamp(1rem, 3.5svh, 2.25rem);
+  }
+  .intro .downloads a { width: min(46%, 9.25rem); }
 }
 
 /* Map and events */

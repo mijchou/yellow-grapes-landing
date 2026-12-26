@@ -190,6 +190,9 @@ test('all pages share the masthead switch, navigation and separate social and co
   for (const html of [home, ...navigationPages.filter((_, i) => !headerPages[i].destination), ...policies]) {
     const [content, footer] = html.split('<footer');
     assert.equal(content.includes('class="site-header home-header"'), html === home);
+    assert.equal(content.includes('class="home-page"'), html === home);
+    assert.equal(content.includes('viewport-fit=cover'), html === home);
+    assert.equal(content.includes('<meta name="theme-color" content="#CBEFFF">'), html === home);
     const header = content.match(/<header[^>]*>([\s\S]*?)<\/header>/)[1];
     assert.match(header, /class="platforms".*data-store="ios">iOS<\/a> \/ <a .*data-store="android">Android<\/a>/);
     assert.match(header, /<nav class="header-links">[\s\S]*<\/nav>\s*<button[^>]*id="langToggle"/);
@@ -269,6 +272,7 @@ function openPage({ saved, available = 'zh en', stores = {}, images = [], homepa
   const elements = {
     title: { dataset: { en: 'Terms', zh: '服務條款' } },
     '.home-header': homepage ? { classList: { toggle(name, enabled) { this[name] = enabled; } } } : null,
+    'meta[name="theme-color"]': homepage ? { content: '#CBEFFF' } : null,
     '[data-store="ios"]': [{ href: 'default-ios' }, { href: 'default-ios' }],
     '[data-store="android"]': [{ href: 'default-android' }, { href: 'default-android' }],
   };
@@ -299,16 +303,21 @@ function openPage({ saved, available = 'zh en', stores = {}, images = [], homepa
 test('only the homepage header clears at the top, including after scrolling and Back', () => {
   const page = openPage({ homepage: true });
   const header = page.elements['.home-header'];
+  const theme = page.elements['meta[name="theme-color"]'];
+  assert.equal(theme.content, '#CBEFFF');
   assert.equal(header.classList['is-scrolled'], false);
   page.window.scrollY = 1;
   page.listeners.scroll();
   assert.equal(header.classList['is-scrolled'], true);
+  assert.equal(theme.content, '#ABE8FF');
   page.window.scrollY = -2; // Overscroll on touch devices.
   page.listeners.scroll();
   assert.equal(header.classList['is-scrolled'], false);
+  assert.equal(theme.content, '#CBEFFF');
   page.window.scrollY = 200;
   page.restore();
   assert.equal(header.classList['is-scrolled'], true);
+  assert.equal(theme.content, '#ABE8FF');
   assert.equal(openPage({ homepage: true, scrollY: 100 }).elements['.home-header'].classList['is-scrolled'], true);
   assert.equal(openPage().listeners.scroll, undefined);
 });

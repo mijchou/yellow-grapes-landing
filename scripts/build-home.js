@@ -15,6 +15,7 @@ const description = 'Explore wine bars, shops and tastings across Taiwan with Ye
 const image = `${siteOrigin}/images/app-map.png`;
 
 const head = `  <!-- @ios-smart-app-banner -->
+  <meta name="theme-color" content="#CBEFFF">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Yellow Grapes">
   <meta property="og:title" content="${escapeHtml(title.en)}">
