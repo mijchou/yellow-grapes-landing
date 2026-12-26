@@ -9,7 +9,7 @@
     "test:guides": "npm --prefix guide-service test",
     "test:events": "npm --prefix events test",
     "build:legal": "node scripts/build-legal.js",
-    "build": "node scripts/build-home.js && tailwindcss -i ./src/input.css -o ./dist/output.css --minify",
+    "build": "tailwindcss -i ./src/input.css -o ./dist/output.css --minify && node scripts/build-home.js",
     "build:all": "npm run build:legal && npm run build",
     "preview": "npm run build && node scripts/preview.js",
     "test": "node --test scripts/test-*.js",

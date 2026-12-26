@@ -1,5 +1,8 @@
 'use strict';
 
+const { createHash } = require('node:crypto');
+const { readFileSync } = require('node:fs');
+const { join } = require('node:path');
 const { siteOrigin, locales, pages } = require('./legal.config');
 
 function escapeHtml(text) {
@@ -93,6 +96,14 @@ ${links(policies, path, landingBase)}
   </footer>`;
 }
 
+// A new homepage must not reuse cached styles or scripts from an older layout.
+function assetUrl(file, versioned) {
+  if (!versioned) return '/' + file;
+  const bytes = readFileSync(join(__dirname, '..', file));
+  const version = createHash('sha256').update(bytes).digest('hex').slice(0, 12);
+  return `/${file}?v=${version}`;
+}
+
 // Only the page template passes markup. Text from the legal documents is escaped first.
 function layout({ path, title, description, head = '', main, languages, initial, landingBase = '' }) {
   return `<!doctype html>
@@ -107,8 +118,8 @@ function layout({ path, title, description, head = '', main, languages, initial,
   <link rel="icon" type="image/png" sizes="1024x1024" href="/logo/app-icon.png?v=2">
   <link rel="apple-touch-icon" href="/logo/app-icon.png?v=2">
   <link rel="preload" href="/fonts/urbanist-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/dist/output.css">
-  <script src="/site.js"></script>${landingBase ? '' : '\n  <script defer src="/store-config.js"></script>'}
+  <link rel="stylesheet" href="${assetUrl('dist/output.css', path === '/')}">
+  <script src="${assetUrl('site.js', path === '/')}"></script>${landingBase ? '' : '\n  <script defer src="/store-config.js"></script>'}
 ${head}
 </head>
 <body id="top">

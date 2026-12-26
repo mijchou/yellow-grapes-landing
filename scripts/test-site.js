@@ -2,6 +2,7 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
+const { createHash } = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
@@ -89,10 +90,17 @@ test('the homepage has working store links in the masthead, hero and footer', ()
   assert.doesNotMatch(home, /第一版|Edition 01/);
 });
 
+test('the homepage requests the current builds of its stylesheet and header script', () => {
+  for (const file of ['dist/output.css', 'site.js']) {
+    const version = createHash('sha256').update(source(file)).digest('hex').slice(0, 12);
+    assert.ok(home.includes('"/' + file + '?v=' + version + '"'), file);
+  }
+});
+
 test('the map, events and BYOB follow the hero with bilingual text before each image', () => {
   const [intro, map, events, byob] = home.split('</section>');
   assert.match(intro, /<img src="\/images\/hero-map\.webp" width="3024" height="1714" alt="" fetchpriority="high"/);
-  assert.match(intro, /id="download"/);
+  assert.match(intro, /<h1 id="intro-title">.*<\/h1>\s*<div class="intro-art">[\s\S]+?<\/div>\s*<div class="downloads" id="download">/);
   assert.match(intro, /class="credit label"><span data-lang="zh">TORSADE TECH 製作 \| 2026<\/span><span data-lang="en">BY TORSADE TECH \| 2026<\/span><\/p>/);
   assert.match(intro, /href="#wine-map">\s*<span data-lang="zh">往下探索<\/span><span data-lang="en">Explore<\/span>\s*<svg/);
   assert.match(map, /id="wine-map"/);
@@ -227,8 +235,8 @@ for (const page of Object.values(pages)) {
     const html = renderPage(page, documentWith(chinese, english));
     assert.ok(html.includes(`rel="canonical" href="https://yellow.grapes.com.tw${page.path}"`));
     for (const document of [html, home]) {
-      assert.match(document, /src="\/site.js"/);
-      assert.match(document, /href="\/dist\/output.css"/);
+      assert.match(document, /src="\/site\.js(?:\?v=[a-f0-9]+)?"/);
+      assert.match(document, /href="\/dist\/output\.css(?:\?v=[a-f0-9]+)?"/);
       assert.match(document, /<a class="wordmark" href="\/" lang="en">YELLOW GRAPES<\/a>/);
       assert.doesNotMatch(document, /製作於|Crafted in 2026/);
       assert.match(document, /id="langToggle"/);
