@@ -36,7 +36,7 @@ const main = `  <main class="home" id="main">
       <div class="intro-copy">
         <h1 id="intro-title">${copy('一張地圖，探索地方、職人，與葡萄酒。', 'A guide to the wine bars and shops of Taiwan.')}</h1>
         <div class="intro-art">
-          <img src="/images/hero-map.webp" width="3024" height="1714" alt="" fetchpriority="high">
+          <img src="/images/hero-map-tall.webp" width="3020" height="1990" alt="" fetchpriority="high">
         </div>
         ${downloads}
       </div>

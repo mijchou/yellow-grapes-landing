@@ -10,6 +10,7 @@
 
 :root {
   --paper: #f7f4ea;
+  --sea: #abe8ff;
   --ink: #383839;
   --muted: #61615d;
   --rule: rgb(56 56 57 / 32%);
@@ -74,7 +75,10 @@ main { flex: 1 0 auto; }
   z-index: 1;
   background: var(--paper);
 }
-.home-header { container-type: inline-size; }
+.home-header {
+  container-type: inline-size;
+  background-color: var(--sea);
+}
 .home-header:not(.is-scrolled) { background-color: transparent; }
 @media (scripting: none) {
   .home-header { position: relative; }
@@ -200,28 +204,36 @@ main { flex: 1 0 auto; }
   .home-header .header-links a { min-height: 2.25rem; }
 }
 
-/* Introduction */
-.intro {
-  position: relative;
+/* The water can run past the first screen and blend into the rest of the homepage. */
+.home {
   isolation: isolate;
   overflow: clip;
+  margin-top: calc(-1 * var(--header-offset));
+  background-color: var(--sea);
+  background-image: linear-gradient(#cbefff 48%, var(--sea));
+  background-size: 100% 100svh;
+  background-repeat: no-repeat;
+}
+.intro {
+  position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   grid-template-rows: 1fr auto;
   min-height: 100vh;
   min-height: 100svh;
-  /* Let the water extend behind the sticky header. */
-  margin-top: calc(-1 * var(--header-offset));
   padding-top: var(--header-offset);
-  background: linear-gradient(155deg, #cbefff 28%, #9ce4ff);
 }
 .intro-copy {
+  --title-inset: clamp(0.5rem, 6svh - 1.75rem, 2rem);
+  --lift: clamp(0.25rem, 3svh - 1rem, 1rem);
   display: grid;
   grid-template-rows: auto minmax(min(10rem, 65vw), 1fr) auto;
   row-gap: clamp(0.5rem, 1.5svh, 1rem);
-  padding-top: clamp(0.5rem, 6svh - 1.75rem, 2rem);
+  padding-top: calc(var(--title-inset) - var(--lift));
   text-align: center;
 }
+/* The single-line Chinese title already lifts the map. Keep the extra room below it. */
+.intro-copy:lang(zh) { --lift: 0rem; }
 .intro-art {
   position: relative;
   z-index: -1;
@@ -231,15 +243,15 @@ main { flex: 1 0 auto; }
   position: absolute;
   top: 50%;
   left: 50%;
-  /* Anchor Taiwan and its labels at (2162, 920) in the 3024 × 1714 map. */
-  transform: translate(-71.51%, -53.65%);
+  /* Anchor Taiwan and its labels at (2158, 920) in the 3020 × 1990 map. */
+  transform: translate(-71.46%, -46.23%);
   max-width: none;
   width: auto;
   /* Fit the 987 × 1193 map and labels inside the row, leaving a small side gutter. */
-  height: min(141%, 166vw);
-  /* Blend the water at the edges without fading the markers. */
-  mask-image: linear-gradient(transparent, black 12%, black 92%, transparent),
-              linear-gradient(to right, transparent, black 10%, black 90%, transparent);
+  height: min(163.7%, 192.75vw);
+  /* The bottom edge is already the exact sea color. */
+  mask-image: linear-gradient(transparent, black 14%),
+              linear-gradient(to right, transparent 7%, black 18%, black 90%, transparent);
   mask-composite: intersect;
 }
 .intro h1 {
@@ -250,9 +262,9 @@ main { flex: 1 0 auto; }
   text-wrap: balance;
 }
 .intro h1:lang(zh) {
-  font-size: clamp(1.125rem, 5.8vw, 1.625rem);
-  letter-spacing: 0.08em;
-  line-height: 1.4;
+  font-size: clamp(0.875rem, 4.6vw, 1.25rem);
+  letter-spacing: 0.05em;
+  line-height: 2;
   word-break: keep-all;
 }
 .downloads {
@@ -272,8 +284,9 @@ main { flex: 1 0 auto; }
 .downloads img { width: 100%; height: auto; }
 .intro .downloads {
   gap: clamp(1rem, 2vw + 0.25rem, 1.5rem);
-  margin-top: 0;
+  margin-top: var(--lift);
 }
+.intro:where(:lang(zh)) .downloads { margin-top: clamp(1.375rem, 7vw, 2rem); }
 .intro .downloads a { width: clamp(120px, 36vw, 9.25rem); }
 .intro-end {
   display: grid;
@@ -334,7 +347,7 @@ main { flex: 1 0 auto; }
   }
   .intro-art img {
     left: 71%;
-    height: min(123.15%, 70.53vw);
+    height: min(143%, 82vw);
   }
   .intro-copy {
     display: block;
@@ -345,12 +358,19 @@ main { flex: 1 0 auto; }
     text-align: left;
   }
   .intro h1 { width: 100%; font-size: clamp(1.5rem, 3.1vw, 2.75rem); }
-  .intro h1:lang(zh) { font-size: clamp(1.25rem, 2.5vw, 2.125rem); line-height: 1.5; }
+  .intro h1:lang(zh) {
+    font-size: clamp(1.25rem, 2.5vw, 2.125rem);
+    letter-spacing: 0.08em;
+    line-height: 1.5;
+  }
   .intro .downloads {
     justify-content: flex-start;
     margin-top: clamp(1rem, 3.5svh, 2.25rem);
   }
   .intro .downloads a { width: min(46%, 9.25rem); }
+}
+@media (min-width: 60rem) and (orientation: landscape), (min-width: 75rem) {
+  .intro-art img { height: min(126%, 72vw); }
 }
 
 /* Map and events */

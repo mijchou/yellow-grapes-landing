@@ -14,7 +14,7 @@ const publicFiles = [
   'creator-column/index.html', 'guides/reader.js', 'guides/poster.js', 'guides/guides.css',
   ...headerPages.flatMap(pageFiles),
   'site.js', 'dist/output.css', 'logo/app-icon.png',
-  'images/hero-map.webp',
+  'images/hero-map-tall.webp',
   'images/app-map.png', 'images/map-square.png', 'images/map-events-long.png', 'images/map-byob.png', ...badgeFiles,
   'fonts/urbanist-latin.woff2', 'fonts/OFL.txt',
   'manager-invite/index.html', 'manager-invite/redirect.js',

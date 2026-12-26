@@ -99,7 +99,7 @@ test('the homepage requests the current builds of its stylesheet and header scri
 
 test('the map, events and BYOB follow the hero with bilingual text before each image', () => {
   const [intro, map, events, byob] = home.split('</section>');
-  assert.match(intro, /<img src="\/images\/hero-map\.webp" width="3024" height="1714" alt="" fetchpriority="high"/);
+  assert.match(intro, /<img src="\/images\/hero-map-tall\.webp" width="3020" height="1990" alt="" fetchpriority="high"/);
   assert.match(intro, /<h1 id="intro-title">.*<\/h1>\s*<div class="intro-art">[\s\S]+?<\/div>\s*<div class="downloads" id="download">/);
   assert.match(intro, /class="credit label"><span data-lang="zh">TORSADE TECH 製作 \| 2026<\/span><span data-lang="en">BY TORSADE TECH \| 2026<\/span><\/p>/);
   assert.match(intro, /href="#wine-map">\s*<span data-lang="zh">往下探索<\/span><span data-lang="en">Explore<\/span>\s*<svg/);
