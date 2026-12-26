@@ -95,8 +95,9 @@
   grid-template-rows: auto auto;
   column-gap: var(--gap);
 }
+.claim-gallery:focus-visible { outline-offset: -2px; }
 /* Share the caption row so wrapped text never pushes one screenshot lower. */
-.claim-gallery figure {
+.claim-gallery figure, .claim-portals {
   display: grid;
   grid-row: span 2;
   grid-template-rows: subgrid;
@@ -109,17 +110,15 @@
   border-radius: .25rem;
 }
 .claim-image img { width: 100%; height: auto; }
-.claim-wide .claim-image { display: grid; place-items: center; }
-.claim-wide img { width: 92%; box-shadow: 0 .25rem 1.25rem #312f2912; }
-.claim-page figcaption { padding-bottom: clamp(1.125rem, 1.8vw, 1.65rem); }
-.claim-page figcaption strong {
+.claim-page :is(figcaption, .portal-intro) { padding-bottom: clamp(1.125rem, 1.8vw, 1.65rem); }
+.claim-page :is(figcaption, .portal-intro) strong {
   display: block;
   font: 500 clamp(1.18rem, 1.5vw, 1.5rem)/1.4 var(--read);
 }
-.claim-page figcaption strong:lang(zh) { font-size: 1.12rem; letter-spacing: .065em; }
+.claim-page :is(figcaption, .portal-intro) strong:lang(zh) { font-size: 1.12rem; letter-spacing: .065em; }
 .claim-page p { line-height: 1.8; color: var(--ink); text-wrap: pretty; }
 .claim-page p:lang(zh) { letter-spacing: .035em; line-height: 1.95; }
-.claim-page figcaption p { margin-top: .65rem; font-size: .925rem; }
+.claim-page :is(figcaption, .portal-intro) p { margin-top: .65rem; font-size: .925rem; }
 .claim-link {
   display: inline-flex;
   align-items: center;
@@ -132,6 +131,86 @@
   border-bottom: 1px solid;
 }
 .claim-link:hover { text-decoration: none; color: var(--muted); }
+
+.claim-controls {
+  align-items: center;
+  gap: .25rem;
+  margin: 0 -.5rem .65rem 0;
+  color: var(--muted);
+  font-size: .8rem;
+  letter-spacing: .06em;
+  font-variant-numeric: tabular-nums;
+}
+.claim-controls > span { margin-right: auto; }
+.claim-controls button { width: 2.75rem; min-height: 2.75rem; font: 1.45rem/1 var(--read); color: var(--ink); }
+.claim-controls button:disabled { opacity: .25; cursor: default; }
+
+/* The portal screenshots share one mobile slide and separate desktop columns. */
+.portal-preview {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  background: #ebe6d9;
+  cursor: zoom-in;
+  color: var(--ink);
+}
+.portal-preview:hover { text-decoration: none; color: var(--ink); }
+.portal-preview:focus-visible { outline: 2px solid currentColor; outline-offset: -2px; }
+.portal-zoom {
+  position: absolute;
+  right: .75rem;
+  bottom: .75rem;
+  padding: .55rem;
+  border-radius: 50%;
+  background: var(--paper);
+  box-shadow: 0 1px 5px rgb(0 0 0 / 16%);
+}
+.portal-preview img { min-height: 0; object-fit: contain; }
+
+html:has(#portal-viewer[open]) { overflow: hidden; }
+#portal-viewer {
+  width: 100%;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  padding: var(--safe-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  margin: 0;
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background: var(--paper);
+  color: var(--ink);
+}
+#portal-viewer[open] { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; }
+#portal-viewer::backdrop { background: var(--paper); }
+.portal-toolbar { display: flex; align-items: center; padding: .375rem .5rem .375rem 1rem; }
+#portal-title { margin-right: auto; font-weight: 500; }
+.portal-toolbar button { flex: 0 0 2.75rem; height: 2.75rem; border-radius: 50%; font-size: 1.6rem; }
+.portal-toolbar button:disabled { opacity: .3; cursor: default; }
+.portal-toolbar button:enabled:hover { background: rgb(56 56 57 / 8%); }
+.portal-canvas {
+  position: relative;
+  overflow: hidden;
+  touch-action: none;
+  user-select: none;
+  background: #ebe6d9;
+}
+.portal-canvas img {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  max-height: 100%;
+  pointer-events: none;
+}
+.portal-canvas.is-zoomed { cursor: grab; }
+.portal-canvas.is-zoomed:active { cursor: grabbing; }
+#portal-description {
+  padding: .9rem var(--gutter);
+  max-height: 25dvh;
+  overflow-y: auto;
+  text-align: center;
+  font-size: .925rem;
+}
 
 /* Opening line and in-place instructions. */
 #claim { padding-top: clamp(2.5rem, 4.15vw, 4rem); }
@@ -207,10 +286,36 @@
   #partnership { padding-inline: 3%; gap: 8%; }
 }
 @media (min-width: 48rem) {
-  .claim-wide { grid-column: span 2; }
-  .claim-gallery .claim-link { font-size: clamp(.8rem, 1.65vw, .9rem); gap: .45em; }
-  .claim-gallery figure + figure figcaption { position: relative; }
-  .claim-gallery figure + figure figcaption::before {
+  #web { display: grid; grid-template-columns: minmax(0, 1fr) auto; }
+  #web .claim-controls { display: flex; align-self: start; }
+  #web .claim-controls > span, .portal-intro { display: none; }
+  #web-images {
+    /* Fit two phones and the sign-in screen at equal height on wide displays. */
+    --phone: max(10.25rem, (100% - 2 * var(--gap)) / 5.72);
+    position: relative;
+    grid-column: 1 / -1;
+    grid-template-columns: repeat(2, var(--phone));
+    grid-auto-flow: column;
+    grid-auto-columns: calc(100% - 2 * (var(--phone) + var(--gap)));
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x proximity;
+    scrollbar-width: thin;
+    scrollbar-color: var(--rule) transparent;
+    padding-bottom: .75rem;
+  }
+  #web-images figure { scroll-snap-align: end; }
+  .claim-portals, .portal-stack { display: contents; }
+  #web-images .portal-stack figcaption {
+    position: sticky;
+    left: 0;
+    max-width: min(30vw, 25rem);
+    justify-self: start;
+  }
+  #web-images .claim-link { margin-top: .25rem; font-size: clamp(.8rem, 1.1vw, .9rem); }
+  .claim-gallery .claim-link { gap: .45em; }
+  .claim-gallery figcaption { position: relative; }
+  .claim-gallery figure + figure figcaption::before, .portal-stack figcaption::before {
     content: "";
     position: absolute;
     left: calc(var(--gap) / -2);
@@ -269,24 +374,13 @@
   .claim-start summary { position: static; margin-top: 1.4rem; }
   .claim-instructions { grid-template-columns: 1fr; }
   .claim-overview { font-size: 1rem; }
-  .claim-controls {
-    display: flex;
-    align-items: center;
-    gap: .25rem;
-    margin: 0 -.5rem .65rem 0;
-    color: var(--muted);
-    font-size: .8rem;
-    letter-spacing: .06em;
-    font-variant-numeric: tabular-nums;
-  }
-  .claim-controls > span { margin-right: auto; }
-  .claim-controls button { width: 2.75rem; min-height: 2.75rem; font: 1.45rem/1 var(--read); color: var(--ink); }
-  .claim-controls button:disabled { opacity: .25; }
+  .claim-controls { display: flex; }
   .claim-gallery {
+    --slide-width: min(78vw, 20rem);
     position: relative;
     grid-template-columns: none;
     grid-auto-flow: column;
-    grid-auto-columns: min(78vw, 20rem);
+    grid-auto-columns: var(--slide-width);
     margin-inline: calc(-1 * var(--gutter));
     padding-inline: var(--gutter);
     overflow-x: auto;
@@ -296,22 +390,35 @@
   }
   .claim-gallery::-webkit-scrollbar { display: none; }
   .claim-gallery figure { scroll-snap-align: center; scroll-snap-stop: always; }
-  .claim-gallery:focus-visible { outline-offset: -2px; }
-  .claim-wide .claim-image { align-self: start; padding: 4%; }
-  .claim-wide img { width: 100%; }
+  #web-images {
+    grid-template-columns: repeat(2, var(--slide-width)) min(100%, 24rem);
+    column-gap: var(--gutter);
+  }
+  .claim-portals { scroll-snap-align: center; scroll-snap-stop: always; }
+  /* The phone screenshots determine the height of the wider portal stack. */
+  .portal-stack {
+    contain: size;
+    display: grid;
+    grid-template-rows: repeat(3, minmax(0, 1fr));
+    gap: min(3.5vw, .9rem);
+  }
+  .portal-stack figure { display: contents; }
+  .portal-stack figcaption { display: none; }
+  .portal-zoom { right: .375rem; bottom: .375rem; padding: .3rem; }
+  .portal-zoom svg { width: .875rem; height: .875rem; }
   #partnership { display: flex; flex-direction: column; gap: 2rem; padding-inline: 0; align-items: start; }
   #partnership figure { width: min(100%, 20rem); }
   .claim-invitation h2 { margin-bottom: 1.25rem; }
 }
 @media (max-width: 38rem) {
   /* Keep the next image visible without a sliver of the next paragraph. */
-  .claim-controls:not([hidden]) + .claim-gallery figure:not(.is-current, :focus-within) figcaption {
+  .claim-controls:not([hidden]) + .claim-gallery > :not(.is-current, :focus-within) :is(figcaption, .portal-intro) {
     opacity: 0;
     pointer-events: none;
   }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .claim-page figcaption { transition: opacity .18s ease; }
+  .claim-page :is(figcaption, .portal-intro) { transition: opacity .18s ease; }
   .claim-gallery { scroll-behavior: smooth; }
   .claim-nav a::after { transition: transform .25s ease; }
   .claim-start summary { transition: background-color .2s; }

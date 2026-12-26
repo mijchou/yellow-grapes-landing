@@ -136,7 +136,7 @@ const sections = [
   {
     id: 'web',
     label: ['電腦版', 'Web portal'],
-    title: ['換到大螢幕，在電腦上編輯資訊', 'A bigger screen for a longer wine list'],
+    title: ['換到大螢幕，在電腦上編輯資訊', 'Manage your business on a bigger screen'],
     shots: [
       {
         file: 'area5-1', alt: ['店主卡片上的「在電腦上編輯」選項', 'Edit on computer on the owner card'],
@@ -146,16 +146,33 @@ const sections = [
       },
       {
         file: 'area5-2', alt: ['用手機連接網頁版的掃描畫面', 'The web sign-in scanner in the app'],
-        title: ['掃描網頁上的 QR Code', 'Scan the sign-in code'],
-        text: ['在電腦開啟下方連結，用手機掃描登入頁面的 QR Code。',
-          'Open the portal on your computer using the link below. Scan its QR code with your phone.'],
-        portal: true,
+        title: ['掃描網頁上的 QR Code', 'Scan the QR code'],
+        text: ['在電腦開啟下方連結，用手機掃描網頁上的 QR Code。',
+          'Open this link on your computer. Scan the code with your phone.'],
+        portalLink: true,
+      },
+    ],
+    portals: [
+      {
+        src: 'images/portal-1.svg', width: 1145, height: 665,
+        alt: ['Golden Grapes 登入頁面上的 QR Code 和連線碼', 'QR code and connection code on the Golden Grapes sign-in page'],
+        title: ['確認連線', 'Confirm the connection'],
+        text: ['核對手機和電腦上的連線碼。兩邊一致時，在手機上點選「確認連接」。',
+          'Check that the codes on your phone and computer match, then confirm the connection on your phone.'],
       },
       {
-        file: 'area5-3', wide: true, alt: ['Golden Grapes 網頁登入頁面上的 QR Code 與連線碼', 'Golden Grapes sign-in page showing a QR code and connection number'],
-        title: ['確認連線，開始編輯', 'Confirm the connection'],
-        text: ['確認手機與電腦的連線碼一致，在手機上同意連線後，即可在電腦編輯店家資訊與酒單。',
-          'Check that the numbers on your phone and computer match. Confirm on your phone to edit your listing and wine list on the web.'],
+        src: 'images/portal-3.svg', width: 1510, height: 861,
+        alt: ['「總覽」中的商家照片、基本資訊和連結', 'Business photos, contact details and links in Overview'],
+        title: ['編輯商家資訊', 'Edit business details'],
+        text: ['在「總覽」新增店內照片，更新地址、電話、菜單和社群連結。',
+          'Open Overview to add photos, update your address and phone number, or change your menu and social links.'],
+      },
+      {
+        src: 'images/portal-2.svg', width: 1510, height: 861,
+        alt: ['「活動」頁面上的活動清單和「新增活動」按鈕', 'Event listings and the Add event button on the Events page'],
+        title: ['管理活動', 'Manage events'],
+        text: ['在「活動」查看即將舉辦或已結束的活動。要安排下一場品酒會，點選「新增活動」。',
+          'Open Events to review upcoming and past events. Select Add event to schedule your next tasting.'],
       },
     ],
   },
@@ -172,23 +189,62 @@ const sections = [
   },
 ];
 
-const imageFile = shot => `merchant-claim/images/${shot.file}.webp`;
-const claimImages = sections.flatMap(section => section.shots.map(imageFile));
+const imageFile = shot => shot.src || `merchant-claim/images/${shot.file}.webp`;
+const claimImages = sections.flatMap(({ shots, portals = [] }) => [...shots, ...portals].map(imageFile));
 
-function figure(shot, first) {
+function portalPreview(shot, image) {
+  return `<a class="claim-image portal-preview" href="/${shot.src}" aria-haspopup="dialog">
+            <span class="claim-sr">${copy('放大查看', 'Enlarge image')}</span>
+            <span class="portal-zoom" aria-hidden="true">
+              <svg viewBox="0 0 20 20" width="18" height="18" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" fill="none">
+                <circle cx="8" cy="8" r="6"/><path d="m12.5 12.5 5 5M5.5 8h5M8 5.5v5"/>
+              </svg>
+            </span>
+            ${image}
+          </a>`;
+}
+
+function figure(shot, { first = false, preview = false } = {}) {
   const [zh, en] = shot.alt;
-  const portal = shot.portal ? `<a class="claim-link" href="https://golden.grapes.com.tw/">golden.grapes.com.tw <span aria-hidden="true">↗</span></a>` : '';
-  return `        <figure${shot.wide ? ' class="claim-wide"' : ''}>
+  const portal = shot.portalLink ? `<a class="claim-link" href="https://golden.grapes.com.tw/">golden.grapes.com.tw <span aria-hidden="true">↗</span></a>` : '';
+  const image = `<img src="/${imageFile(shot)}" width="${shot.width || 780}" height="${shot.height || 1688}"
+              ${first ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async"
+              alt="${escapeHtml(en)}" data-alt-zh="${escapeHtml(zh)}">`;
+  return `        <figure>
           <figcaption>
             <strong>${copy(...shot.title)}</strong>${shot.text ? `
             <p>${copy(...shot.text)}</p>` : ''}${portal}
           </figcaption>
-          <div class="claim-image">
-            <img src="/${imageFile(shot)}" ${shot.wide ? 'width="1145" height="731"' : 'width="780" height="1688"'}
-              ${first ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async"
-              alt="${escapeHtml(en)}" data-alt-zh="${escapeHtml(zh)}">
-          </div>
+          ${preview ? portalPreview(shot, image) : `<div class="claim-image">
+            ${image}
+          </div>`}
         </figure>`;
+}
+
+function portalGroup(portals) {
+  return `        <div class="claim-portals">
+          <div class="portal-intro">
+            <strong>${copy('連線後，在電腦上管理商家', 'Connect and start editing')}</strong>
+            <p>${copy('核對連線碼，在手機上確認連接，就能用電腦編輯商家資訊和管理活動。點選下方圖片可放大查看。',
+              'Match the codes and confirm on your phone. You can now edit your listing and manage events on your computer. Tap an image to zoom in.')}</p>
+          </div>
+          <div class="portal-stack">
+${portals.map(shot => figure(shot, { preview: true })).join('\n')}
+          </div>
+        </div>`;
+}
+
+function portalViewer() {
+  return `    <dialog id="portal-viewer" aria-labelledby="portal-title" aria-describedby="portal-description">
+      <div class="portal-toolbar">
+        <strong id="portal-title"></strong>
+        <button type="button" id="portal-out"><span class="claim-sr">${copy('縮小', 'Zoom out')}</span><span aria-hidden="true">−</span></button>
+        <button type="button" id="portal-in"><span class="claim-sr">${copy('放大', 'Zoom in')}</span><span aria-hidden="true">+</span></button>
+        <button type="button" id="portal-close" autofocus><span class="claim-sr">${copy('關閉預覽', 'Close preview')}</span><span aria-hidden="true">×</span></button>
+      </div>
+      <div class="portal-canvas"></div>
+      <p id="portal-description"></p>
+    </dialog>`;
 }
 
 function navigation() {
@@ -221,9 +277,9 @@ function startClaim() {
         </details>`;
 }
 
-function controls({ id, shots }) {
+function controls({ id, shots, portals }) {
   return `      <div class="claim-controls" hidden>
-        <span aria-live="polite" aria-atomic="true">${copy('圖片', 'Image')} <span class="claim-count">1</span> / ${shots.length}</span>
+        <span aria-live="polite" aria-atomic="true">${copy('圖片', 'Image')} <span class="claim-count">1</span> / ${shots.length + (portals ? 1 : 0)}</span>
         <button type="button" aria-controls="${id}-images" disabled>
           <span class="claim-sr">${copy('上一張', 'Previous image')}</span><span aria-hidden="true">←</span>
         </button>
@@ -254,6 +310,8 @@ ${figure(shots[0])}
   }
 
   const intro = index === 0;
+  const slides = shots.map((shot, i) => figure(shot, { first: intro && i === 0 }));
+  if (section.portals) slides.push(portalGroup(section.portals));
   return `${open}
       <div class="claim-heading">
         ${heading}${subtitle ? `
@@ -262,24 +320,25 @@ ${intro ? startClaim() : ''}
       </div>
 ${controls(section)}
       <div class="claim-gallery" id="${id}-images" role="group" aria-labelledby="${id}-title">
-${shots.map((shot, i) => figure(shot, intro && i === 0)).join('\n')}
+${slides.join('\n')}
       </div>
     </section>`;
 }
 
 function renderMerchantClaim({ path, zh, en }) {
-  const css = readFileSync(join(__dirname, '../merchant-claim/claim.css'));
-  const cssVersion = createHash('sha256').update(css).digest('hex').slice(0, 12);
+  const version = file => createHash('sha256')
+    .update(readFileSync(join(__dirname, '../merchant-claim', file))).digest('hex').slice(0, 12);
   return layout({
     path,
     title: { zh: `${zh} — Yellow Grapes`, en: `${en} — Yellow Grapes` },
     description: '在 Yellow Grapes 認領店家，管理店家資訊與酒單、發布葡萄酒活動，並邀請夥伴一起管理。 Claim your listing, update your wine list and publish events.',
     languages: ['zh', 'en'], initial: 'zh',
-    head: `  <link rel="stylesheet" href="/merchant-claim/claim.css?v=${cssVersion}">
-  <script defer src="/merchant-claim/claim.js"></script>`,
+    head: `  <link rel="stylesheet" href="/merchant-claim/claim.css?v=${version('claim.css')}">
+  <script defer src="/merchant-claim/claim.js?v=${version('claim.js')}"></script>`,
     main: `  <main id="main" class="claim-page">
 ${navigation()}
 ${sections.map(sectionMarkup).join('\n')}
+${portalViewer()}
   </main>`,
   });
 }

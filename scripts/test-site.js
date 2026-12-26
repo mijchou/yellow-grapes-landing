@@ -162,8 +162,8 @@ test('the owner guide links six sections and serves the requested screenshots in
   assert.match(main, /<h1[^>]*>.*認領店家，隨時發佈資訊與活動。.*<\/h1>\s*<p class="claim-overview">.*在 Yellow Grapes 完成店家認領後/);
   assert.match(main, /<div class="claim-invitation">\s*<h2[^>]*>.*<\/h2>\s*<p><span data-lang="zh">我們正在邀請首批店家成為我們的合作伙伴，一起帶大家認識你的店、認識葡萄酒。/);
   for (const [i, [, id, body]] of sections.entries()) {
-    const shots = [...body.matchAll(/<img src="\/(merchant-claim\/images\/[^"]+)"[^>]+>/g)];
-    assert.equal(shots.length, [4, 4, 4, 4, 3, 1][i], id);
+    const shots = [...body.matchAll(/<img src="\/((?:merchant-claim\/images\/|images\/portal-)[^"]+)"[^>]+>/g)];
+    assert.equal(shots.length, [4, 4, 4, 4, 5, 1][i], id);
     const figures = [...body.matchAll(/<figure\b[^>]*>([\s\S]*?)<\/figure>/g)];
     assert.equal(figures.length, shots.length, id);
     for (const [j, [tag, file]] of shots.entries()) {
@@ -176,7 +176,15 @@ test('the owner guide links six sections and serves the requested screenshots in
       } else {
         assert.match(caption[1], /<p><span data-lang="zh">[^<]+<\/span><span data-lang="en">[^<]+<\/span><\/p>/, file);
       }
-      assert.equal(file, 'merchant-claim/images/area' + (i + 1) + '-' + (i === 5 ? 2 : j + 1) + '.webp');
+      if (id === 'web' && j >= 2) {
+        const portalOrder = ['images/portal-1.svg', 'images/portal-3.svg', 'images/portal-2.svg'];
+        assert.equal(file, portalOrder[j - 2]);
+        assert.ok(figure.includes(`href="/${file}" aria-haspopup="dialog"`));
+        const [, width, height] = source(file).match(/<svg width="(\d+)" height="(\d+)"/);
+        assert.ok(tag.includes(`width="${width}" height="${height}"`));
+      } else {
+        assert.equal(file, 'merchant-claim/images/area' + (i + 1) + '-' + (i === 5 ? 2 : j + 1) + '.webp');
+      }
       assert.match(tag, /alt="[^"]+" data-alt-zh="[^"]+"/);
       assert.ok(publicFiles.includes(file), file);
     }
@@ -185,6 +193,12 @@ test('the owner guide links six sections and serves the requested screenshots in
   assert.match(main, /<summary>.*立即認領.*Start your claim/);
   for (const store of ['ios', 'android']) assert.ok(main.includes('data-store="' + store + '"'));
   assert.match(main, /href="https:\/\/golden\.grapes\.com\.tw\/"/);
+  const web = sections.find(([, id]) => id === 'web')[2];
+  assert.match(web, /class="claim-count">1<\/span> \/ 3<\/span>/);
+  const [phones, stack] = web.split('class="portal-stack"');
+  assert.equal(phones.match(/<figure>/g).length, 2);
+  assert.equal(stack.match(/class="claim-image portal-preview"/g).length, 3);
+  assert.match(main, /<dialog id="portal-viewer"[\s\S]*?關閉預覽.*Close preview/);
   assert.match(main, /href="mailto:contact@grapes\.com\.tw"/);
 });
 

@@ -14,8 +14,8 @@
   <link rel="stylesheet" href="/dist/output.css?v=be56d32d3c27">
   <script src="/site.js?v=06f940eb4276"></script>
   <script defer src="/store-config.js"></script>
-  <link rel="stylesheet" href="/merchant-claim/claim.css?v=7d77b6d231e5">
-  <script defer src="/merchant-claim/claim.js"></script>
+  <link rel="stylesheet" href="/merchant-claim/claim.css?v=dcc5560e2e43">
+  <script defer src="/merchant-claim/claim.js?v=1fb98af0e257"></script>
 </head>
 <body id="top">
   <a class="skip-link" href="#main"><span data-lang="zh">跳至主要內容</span><span data-lang="en">Skip to content</span></a>
@@ -322,7 +322,7 @@
     </section>
     <section id="web" aria-labelledby="web-title" tabindex="-1">
       <div class="claim-heading">
-        <h2 id="web-title"><span data-lang="zh">換到大螢幕，在電腦上編輯資訊</span><span data-lang="en">A bigger screen for a longer wine list</span></h2>
+        <h2 id="web-title"><span data-lang="zh">換到大螢幕，在電腦上編輯資訊</span><span data-lang="en">Manage your business on a bigger screen</span></h2>
 
       </div>
       <div class="claim-controls" hidden>
@@ -348,8 +348,8 @@
         </figure>
         <figure>
           <figcaption>
-            <strong><span data-lang="zh">掃描網頁上的 QR Code</span><span data-lang="en">Scan the sign-in code</span></strong>
-            <p><span data-lang="zh">在電腦開啟下方連結，用手機掃描登入頁面的 QR Code。</span><span data-lang="en">Open the portal on your computer using the link below. Scan its QR code with your phone.</span></p><a class="claim-link" href="https://golden.grapes.com.tw/">golden.grapes.com.tw <span aria-hidden="true">↗</span></a>
+            <strong><span data-lang="zh">掃描網頁上的 QR Code</span><span data-lang="en">Scan the QR code</span></strong>
+            <p><span data-lang="zh">在電腦開啟下方連結，用手機掃描網頁上的 QR Code。</span><span data-lang="en">Open this link on your computer. Scan the code with your phone.</span></p><a class="claim-link" href="https://golden.grapes.com.tw/">golden.grapes.com.tw <span aria-hidden="true">↗</span></a>
           </figcaption>
           <div class="claim-image">
             <img src="/merchant-claim/images/area5-2.webp" width="780" height="1688"
@@ -357,17 +357,65 @@
               alt="The web sign-in scanner in the app" data-alt-zh="用手機連接網頁版的掃描畫面">
           </div>
         </figure>
-        <figure class="claim-wide">
-          <figcaption>
-            <strong><span data-lang="zh">確認連線，開始編輯</span><span data-lang="en">Confirm the connection</span></strong>
-            <p><span data-lang="zh">確認手機與電腦的連線碼一致，在手機上同意連線後，即可在電腦編輯店家資訊與酒單。</span><span data-lang="en">Check that the numbers on your phone and computer match. Confirm on your phone to edit your listing and wine list on the web.</span></p>
-          </figcaption>
-          <div class="claim-image">
-            <img src="/merchant-claim/images/area5-3.webp" width="1145" height="731"
-              loading="lazy" decoding="async"
-              alt="Golden Grapes sign-in page showing a QR code and connection number" data-alt-zh="Golden Grapes 網頁登入頁面上的 QR Code 與連線碼">
+        <div class="claim-portals">
+          <div class="portal-intro">
+            <strong><span data-lang="zh">連線後，在電腦上管理商家</span><span data-lang="en">Connect and start editing</span></strong>
+            <p><span data-lang="zh">核對連線碼，在手機上確認連接，就能用電腦編輯商家資訊和管理活動。點選下方圖片可放大查看。</span><span data-lang="en">Match the codes and confirm on your phone. You can now edit your listing and manage events on your computer. Tap an image to zoom in.</span></p>
           </div>
+          <div class="portal-stack">
+        <figure>
+          <figcaption>
+            <strong><span data-lang="zh">確認連線</span><span data-lang="en">Confirm the connection</span></strong>
+            <p><span data-lang="zh">核對手機和電腦上的連線碼。兩邊一致時，在手機上點選「確認連接」。</span><span data-lang="en">Check that the codes on your phone and computer match, then confirm the connection on your phone.</span></p>
+          </figcaption>
+          <a class="claim-image portal-preview" href="/images/portal-1.svg" aria-haspopup="dialog">
+            <span class="claim-sr"><span data-lang="zh">放大查看</span><span data-lang="en">Enlarge image</span></span>
+            <span class="portal-zoom" aria-hidden="true">
+              <svg viewBox="0 0 20 20" width="18" height="18" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" fill="none">
+                <circle cx="8" cy="8" r="6"/><path d="m12.5 12.5 5 5M5.5 8h5M8 5.5v5"/>
+              </svg>
+            </span>
+            <img src="/images/portal-1.svg" width="1145" height="665"
+              loading="lazy" decoding="async"
+              alt="QR code and connection code on the Golden Grapes sign-in page" data-alt-zh="Golden Grapes 登入頁面上的 QR Code 和連線碼">
+          </a>
         </figure>
+        <figure>
+          <figcaption>
+            <strong><span data-lang="zh">編輯商家資訊</span><span data-lang="en">Edit business details</span></strong>
+            <p><span data-lang="zh">在「總覽」新增店內照片，更新地址、電話、菜單和社群連結。</span><span data-lang="en">Open Overview to add photos, update your address and phone number, or change your menu and social links.</span></p>
+          </figcaption>
+          <a class="claim-image portal-preview" href="/images/portal-3.svg" aria-haspopup="dialog">
+            <span class="claim-sr"><span data-lang="zh">放大查看</span><span data-lang="en">Enlarge image</span></span>
+            <span class="portal-zoom" aria-hidden="true">
+              <svg viewBox="0 0 20 20" width="18" height="18" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" fill="none">
+                <circle cx="8" cy="8" r="6"/><path d="m12.5 12.5 5 5M5.5 8h5M8 5.5v5"/>
+              </svg>
+            </span>
+            <img src="/images/portal-3.svg" width="1510" height="861"
+              loading="lazy" decoding="async"
+              alt="Business photos, contact details and links in Overview" data-alt-zh="「總覽」中的商家照片、基本資訊和連結">
+          </a>
+        </figure>
+        <figure>
+          <figcaption>
+            <strong><span data-lang="zh">管理活動</span><span data-lang="en">Manage events</span></strong>
+            <p><span data-lang="zh">在「活動」查看即將舉辦或已結束的活動。要安排下一場品酒會，點選「新增活動」。</span><span data-lang="en">Open Events to review upcoming and past events. Select Add event to schedule your next tasting.</span></p>
+          </figcaption>
+          <a class="claim-image portal-preview" href="/images/portal-2.svg" aria-haspopup="dialog">
+            <span class="claim-sr"><span data-lang="zh">放大查看</span><span data-lang="en">Enlarge image</span></span>
+            <span class="portal-zoom" aria-hidden="true">
+              <svg viewBox="0 0 20 20" width="18" height="18" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" fill="none">
+                <circle cx="8" cy="8" r="6"/><path d="m12.5 12.5 5 5M5.5 8h5M8 5.5v5"/>
+              </svg>
+            </span>
+            <img src="/images/portal-2.svg" width="1510" height="861"
+              loading="lazy" decoding="async"
+              alt="Event listings and the Add event button on the Events page" data-alt-zh="「活動」頁面上的活動清單和「新增活動」按鈕">
+          </a>
+        </figure>
+          </div>
+        </div>
       </div>
     </section>
     <section id="partnership" aria-labelledby="partnership-title" tabindex="-1">
@@ -389,6 +437,16 @@
           </div>
         </figure>
     </section>
+    <dialog id="portal-viewer" aria-labelledby="portal-title" aria-describedby="portal-description">
+      <div class="portal-toolbar">
+        <strong id="portal-title"></strong>
+        <button type="button" id="portal-out"><span class="claim-sr"><span data-lang="zh">縮小</span><span data-lang="en">Zoom out</span></span><span aria-hidden="true">−</span></button>
+        <button type="button" id="portal-in"><span class="claim-sr"><span data-lang="zh">放大</span><span data-lang="en">Zoom in</span></span><span aria-hidden="true">+</span></button>
+        <button type="button" id="portal-close" autofocus><span class="claim-sr"><span data-lang="zh">關閉預覽</span><span data-lang="en">Close preview</span></span><span aria-hidden="true">×</span></button>
+      </div>
+      <div class="portal-canvas"></div>
+      <p id="portal-description"></p>
+    </dialog>
   </main>
   <footer class="site-footer">
     <div class="frame">
