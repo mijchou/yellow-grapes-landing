@@ -83,8 +83,11 @@ test('the homepage has working store links in the masthead, hero and footer', ()
     'https://play.google.com/store/apps/details?id=tw.com.grapes.yellow',
   ]) assert.equal(home.split(`href="${url}"`).length, 4, url);
   assert.match(home, /<span data-lang="zh">一張地圖，<br>探索地方、職人，與葡萄酒。<\/span>/);
+  assert.match(home, /<span class="mobile-title">A guide to<br>the places, the people and the bottles\.<\/span>/);
+  assert.match(home, /<span class="desktop-title">A guide to the wine bars and shops of Taiwan\.<\/span>/);
+  const [header, hero] = home.split('</section>')[0].split('</header>');
   for (const platform of ['ios', 'android']) {
-    assert.ok(home.split('</section>')[0].includes(`src="/images/${platform}-download.png"`));
+    for (const region of [header, hero]) assert.ok(region.includes(`src="/images/${platform}-download.png"`));
   }
   assert.doesNotMatch(home, /<h1[^>]*>Yellow Grapes/i);
   assert.doesNotMatch(home, /第一版|Edition 01/);
@@ -100,7 +103,7 @@ test('the homepage requests the current builds of its stylesheet and header scri
 test('the map, events and BYOB follow the hero with bilingual text before each image', () => {
   const [intro, map, events, byob] = home.split('</section>');
   assert.match(intro, /<img src="\/images\/hero-map-tall\.webp" width="3020" height="1990" alt="" fetchpriority="high"/);
-  assert.match(intro, /<h1 id="intro-title">.*<\/h1>\s*<div class="intro-art">[\s\S]+?<\/div>\s*<div class="downloads" id="download">/);
+  assert.match(intro, /<h1 id="intro-title">[\s\S]*?<\/h1>\s*<div class="intro-art">[\s\S]+?<\/div>\s*<div class="downloads" id="download">/);
   assert.match(intro, /class="credit label"><span data-lang="zh">TORSADE TECH 製作 \| 2026<\/span><span data-lang="en">BY TORSADE TECH \| 2026<\/span><\/p>/);
   assert.match(intro, /href="#wine-map">\s*<span data-lang="zh">往下探索<\/span><span data-lang="en">Explore<\/span>\s*<svg/);
   assert.match(map, /id="wine-map"/);
@@ -194,7 +197,9 @@ test('all pages share the masthead switch, navigation and separate social and co
     assert.equal(content.includes('viewport-fit=cover'), html === home);
     assert.equal(content.includes('<meta name="theme-color" content="#CBEFFF">'), html === home);
     const header = content.match(/<header[^>]*>([\s\S]*?)<\/header>/)[1];
-    assert.match(header, /class="platforms".*data-store="ios">iOS<\/a> \/ <a .*data-store="android">Android<\/a>/);
+    const platforms = header.match(/<span class="platforms"[^>]*>.*<\/span>/)[0];
+    assert.equal(platforms.replace(/<[^>]+>/g, ''), 'iOS / Android');
+    assert.deepEqual([...platforms.matchAll(/data-store="(\w+)"/g)].map(match => match[1]), ['ios', 'android']);
     assert.match(header, /<nav class="header-links">[\s\S]*<\/nav>\s*<button[^>]*id="langToggle"/);
     assert.doesNotMatch(header, /#contact|每月活動|Monthly Events|下載 Yellow Grapes|\/download\//);
     assert.deepEqual([...header.matchAll(/href="([^"]+)"/g)].map(match => match[1]),

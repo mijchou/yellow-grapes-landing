@@ -24,12 +24,16 @@ const stores = {
   android: 'https://play.google.com/store/apps/details?id=tw.com.grapes.yellow',
 };
 const badgeFiles = Object.keys(stores).map(platform => `images/${platform}-download.png`);
+const badgeImages = {
+  ios: '<img src="/images/ios-download.png" width="360" height="120" alt="Download on the App Store" data-alt-zh="在 App Store 下載">',
+  android: '<img src="/images/android-download.png" width="360" height="120" alt="Get it on Google Play" data-alt-zh="在 Google Play 下載">',
+};
 const storeBadges = `
           <a href="${stores.ios}" data-store="ios">
-            <img src="/images/ios-download.png" width="360" height="120" alt="Download on the App Store" data-alt-zh="在 App Store 下載">
+            ${badgeImages.ios}
           </a>
           <a href="${stores.android}" data-store="android">
-            <img src="/images/android-download.png" width="360" height="120" alt="Get it on Google Play" data-alt-zh="在 Google Play 下載">
+            ${badgeImages.android}
           </a>`;
 const eventSite = 'https://events.grapes.com.tw/';
 const headerPages = [
@@ -57,11 +61,17 @@ function links(items, path, landingBase) {
 }
 
 function header(path, landingBase) {
+  // Each platform keeps a single link when the homepage switches to mobile badges.
+  const platformLink = (platform, label) => {
+    const content = path === '/' ? `<span>${label}</span>${badgeImages[platform]}` : label;
+    return `<a href="${stores[platform]}" data-store="${platform}">${content}</a>`;
+  };
+  const separator = path === '/' ? '<span> / </span>' : ' / ';
   return `  <header class="site-header${path === '/' ? ' home-header' : ''}">
     <div class="frame masthead label">
       <div class="brand">
         <a class="wordmark" href="${landingBase}/" lang="en">YELLOW GRAPES</a>
-        <span class="platforms" lang="en"><a href="${stores.ios}" data-store="ios">iOS</a> / <a href="${stores.android}" data-store="android">Android</a></span>
+        <span class="platforms" lang="en">${platformLink('ios', 'iOS')}${separator}${platformLink('android', 'Android')}</span>
       </div>
       <nav class="header-links">
 ${links(headerPages.filter(page => !page.hidden), path, landingBase)}
