@@ -122,6 +122,7 @@ function layout({ path, title, description, head = '', main, languages, initial,
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1${path === '/' ? ', viewport-fit=cover' : ''}">
+  <meta name="theme-color" content="#CBEFFF">
   <title data-zh="${escapeHtml(title.zh)}" data-en="${escapeHtml(title.en)}">${escapeHtml(title[initial])}</title>
   <meta name="description" content="${escapeHtml(description)}">
   <link rel="canonical" href="${siteOrigin}${path}">

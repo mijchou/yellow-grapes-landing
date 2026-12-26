@@ -102,7 +102,7 @@ test('the homepage requests the current builds of its stylesheet and header scri
 
 test('the map, events and BYOB follow the hero with bilingual text before each image', () => {
   const [intro, map, events, byob] = home.split('</section>');
-  assert.match(intro, /<img src="\/images\/hero-map-tall\.webp" width="3020" height="1990" alt="" fetchpriority="high"/);
+  assert.match(intro, /<img src="\/images\/hero-map-light-blue\.webp" width="3018" height="2498" alt="" fetchpriority="high"/);
   assert.match(intro, /<h1 id="intro-title">[\s\S]*?<\/h1>\s*<div class="intro-art">[\s\S]+?<\/div>\s*<div class="downloads" id="download">/);
   assert.match(intro, /class="credit label"><span data-lang="zh">TORSADE TECH 製作 \| 2026<\/span><span data-lang="en">BY TORSADE TECH \| 2026<\/span><\/p>/);
   assert.match(intro, /href="#wine-map">\s*<span data-lang="zh">往下探索<\/span><span data-lang="en">Explore<\/span>\s*<svg/);
@@ -195,7 +195,7 @@ test('all pages share the masthead switch, navigation and separate social and co
     assert.equal(content.includes('class="site-header home-header"'), html === home);
     assert.equal(content.includes('class="home-page"'), html === home);
     assert.equal(content.includes('viewport-fit=cover'), html === home);
-    assert.equal(content.includes('<meta name="theme-color" content="#CBEFFF">'), html === home);
+    assert.ok(content.includes('<meta name="theme-color" content="#CBEFFF">'));
     const header = content.match(/<header[^>]*>([\s\S]*?)<\/header>/)[1];
     const platforms = header.match(/<span class="platforms"[^>]*>.*<\/span>/)[0];
     assert.equal(platforms.replace(/<[^>]+>/g, ''), 'iOS / Android');
@@ -277,7 +277,7 @@ function openPage({ saved, available = 'zh en', stores = {}, images = [], homepa
   const elements = {
     title: { dataset: { en: 'Terms', zh: '服務條款' } },
     '.home-header': homepage ? { classList: { toggle(name, enabled) { this[name] = enabled; } } } : null,
-    'meta[name="theme-color"]': homepage ? { content: '#CBEFFF' } : null,
+    'meta[name="theme-color"]': { content: '#CBEFFF' },
     '[data-store="ios"]': [{ href: 'default-ios' }, { href: 'default-ios' }],
     '[data-store="android"]': [{ href: 'default-android' }, { href: 'default-android' }],
   };
@@ -314,7 +314,7 @@ test('only the homepage header clears at the top, including after scrolling and 
   page.window.scrollY = 1;
   page.listeners.scroll();
   assert.equal(header.classList['is-scrolled'], true);
-  assert.equal(theme.content, '#ABE8FF');
+  assert.equal(theme.content, '#CBEFFF');
   page.window.scrollY = -2; // Overscroll on touch devices.
   page.listeners.scroll();
   assert.equal(header.classList['is-scrolled'], false);
@@ -322,7 +322,7 @@ test('only the homepage header clears at the top, including after scrolling and 
   page.window.scrollY = 200;
   page.restore();
   assert.equal(header.classList['is-scrolled'], true);
-  assert.equal(theme.content, '#ABE8FF');
+  assert.equal(theme.content, '#CBEFFF');
   assert.equal(openPage({ homepage: true, scrollY: 100 }).elements['.home-header'].classList['is-scrolled'], true);
   assert.equal(openPage().listeners.scroll, undefined);
 });

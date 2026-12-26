@@ -39,12 +39,8 @@
   applyLanguage();
   document.addEventListener('DOMContentLoaded', () => {
     const homeHeader = document.querySelector('.home-header');
-    const themeColor = document.querySelector('meta[name="theme-color"]');
     function updateHeader() {
-      const scrolled = window.scrollY > 0;
-      homeHeader.classList.toggle('is-scrolled', scrolled);
-      const color = scrolled ? '#ABE8FF' : '#CBEFFF';
-      if (themeColor && themeColor.content !== color) themeColor.content = color;
+      homeHeader.classList.toggle('is-scrolled', window.scrollY > 0);
     }
     if (homeHeader) {
       updateHeader();

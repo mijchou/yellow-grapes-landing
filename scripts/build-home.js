@@ -15,7 +15,6 @@ const description = 'Explore wine bars, shops and tastings across Taiwan with Ye
 const image = `${siteOrigin}/images/app-map.png`;
 
 const head = `  <!-- @ios-smart-app-banner -->
-  <meta name="theme-color" content="#CBEFFF">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Yellow Grapes">
   <meta property="og:title" content="${escapeHtml(title.en)}">
@@ -40,7 +39,7 @@ const main = `  <main class="home" id="main">
           <span data-lang="en"><span class="mobile-title">A guide to the places, the people and the bottles.</span><span class="desktop-title">A guide to the wine bars and shops of Taiwan.</span></span>
         </h1>
         <div class="intro-art">
-          <img src="/images/hero-map-tall.webp" width="3020" height="1990" alt="" fetchpriority="high">
+          <img src="/images/hero-map-light-blue.webp" width="3018" height="2498" alt="" fetchpriority="high">
         </div>
         ${downloads}
       </div>
@@ -123,7 +122,8 @@ function renderHeaderPage(page) {
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>${page.zh} · ${page.en} — Yellow Grapes</title>
   <link rel="canonical" href="${page.destination}">
-  <style>html { background: #f7f4ea; color: #383839 }</style>
+  <meta name="theme-color" content="#CBEFFF">
+  <style>html { background: #cbefff; color: #383839 }</style>
   <meta http-equiv="refresh" content="0; url=${page.destination}">
 </head>
 <body><a href="${page.destination}">${page.zh} · ${page.en} →</a></body>
