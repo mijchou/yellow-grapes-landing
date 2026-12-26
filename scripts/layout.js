@@ -54,7 +54,7 @@ function links(items, path, landingBase) {
 }
 
 function header(path, landingBase) {
-  return `  <header class="site-header">
+  return `  <header class="site-header${path === '/' ? ' home-header' : ''}">
     <div class="frame masthead label">
       <div class="brand">
         <a class="wordmark" href="${landingBase}/" lang="en">YELLOW GRAPES</a>

@@ -38,6 +38,21 @@
 
   applyLanguage();
   document.addEventListener('DOMContentLoaded', () => {
+    const homeHeader = document.querySelector('.home-header');
+    function updateHeader() {
+      homeHeader.classList.toggle('is-scrolled', window.scrollY > 0);
+    }
+    if (homeHeader) {
+      updateHeader();
+      window.addEventListener('scroll', updateHeader, { passive: true });
+      // The header can grow when navigation wraps at larger text sizes.
+      if (window.ResizeObserver) {
+        new ResizeObserver(([entry]) => {
+          root.style.setProperty('--header-offset', entry.contentRect.height + 'px');
+        }).observe(homeHeader);
+      }
+    }
+
     const toggle = document.getElementById('langToggle');
     const images = document.querySelectorAll('img[data-alt-zh]');
     function updateTranslations() {
@@ -61,6 +76,7 @@
       try { localStorage.setItem('yg-lang', language); } catch { /* Keep the in-page choice. */ }
     });
     window.addEventListener('pageshow', event => {
+      if (homeHeader) updateHeader();
       if (!event.persisted) return;
       const saved = savedLanguage();
       if (saved === language || !languages.includes(saved)) return;

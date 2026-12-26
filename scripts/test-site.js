@@ -91,6 +91,7 @@ test('the homepage has working store links in the masthead, hero and footer', ()
 
 test('the map, events and BYOB follow the hero with bilingual text before each image', () => {
   const [intro, map, events, byob] = home.split('</section>');
+  assert.match(intro, /<img src="\/images\/hero-map\.webp" width="3024" height="1714" alt="" fetchpriority="high"/);
   assert.match(intro, /id="download"/);
   assert.match(intro, /class="credit label"><span data-lang="zh">TORSADE TECH 製作 \| 2026<\/span><span data-lang="en">BY TORSADE TECH \| 2026<\/span><\/p>/);
   assert.match(intro, /href="#wine-map">\s*<span data-lang="zh">往下探索<\/span><span data-lang="en">Explore<\/span>\s*<svg/);
@@ -180,6 +181,7 @@ test('all pages share the masthead switch, navigation and separate social and co
   const policies = Object.values(pages).map(page => renderPage(page, documentWith(chinese, english)));
   for (const html of [home, ...navigationPages.filter((_, i) => !headerPages[i].destination), ...policies]) {
     const [content, footer] = html.split('<footer');
+    assert.equal(content.includes('class="site-header home-header"'), html === home);
     const header = content.match(/<header[^>]*>([\s\S]*?)<\/header>/)[1];
     assert.match(header, /class="platforms".*data-store="ios">iOS<\/a> \/ <a .*data-store="android">Android<\/a>/);
     assert.match(header, /<nav class="header-links">[\s\S]*<\/nav>\s*<button[^>]*id="langToggle"/);
@@ -252,12 +254,13 @@ test('an unavailable translation has a notice, and a blank policy fails the buil
 });
 
 // Run the small browser script offline, with just the controls it uses.
-function openPage({ saved, available = 'zh en', stores = {}, images = [],
+function openPage({ saved, available = 'zh en', stores = {}, images = [], homepage = false, scrollY = 0,
   hostname = 'yellow.grapes.com.tw', cookies = { value: '' } } = {}) {
   const root = { dataset: { languages: available } };
   const toggle = { setAttribute() {}, addEventListener(_, fn) { this.click = fn; } };
   const elements = {
     title: { dataset: { en: 'Terms', zh: '服務條款' } },
+    '.home-header': homepage ? { classList: { toggle(name, enabled) { this[name] = enabled; } } } : null,
     '[data-store="ios"]': [{ href: 'default-ios' }, { href: 'default-ios' }],
     '[data-store="android"]': [{ href: 'default-android' }, { href: 'default-android' }],
   };
@@ -279,10 +282,28 @@ function openPage({ saved, available = 'zh en', stores = {}, images = [],
     'yg-lang': saved,
   };
   const listeners = {};
-  const window = { ...stores, location: { hostname }, addEventListener: (key, fn) => { listeners[key] = fn; } };
+  const window = { ...stores, scrollY, location: { hostname }, addEventListener: (key, fn) => { listeners[key] = fn; } };
   vm.runInNewContext(source('site.js'), { document, localStorage, navigator: { language: 'en' }, window });
-  return { document, root, toggle, localStorage, elements, restore: () => listeners.pageshow({ persisted: true }) };
+  return { document, root, toggle, localStorage, elements, window, listeners,
+    restore: () => listeners.pageshow({ persisted: true }) };
 }
+
+test('only the homepage header clears at the top, including after scrolling and Back', () => {
+  const page = openPage({ homepage: true });
+  const header = page.elements['.home-header'];
+  assert.equal(header.classList['is-scrolled'], false);
+  page.window.scrollY = 1;
+  page.listeners.scroll();
+  assert.equal(header.classList['is-scrolled'], true);
+  page.window.scrollY = -2; // Overscroll on touch devices.
+  page.listeners.scroll();
+  assert.equal(header.classList['is-scrolled'], false);
+  page.window.scrollY = 200;
+  page.restore();
+  assert.equal(header.classList['is-scrolled'], true);
+  assert.equal(openPage({ homepage: true, scrollY: 100 }).elements['.home-header'].classList['is-scrolled'], true);
+  assert.equal(openPage().listeners.scroll, undefined);
+});
 
 test('the last explicit choice follows navigation, a later visit and browser Back across sites', () => {
   const cookies = { value: '' };
