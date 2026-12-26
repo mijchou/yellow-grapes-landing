@@ -82,8 +82,8 @@ test('the homepage has working store links in the masthead, hero and footer', ()
     'https://apps.apple.com/app/id6784374207',
     'https://play.google.com/store/apps/details?id=tw.com.grapes.yellow',
   ]) assert.equal(home.split(`href="${url}"`).length, 4, url);
-  assert.match(home, /<span data-lang="zh">一張地圖，<br>探索地方、職人，與葡萄酒。<\/span>/);
-  assert.match(home, /<span class="mobile-title">A guide to<br>the places, the people and the bottles\.<\/span>/);
+  assert.match(home, /<span data-lang="zh">一張地圖，<br class="desktop-title">探索地方、職人，與葡萄酒。<\/span>/);
+  assert.match(home, /<span class="mobile-title">A guide to the places, the people and the bottles\.<\/span>/);
   assert.match(home, /<span class="desktop-title">A guide to the wine bars and shops of Taiwan\.<\/span>/);
   const [header, hero] = home.split('</section>')[0].split('</header>');
   for (const platform of ['ios', 'android']) {

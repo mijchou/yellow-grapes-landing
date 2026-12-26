@@ -365,29 +365,30 @@ main { flex: 1 0 auto; }
   }
   .intro-art img {
     left: 50%;
-    /* Fit the 987 × 1193 labelled area in the space above the colophon. */
-    height: min(158%, 191vw);
-    transform: translate(-71.36%, -46.46%);
+    /* Center the 987 × 1193 labelled area with about 6% of the width on each side. */
+    height: min(145%, 176vw);
+    transform: translate(-71.4%, -46.46%);
   }
   .intro .downloads, .desktop-title { display: none; }
   .mobile-title { display: inline; }
   .intro h1, .credit {
     font: var(--label-font);
     line-height: 1.65;
-    letter-spacing: .09em;
+    /* Tighten the tracking on narrow screens so the English headline fits. */
+    letter-spacing: clamp(.03em, 2vw - .5em, .09em);
   }
   .intro h1 { margin: 0.75rem var(--gutter) 0; }
   .intro-end {
     display: flex;
     justify-content: space-between;
-    padding-block: 0 max(1.125rem, env(safe-area-inset-bottom));
+    padding-block: 0 max(0.875rem, env(safe-area-inset-bottom, 0px) - 0.75rem);
   }
   .explore {
     display: flex;
     gap: .625rem;
     white-space: nowrap;
     letter-spacing: .15em;
-    /* Keep the arrow's tap area from adding a fourth line to the colophon. */
+    /* Keep the full tap area without adding space between the two lines. */
     margin-block: calc(0.825em - 1.375rem);
   }
   .explore svg {
