@@ -12,6 +12,7 @@
   --paper: #f7f4ea;
   --sea-top: #cbefff;
   --sea: #abe8ff;
+  --page-bg: var(--paper);
   --ink: #383839;
   --muted: #61615d;
   --rule: rgb(56 56 57 / 32%);
@@ -23,10 +24,15 @@
   --header: calc(5.5rem + 1px);
   --header-offset: var(--header);
   color-scheme: light;
-  background: var(--paper);
+  background: var(--page-bg);
   color: var(--ink);
   font-family: var(--sans);
   scroll-padding-top: var(--header-offset);
+}
+
+/* Published guides and events share the stylesheet but have their own templates. */
+:root:has(main:is(.guide-index, .guide-detail, .events, .claim-page)) {
+  --page-bg: var(--sea);
 }
 
 html[lang="en"] [data-lang="zh"],
@@ -74,7 +80,7 @@ main { flex: 1 0 auto; }
   position: sticky;
   top: 0;
   z-index: 1;
-  background: var(--paper);
+  background: var(--page-bg);
 }
 /* Extend the water behind the status bar and keep the masthead below the notch. */
 :root.home-page {
@@ -238,17 +244,18 @@ main { flex: 1 0 auto; }
   padding-top: var(--header-offset);
 }
 .intro-copy {
+  --headline-width: clamp(3rem, 13vw, 5rem);
+  /* Allow 20em for either language after reserving the header, badges and credit. */
+  --headline-fit: calc((100svh - var(--header-offset) - 9rem) / 20);
   display: grid;
-  grid-template-rows: auto minmax(12rem, 1fr);
-  row-gap: clamp(0.5rem, 1.5svh, 1rem);
-  padding-top: clamp(0.5rem, 6svh - 1.75rem, 2rem);
-  text-align: center;
+  grid-template-columns: var(--headline-width) minmax(0, 1fr);
+  grid-template-rows: minmax(12rem, 1fr) auto;
+  row-gap: clamp(0.75rem, 2.5svh, 1.5rem);
+  padding-top: clamp(0.5rem, 1.5svh, 1rem);
 }
-/* Share the row so the store badges use the empty water northwest of Taiwan. */
-.intro-art, .intro .downloads { grid-area: 2 / 1; }
 .intro-art {
+  grid-area: 1 / 2;
   position: relative;
-  margin-top: clamp(2.5rem, 6svh, 3.25rem);
   z-index: -1;
   pointer-events: none;
 }
@@ -260,27 +267,25 @@ main { flex: 1 0 auto; }
   transform: translate(-71.46%, -46.23%);
   max-width: none;
   width: auto;
-  /* Fit the 987 × 1193 map and labels inside the row, leaving a small side gutter. */
-  height: min(163.7%, 192.75vw);
+  /* Fit the 987 × 1193 labelled area between the vertical title and the badges. */
+  height: min(162%, (100vw - var(--headline-width)) * 1.94);
   /* The bottom edge is already the exact sea color. */
   mask-image: linear-gradient(transparent, black 14%),
               linear-gradient(to right, transparent 7%, black 18%, black 90%, transparent);
   mask-composite: intersect;
 }
 .intro h1 {
-  width: min(87.5%, 24rem);
-  margin-inline: auto;
-  font: 400 clamp(1.5rem, 7.2vw, 2rem)/1.25 var(--serif);
+  grid-area: 1 / 1;
+  place-self: center;
+  writing-mode: vertical-rl;
+  white-space: nowrap;
+  font: 400 clamp(0.8125rem, min(5.6vw, var(--headline-fit)), 1.875rem)/1.25 var(--serif);
   letter-spacing: 0.015em;
-  text-wrap: balance;
-  text-align: left;
 }
-.intro h1:where(:lang(zh)) { width: min(90%, 24rem); text-align: center; }
+.intro h1 br { display: none; }
 .intro h1:lang(zh) {
-  font-size: clamp(0.875rem, 4.6vw, 1.25rem);
-  letter-spacing: 0.05em;
-  line-height: 2;
-  word-break: keep-all;
+  font-size: clamp(0.8125rem, min(5.25vw, var(--headline-fit)), 1.75rem);
+  letter-spacing: 0.09em;
 }
 .downloads {
   display: flex;
@@ -298,22 +303,19 @@ main { flex: 1 0 auto; }
 }
 .downloads img { width: 100%; height: auto; }
 .intro .downloads {
-  place-self: start;
-  flex-flow: column nowrap;
-  gap: 0.125rem;
-  margin: 0 0 0 max(var(--gutter), 6.25vw, (100% - 24rem) / 2);
+  grid-area: 2 / 1 / 3 / -1;
+  flex-wrap: nowrap;
+  gap: clamp(0.75rem, 4vw, 1.25rem);
+  margin: 0;
 }
-.intro .downloads a { width: clamp(5.75rem, 27.5vw, 7.25rem); }
+.intro .downloads a { width: min(34vw, 9rem); }
 .intro-end {
   display: grid;
-  padding-block: clamp(0.5rem, 2svh, 1.25rem) max(0.75rem, env(safe-area-inset-bottom));
+  padding-block: clamp(0.35rem, 1.75svh, 1.25rem) max(0.25rem, env(safe-area-inset-bottom, 0px) - 1rem);
   justify-items: center;
   gap: 0.75rem;
 }
 .intro-end .label { color: var(--ink); }
-@media (max-height: 46rem) and (orientation: portrait) {
-  .intro-end { padding-block: 0.25rem max(0.5rem, env(safe-area-inset-bottom)); }
-}
 .credit { line-height: 1.65; }
 .explore {
   display: grid;
@@ -359,7 +361,6 @@ main { flex: 1 0 auto; }
 @media (min-width: 75rem), (min-width: 35rem) and (orientation: landscape) {
   .intro-art {
     grid-area: auto;
-    margin-top: 0;
     position: absolute;
     inset: var(--header-offset) 0 0;
   }
@@ -375,16 +376,25 @@ main { flex: 1 0 auto; }
     padding-top: 0;
     text-align: left;
   }
-  .intro h1 { width: 100%; text-align: left; font-size: clamp(1.5rem, 3.1vw, 2.75rem); }
+  .intro h1 {
+    writing-mode: horizontal-tb;
+    white-space: normal;
+    text-wrap: balance;
+    font-size: clamp(1.5rem, 3.1vw, 2.75rem);
+  }
+  .intro h1 br { display: initial; }
   .intro h1:lang(zh) {
-    font-size: clamp(1.25rem, 2.5vw, 2.125rem);
+    font-size: clamp(1rem, 2.5vw, 2.125rem);
     letter-spacing: 0.08em;
     line-height: 1.5;
   }
   .intro .downloads {
     justify-content: flex-start;
+    gap: min(2vw, 1.5rem);
     margin: clamp(0.5rem, 2svh, 1rem) 0 0;
   }
+  .intro .downloads a { width: min(46%, 9.25rem); }
+  .intro-end { padding-block: clamp(0.5rem, 2svh, 1.25rem) max(0.75rem, env(safe-area-inset-bottom)); }
 }
 @media (min-width: 60rem) and (orientation: landscape), (min-width: 75rem) {
   .intro-art img { height: min(126%, 72vw); }
@@ -395,11 +405,9 @@ main { flex: 1 0 auto; }
 }
 @media (min-width: 75rem), (min-width: 35rem) and (orientation: landscape) and (min-height: 30rem) {
   .intro .downloads {
-    flex-flow: row wrap;
     gap: clamp(1rem, 2vw + 0.25rem, 1.5rem);
     margin-top: clamp(1rem, 3.5svh, 2.25rem);
   }
-  .intro .downloads a { width: min(46%, 9.25rem); }
 }
 
 /* Map and events */

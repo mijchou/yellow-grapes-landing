@@ -33,7 +33,7 @@
   position: sticky;
   z-index: 2;
   top: var(--header);
-  background: var(--paper);
+  background: var(--page-bg, var(--paper));
   color: var(--muted);
   font-size: .875rem;
   letter-spacing: .04em;
@@ -254,7 +254,7 @@
     width: 100%;
     display: block;
     padding: .4rem var(--gutter) .8rem;
-    background: var(--paper);
+    background: var(--page-bg, var(--paper));
     box-shadow: 0 .8rem 1.25rem #312f2910;
     max-height: calc(100dvh - var(--header) - var(--claim-bar) - 1rem);
     overflow-y: auto;
@@ -262,7 +262,7 @@
   .claim-nav button[aria-expanded="false"]:not([hidden]) + #claim-links { display: none; }
   .claim-nav a { gap: 1rem; padding-inline: .5rem; }
   .claim-nav a::after { display: none; }
-  .claim-nav a[aria-current] { background: #ece7da; }
+  .claim-nav a[aria-current] { background: rgb(255 255 255 / 35%); }
   .claim-nav a[aria-current]::after { display: block; content: "•"; position: static; height: auto; margin-left: auto; background: none; }
 
   #claim, .claim-page section { padding-top: 2.5rem; }

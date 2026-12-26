@@ -35,7 +35,7 @@ const downloads = `<div class="downloads" id="download">${storeBadges}</div>`;
 const main = `  <main class="home" id="main">
     <section class="intro" aria-labelledby="intro-title">
       <div class="intro-copy">
-        <h1 id="intro-title">${copy('一張地圖，探索地方、職人，與葡萄酒。', 'A guide to the wine bars and shops of Taiwan.')}</h1>
+        <h1 id="intro-title"><span data-lang="zh">一張地圖，<br>探索地方、職人，與葡萄酒。</span><span data-lang="en">A guide to the wine bars and shops of Taiwan.</span></h1>
         <div class="intro-art">
           <img src="/images/hero-map-tall.webp" width="3020" height="1990" alt="" fetchpriority="high">
         </div>
