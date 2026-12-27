@@ -116,7 +116,11 @@ test('public HTML, feed and sitemap agree and exclude private data and executabl
   assert.equal(first.description,undefined);
   assert.ok(out.files.has(first.thumb));
   const html = await read(out,first.path+'index.html');
-  assert.match(html, /class="has-store-badges"/);
+  for (const page of [body, await read(out,'/taipei/index.html'), html]) {
+    assert.match(page, /class="has-store-badges section-page"/);
+    assert.match(page, /name="theme-color" content="#EBF9FF"/);
+    assert.match(page, /<nav class="header-links">\s*<a href="https:\/\/yellow\.grapes\.com\.tw\/">.*回到首頁.*Home/);
+  }
   assert.match(html,/rel="canonical" href="https:\/\/yellow-grapes-events-dev.web.app\/event\//);
   assert.ok(html.includes('href="https://yellow.grapes.com.tw/merchant/?id=sample-0&amp;event=tasting&amp;open=app"'));
   assert.ok(html.includes('data-share-url="'+settings.origin+first.path+'"'));

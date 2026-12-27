@@ -54,7 +54,7 @@ function card(e) {
 function page(ctx, { path, title, description, image, content, schema, missing=false }) {
   const url = ctx.origin + path;
   const social = ctx.origin + (image || '/logo/app-icon.png');
-  const head = `  <link rel="stylesheet" href="/events.css?v=5">
+  const head = `  <link rel="stylesheet" href="/events.css?v=6">
   <script src="/events.js?v=4" defer></script>
   ${ctx.noindex || missing ? '<meta name="robots" content="noindex,nofollow">' : ''}
   <meta property="og:type" content="website">

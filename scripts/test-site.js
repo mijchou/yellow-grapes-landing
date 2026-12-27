@@ -6,7 +6,7 @@ const { createHash } = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
-const { renderHome, renderHeaderPage } = require('./build-home');
+const { renderHome, renderHeaderPage, renderEventMap } = require('./build-home');
 const { headerPages, pageFiles } = require('./layout');
 const { renderPage, parseDoc } = require('./build-legal');
 const { pages } = require('./legal.config');
@@ -128,6 +128,7 @@ test('header destinations and aliases have current bilingual pages', () => {
     for (const file of pageFiles(page)) assert.equal(html, source(file));
     if (page.destination) {
       assert.match(html, /http-equiv="refresh" content="0; url=https:\/\/events\.grapes\.com\.tw\/"/);
+      assert.match(html, /name="theme-color" content="#EBF9FF"/);
       assert.doesNotMatch(html, /Coming soon/);
       continue;
     }
@@ -204,13 +205,16 @@ test('the owner guide links six sections and serves the requested screenshots in
 
 test('all pages share the masthead switch, navigation and separate social and contact links', () => {
   const policies = Object.values(pages).map(page => renderPage(page, documentWith(chinese, english)));
-  for (const html of [home, ...navigationPages.filter((_, i) => !headerPages[i].destination), ...policies]) {
+  const localPages = navigationPages.filter((_, i) => !headerPages[i].destination);
+  for (const html of [home, ...localPages, renderEventMap(), source('404.html'), ...policies]) {
     const [content, footer] = html.split('<footer');
-    const badges = html === home || html.includes('id="claim-title"') || html.includes('class="guide-index"');
+    const section = html.includes('id="claim-title"') || html.includes('class="guide-index">');
+    const badges = html === home || section;
     assert.equal(content.includes('class="site-header home-header"'), html === home);
-    assert.equal(content.includes('class="has-store-badges"'), badges);
+    assert.equal(content.includes('has-store-badges'), badges);
+    assert.equal(content.includes('section-page'), section);
     assert.equal(content.includes('viewport-fit=cover'), badges);
-    assert.ok(content.includes('<meta name="theme-color" content="#CBEFFF">'));
+    assert.equal(content.match(/name="theme-color" content="([^"]+)"/)[1], section ? '#EBF9FF' : '#CBEFFF');
     const header = content.match(/<header[^>]*>([\s\S]*?)<\/header>/)[1];
     const platforms = header.match(/<span class="platforms"[^>]*>.*<\/span>/)[0];
     assert.equal(platforms.replace(/<[^>]+>/g, ''), 'iOS / Android');
@@ -222,7 +226,9 @@ test('all pages share the masthead switch, navigation and separate social and co
     assert.doesNotMatch(header, /#contact|每月活動|Monthly Events|下載 Yellow Grapes|\/download\//);
     assert.deepEqual([...header.matchAll(/href="([^"]+)"/g)].map(match => match[1]),
       ['/', 'https://apps.apple.com/app/id6784374207', 'https://play.google.com/store/apps/details?id=tw.com.grapes.yellow',
-        '/guides/', 'https://events.grapes.com.tw/', '/merchant-claim/']);
+        '/', '/guides/', 'https://events.grapes.com.tw/', '/merchant-claim/']);
+    assert.match(header, /<nav class="header-links">\s*<a href="\/"[^>]*>.*回到首頁.*Home/);
+    assert.equal(header.includes('href="/" aria-current="page"'), html === home);
     assert.match(header, /href="\/guides\/"[^>]*>.*選店指南.*Guides/);
     assert.match(header, /href="https:\/\/events\.grapes\.com\.tw\/"[^>]*>.*葡萄酒活動.*Wine Events/);
     assert.match(header, /href="\/merchant-claim\/"[^>]*>.*認領店家.*Claim Your Business/);

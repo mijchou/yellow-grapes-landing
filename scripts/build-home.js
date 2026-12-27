@@ -2,7 +2,7 @@
 
 const fs = require('node:fs');
 const path = require('node:path');
-const { copy, escapeHtml, headerPages, pageFiles, storeBadges, layout } = require('./layout');
+const { copy, escapeHtml, headerPages, pageFiles, storeBadges, layout, sectionColor } = require('./layout');
 const { siteOrigin } = require('./legal.config');
 
 const { renderMerchantClaim } = require('./merchant-claim');
@@ -122,8 +122,8 @@ function renderHeaderPage(page) {
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>${page.zh} · ${page.en} — Yellow Grapes</title>
   <link rel="canonical" href="${page.destination}">
-  <meta name="theme-color" content="#CBEFFF">
-  <style>html { background: #cbefff; color: #383839 }</style>
+  <meta name="theme-color" content="${sectionColor}">
+  <style>html { background: ${sectionColor}; color: #383839 }</style>
   <meta http-equiv="refresh" content="0; url=${page.destination}">
 </head>
 <body><a href="${page.destination}">${page.zh} · ${page.en} →</a></body>

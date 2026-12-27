@@ -94,11 +94,17 @@ def check_filters(page):
         const mobile = !matchMedia('(min-width: 44rem)').matches
         const dates = form.querySelector('.date-options').getBoundingClientRect()
         return getComputedStyle(form).borderTopWidth === '0px' && form.scrollWidth <= form.clientWidth &&
+            links.children.length === 4 && [...links.children].every(link => {
+                const label = [...link.children].find(span => span.offsetHeight)
+                return label && label.offsetHeight <= Math.ceil(parseFloat(getComputedStyle(label).lineHeight))
+            }) &&
             form.getBoundingClientRect().left === header.left && form.getBoundingClientRect().right === header.right &&
             (dates.top === city.top || Math.abs(dates.left - city.left) < 1) &&
+            getComputedStyle(document.querySelector('.masthead')).borderBottomWidth === '0px' &&
+            getComputedStyle(links).borderTopWidth === (mobile ? '1px' : '0px') &&
             gap > 0 && (mobile ? getComputedStyle(links).justifyContent === 'flex-end' &&
                 Math.abs(links.lastElementChild.getBoundingClientRect().right - header.right) < 1 :
-                Math.abs(header.bottom - 1 - nav.bottom - gap) < 1) &&
+                Math.abs(header.bottom - nav.bottom - gap) < 1) &&
             label.fontWeight === '600' && getComputedStyle(form.querySelector('#date-label')).fontWeight === '600' &&
             controls.every(el => {
                 const style = getComputedStyle(el)
@@ -106,6 +112,41 @@ def check_filters(page):
                     parseFloat(style.fontSize) < parseFloat(label.fontSize) && el.offsetHeight >= 44
             })
     }"""), page.viewport_size
+
+def check_city_links(page, touch):
+    page.goto(base + '/')
+    chip = page.locator('.city-links a[href="/taipei/"]')
+    chip.scroll_into_view_if_needed()
+    initial = chip.evaluate('link => getComputedStyle(link).backgroundColor')
+    def check_highlight():
+        page.wait_for_function("""([link, initial]) => {
+            const style = getComputedStyle(link)
+            return style.backgroundColor !== initial && style.textDecorationLine === 'none'
+        }""", arg=[chip.element_handle(), initial])
+
+    if touch:
+        pointer = dict(pointerType='touch', pointerId=1, isPrimary=True)
+        chip.dispatch_event('pointerdown', pointer)
+        check_highlight()
+        chip.dispatch_event('pointercancel', pointer)
+        page.wait_for_function('([link, initial]) => getComputedStyle(link).backgroundColor === initial',
+                               arg=[chip.element_handle(), initial])
+        chip.tap()
+    else:
+        chip.hover()
+        check_highlight()
+        page.mouse.move(0, 0)
+        page.emulate_media(reduced_motion='reduce')
+        chip.focus()
+        page.keyboard.press('Tab')
+        page.keyboard.press('Shift+Tab')
+        assert chip.evaluate('link => link.matches(":focus-visible")')
+        check_highlight()
+        page.keyboard.press('Enter')
+    page.wait_for_url(base + '/taipei/')
+    assert chip.evaluate("""link => link.getAttribute('aria-current') === 'page' &&
+        getComputedStyle(link).textDecorationLine === 'none' &&
+        getComputedStyle(link).borderColor !== getComputedStyle(link.previousElementSibling).borderColor""")
 
 def check_gallery(page):
     def scroll_to(y):
@@ -176,6 +217,11 @@ with sync_playwright() as browser_api:
     check_gallery(gallery_page)
     gallery_page.close()
     for width in (390, 1280):
+        touch = width == 390
+        city_page = browser.new_page(viewport=dict(width=width, height=800), has_touch=touch)
+        city_page.set_default_timeout(4500)
+        check_city_links(city_page, touch)
+        city_page.close()
         calendar = browser.new_page(viewport=dict(width=width, height=800), locale='zh-TW')
         calendar.set_default_timeout(5000)
         check_batches(calendar)

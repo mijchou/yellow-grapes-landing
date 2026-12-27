@@ -98,7 +98,7 @@
 
     // Some touch browsers wait until release to apply :active. Start feedback
     // on contact, but let the browser handle scrolling and link navigation.
-    for (const link of document.querySelectorAll('.card-image, .card-title')) {
+    for (const link of document.querySelectorAll('.card-image, .card-title, .city-links a')) {
       link.addEventListener('pointerdown', event => {
         if (event.isPrimary && event.pointerType !== 'mouse') link.classList.add('is-pressed');
       });
