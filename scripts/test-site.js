@@ -122,6 +122,17 @@ test('the map, events and BYOB follow the hero with bilingual text before each i
   }
 });
 
+test('only the square map has a marquee with 15 keywords in each language', () => {
+  const map = home.split('</section>')[1];
+  assert.equal(home.match(/class="map-marquee"/g).length, 1);
+  assert.match(map, /map-square\.png[^>]+>\s*<div class="map-marquee">/);
+  assert.match(map, /<svg class="map-wave" aria-hidden="true"/);
+  const [, zh, en] = map.match(/class="map-keywords"><span data-lang="zh">([^<]+)<\/span><span data-lang="en">([^<]+)<\/span>/);
+  for (const list of [zh, en]) assert.equal(new Set(list.split('・')).size, 15);
+  assert.equal(zh, 'Wine bar・自然酒・單杯酒・餐廳・零售商・開瓶友善 BYOB・可帶外食・進口商・Fine wine・量販店・酒莊/生產・教育/講師・酒器專賣・酒櫃租賃・文化/社群');
+  assert.match(en, /^Wine bars・Natural wine・By the glass・.*・BYOB・Outside food welcome・.*・Culture &amp; community$/);
+});
+
 test('header destinations and aliases have current bilingual pages', () => {
   for (const [index, page] of headerPages.entries()) {
     const html = navigationPages[index];
@@ -294,12 +305,13 @@ test('an unavailable translation has a notice, and a blank policy fails the buil
 });
 
 // Run the small browser script offline, with just the controls it uses.
-function openPage({ saved, available = 'zh en', stores = {}, images = [], homepage = false, scrollY = 0,
+function openPage({ saved, available = 'zh en', stores = {}, images = [], homepage = false, scrollY = 0, marquee,
   hostname = 'yellow.grapes.com.tw', cookies = { value: '' } } = {}) {
   const root = { dataset: { languages: available } };
   const toggle = { setAttribute() {}, addEventListener(_, fn) { this.click = fn; } };
   const elements = {
     title: { dataset: { en: 'Terms', zh: '服務條款' } },
+    '.map-marquee': marquee,
     '.home-header': homepage ? { classList: { toggle(name, enabled) { this[name] = enabled; } } } : null,
     'meta[name="theme-color"]': { content: '#CBEFFF' },
     '[data-store="ios"]': [{ href: 'default-ios' }, { href: 'default-ios' }],
@@ -307,6 +319,7 @@ function openPage({ saved, available = 'zh en', stores = {}, images = [], homepa
   };
   const document = {
     documentElement: root,
+    fonts: { ready: Promise.resolve() },
     get cookie() { return cookies.value; },
     set cookie(value) {
       cookies.lastWrite = value;
@@ -324,10 +337,52 @@ function openPage({ saved, available = 'zh en', stores = {}, images = [], homepa
   };
   const listeners = {};
   const window = { ...stores, scrollY, location: { hostname }, addEventListener: (key, fn) => { listeners[key] = fn; } };
-  vm.runInNewContext(source('site.js'), { document, localStorage, navigator: { language: 'en' }, window });
+  vm.runInNewContext(source('site.js'), { document, localStorage, navigator: { language: 'en' }, window,
+    ResizeObserver: window.ResizeObserver, IntersectionObserver: window.IntersectionObserver });
   return { document, root, toggle, localStorage, elements, window, listeners,
     restore: () => listeners.pageshow({ persisted: true }) };
 }
+
+test('the wave covers wide screens, remembers pause across translations and respects reduced motion', () => {
+  const preference = { matches: false, addEventListener(_, fn) { this.update = fn; } };
+  const classList = { toggle(name, value) { this[name] = value; } };
+  const button = { classList, addEventListener(_, fn) { this.click = fn; },
+    setAttribute(key, value) { this[key] = value; } };
+  const motion = { setAttribute(key, value) { this[key] = value; }, beginElement() {} };
+  const labels = { getComputedTextLength() { return this.textContent.length * 10; } };
+  const path = { setAttribute() {}, getTotalLength: () => 1500 };
+  const wave = {
+    getBoundingClientRect: () => ({ width: 1490, height: 56 }),
+    querySelector: key => ({ tspan: labels, path, animate: motion })[key],
+    pauseAnimations() { this.paused = true; }, unpauseAnimations() { this.paused = false; },
+  };
+  const marquee = { classList, querySelector: key => ({
+    button, '.map-wave': wave, '[data-lang="en"]': { textContent: 'Wine bars・Natural wine' },
+    '[data-lang="zh"]': { textContent: 'Wine bar・自然酒' },
+  })[key] };
+  const page = openPage({ marquee, stores: {
+    matchMedia: () => preference, ResizeObserver: class { observe() {} },
+  } });
+  assert.equal(classList['is-moving'], false);
+  assert.equal(labels.textContent, undefined);
+  preference.matches = true;
+  preference.update();
+  assert.equal(classList['is-moving'], true);
+  assert.match(labels.textContent, /^Wine bars　・　Natural wine　・　Wine bars/);
+  assert.ok(labels.getComputedTextLength() + motion.from >= path.getTotalLength());
+  button.click();
+  page.toggle.click();
+  assert.equal(wave.paused, true);
+  assert.equal(button['aria-label'], '繼續捲動關鍵字');
+  assert.match(labels.textContent, /^Wine bar　・　自然酒　・　Wine bar/);
+  assert.equal(motion.from, -('Wine bar　・　自然酒　・　'.length * 10));
+  button.click();
+  assert.equal(wave.paused, false);
+  preference.matches = false;
+  preference.update();
+  assert.equal(classList['is-moving'], false);
+  assert.equal(wave.paused, true);
+});
 
 test('only the homepage header clears at the top, including after scrolling and Back', () => {
   const page = openPage({ homepage: true });

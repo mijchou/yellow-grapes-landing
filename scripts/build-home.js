@@ -31,6 +31,11 @@ const head = `  <!-- @ios-smart-app-banner -->
 
 const downloads = `<div class="downloads" id="download">${storeBadges}</div>`;
 
+const mapKeywords = copy(
+  'Wine bar・自然酒・單杯酒・餐廳・零售商・開瓶友善 BYOB・可帶外食・進口商・Fine wine・量販店・酒莊/生產・教育/講師・酒器專賣・酒櫃租賃・文化/社群',
+  'Wine bars・Natural wine・By the glass・Restaurants・Retailers・BYOB・Outside food welcome・Importers・Fine wine・Hypermarkets・Wineries & producers・Wine classes & instructors・Wine accessory shops・Wine locker rentals・Culture & community',
+);
+
 const main = `  <main class="home" id="main">
     <section class="intro" aria-labelledby="intro-title">
       <div class="intro-copy">
@@ -64,6 +69,20 @@ const main = `  <main class="home" id="main">
       </div>
       <img src="/images/map-square.png" width="939" height="939" loading="lazy" decoding="async"
            alt="Wine bars and shops along Taipei’s metro lines" data-alt-zh="台北捷運沿線的葡萄酒吧與酒舖">
+      <div class="map-marquee">
+        <div class="map-keywords">${mapKeywords}</div>
+        <svg class="map-wave" aria-hidden="true" width="100%" height="56">
+          <defs><path id="keyword-wave"/></defs>
+          <text dy=".35em"><textPath href="#keyword-wave"><tspan></tspan><animate
+            attributeName="startOffset" begin="indefinite" repeatCount="indefinite"/></textPath></text>
+        </svg>
+        <button type="button" class="map-motion">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+            <path class="pause" d="M5 3h2v10H5zm4 0h2v10H9z"/>
+            <path class="play" d="M5 2.5 13 8l-8 5.5z"/>
+          </svg>
+        </button>
+      </div>
     </section>
     <section class="feature feature-events" aria-labelledby="events-title">
       <div class="feature-copy">
