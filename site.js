@@ -36,72 +36,6 @@
     document.title = title.dataset[language];
   }
 
-  function setupMapMarquee(marquee) {
-    const wave = marquee.querySelector('.map-wave');
-    const curve = wave.querySelector('path');
-    const labels = wave.querySelector('tspan');
-    const motion = wave.querySelector('animate');
-    const button = marquee.querySelector('button');
-    const preference = window.matchMedia('(prefers-reduced-motion: no-preference)');
-    if (!motion.beginElement || !preference.addEventListener) return;
-
-    const pixelsPerSecond = 18;
-    let paused = false;
-    let visible = true;
-
-    function updatePlayback() {
-      button.classList.toggle('is-paused', paused);
-      button.setAttribute('aria-label', language === 'zh'
-        ? (paused ? '繼續捲動關鍵字' : '暫停捲動關鍵字')
-        : (paused ? 'Resume scrolling keywords' : 'Pause scrolling keywords'));
-      if (paused || !visible || !preference.matches) wave.pauseAnimations();
-      else wave.unpauseAnimations();
-    }
-
-    function draw() {
-      marquee.classList.toggle('is-moving', preference.matches);
-      updatePlayback();
-      if (!preference.matches) return;
-
-      const { width, height } = wave.getBoundingClientRect();
-      const halfWave = Math.min(160, Math.max(110, width / 6));
-      const segments = Math.ceil(width / halfWave);
-      curve.setAttribute('d', `M0 ${height / 2} q${halfWave / 2} -16 ${halfWave} 0` +
-        ` t${halfWave} 0`.repeat(segments));
-
-      // Measure a complete cycle, including its trailing separator. Additional
-      // copies cover even a viewport wider than the translated keyword list.
-      const keywords = marquee.querySelector(`[data-lang="${language}"]`).textContent;
-      const cycle = (keywords + '・').replaceAll('・', '　・　');
-      labels.textContent = cycle;
-      const length = labels.getComputedTextLength();
-      if (!length) {
-        marquee.classList.remove('is-moving');
-        return;
-      }
-      labels.textContent = cycle.repeat(Math.ceil(curve.getTotalLength() / length) + 1);
-      motion.setAttribute('from', -length);
-      motion.setAttribute('to', 0);
-      motion.setAttribute('dur', `${length / pixelsPerSecond}s`);
-      motion.beginElement();
-    }
-
-    button.addEventListener('click', () => {
-      paused = !paused;
-      updatePlayback();
-    });
-    preference.addEventListener('change', draw);
-    new ResizeObserver(draw).observe(marquee);
-    if (window.IntersectionObserver) {
-      new IntersectionObserver(([entry]) => {
-        visible = entry.isIntersecting;
-        updatePlayback();
-      }).observe(marquee);
-    }
-    document.fonts.ready.then(draw);
-    return draw;
-  }
-
   applyLanguage();
   document.addEventListener('DOMContentLoaded', () => {
     const homeHeader = document.querySelector('.home-header');
@@ -122,8 +56,6 @@
 
     const toggle = document.getElementById('langToggle');
     const images = document.querySelectorAll('img[data-alt-zh]');
-    const marquee = document.querySelector('.map-marquee');
-    const drawMarquee = marquee && window.ResizeObserver && setupMapMarquee(marquee);
     function updateTranslations() {
       const toEnglish = language === 'zh';
       toggle.textContent = toEnglish ? 'EN' : '中';
@@ -133,7 +65,6 @@
         image.dataset.altEn ||= image.alt;
         image.alt = language === 'zh' ? image.dataset.altZh : image.dataset.altEn;
       }
-      drawMarquee?.();
     }
 
     updateTranslations();
@@ -177,8 +108,8 @@
       link.addEventListener('pointerleave', release);
     }
 
-    // On phones the copy can enter view well before its image.
-    const items = document.querySelectorAll('.feature-copy, .feature img');
+    // On phones the map can enter view well before its copy and keywords.
+    const items = document.querySelectorAll('.feature-copy, .feature img, .map-keywords');
     if (!items.length || !window.IntersectionObserver ||
         !window.matchMedia('(prefers-reduced-motion: no-preference)').matches) return;
 
