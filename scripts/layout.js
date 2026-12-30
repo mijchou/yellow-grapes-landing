@@ -45,7 +45,6 @@ const headerPages = [
 ];
 
 const sections = headerPages.filter(page => !page.hidden);
-const navigation = [{ path: '/', zh: '回到首頁', en: 'Home' }, ...sections];
 
 function pageFiles({ path, aliases = [] }) {
   return [path, ...aliases].map(url => url.slice(1) + 'index.html');
@@ -78,7 +77,7 @@ function header(path, landingBase, badges) {
         <span class="platforms" lang="en">${platformLink('ios', 'iOS')}${separator}${platformLink('android', 'Android')}</span>
       </div>
       <nav class="header-links">
-${links(navigation, path, landingBase)}
+${links(sections, path, landingBase)}
       </nav>
       <button type="button" id="langToggle" hidden></button>
     </div>

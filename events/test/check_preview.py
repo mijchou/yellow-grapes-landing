@@ -94,9 +94,10 @@ def check_filters(page):
         const mobile = !matchMedia('(min-width: 44rem)').matches
         const dates = form.querySelector('.date-options').getBoundingClientRect()
         return getComputedStyle(form).borderTopWidth === '0px' && form.scrollWidth <= form.clientWidth &&
-            links.children.length === 4 && [...links.children].every(link => {
+            links.children.length === 3 && [...links.children].every(link => {
                 const label = [...link.children].find(span => span.offsetHeight)
-                return label && label.offsetHeight <= Math.ceil(parseFloat(getComputedStyle(label).lineHeight))
+                return label && getComputedStyle(label).fontSize === getComputedStyle(links).fontSize &&
+                    label.offsetHeight <= Math.ceil(parseFloat(getComputedStyle(label).lineHeight))
             }) &&
             form.getBoundingClientRect().left === header.left && form.getBoundingClientRect().right === header.right &&
             (dates.top === city.top || Math.abs(dates.left - city.left) < 1) &&
@@ -112,6 +113,18 @@ def check_filters(page):
                     parseFloat(style.fontSize) < parseFloat(label.fontSize) && el.offsetHeight >= 44
             })
     }"""), page.viewport_size
+
+def check_header_motion(page):
+    label = page.locator('.header-links [aria-current="page"] > span:visible')
+    for preference in ('reduce', 'no-preference'):
+        page.emulate_media(reduced_motion=preference)
+        assert label.evaluate("""(label, preference) => {
+            const line = getComputedStyle(label, '::after')
+            if (line.content === 'none' || getComputedStyle(label.parentElement).textDecorationLine !== 'none') return false
+            if (preference === 'reduce') return line.animationName === 'none' && line.opacity === '1'
+            return line.animationDuration === '3s' && line.animationIterationCount === 'infinite' &&
+                line.transformOrigin.startsWith('0px')
+        }""", preference), preference
 
 def check_city_links(page, touch):
     page.goto(base + '/')
@@ -236,6 +249,7 @@ with sync_playwright() as browser_api:
         assert cards.count() == 6
         assert page.locator('#view-map').is_visible()
         assert page.locator('#view-map img').evaluate('icon=>icon.naturalWidth===16 && icon.naturalHeight===23')
+        check_header_motion(page)
         check_filters(page)
         assert page.evaluate("""() => {
             const paper = getComputedStyle(document.documentElement).backgroundColor

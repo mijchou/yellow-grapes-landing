@@ -239,9 +239,10 @@ test('all pages share the masthead switch, navigation and separate social and co
     assert.doesNotMatch(header, /#contact|每月活動|Monthly Events|下載 Yellow Grapes|\/download\//);
     assert.deepEqual([...header.matchAll(/href="([^"]+)"/g)].map(match => match[1]),
       ['/', 'https://apps.apple.com/app/id6784374207', 'https://play.google.com/store/apps/details?id=tw.com.grapes.yellow',
-        '/', '/guides/', 'https://events.grapes.com.tw/', '/merchant-claim/']);
-    assert.match(header, /<nav class="header-links">\s*<a href="\/"[^>]*>.*回到首頁.*Home/);
-    assert.equal(header.includes('href="/" aria-current="page"'), html === home);
+        '/guides/', 'https://events.grapes.com.tw/', '/merchant-claim/']);
+    assert.match(header, /class="wordmark" href="\/" lang="en">YELLOW GRAPES<\/a>/);
+    assert.doesNotMatch(header, /回到首頁|>Home</);
+    assert.equal((header.match(/aria-current="page"/g) || []).length, section ? 1 : 0);
     assert.match(header, /href="\/guides\/"[^>]*>.*選店指南.*Guides/);
     assert.match(header, /href="https:\/\/events\.grapes\.com\.tw\/"[^>]*>.*葡萄酒活動.*Wine Events/);
     assert.match(header, /href="\/merchant-claim\/"[^>]*>.*認領店家.*Claim Your Business/);

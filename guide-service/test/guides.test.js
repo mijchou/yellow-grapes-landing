@@ -57,8 +57,11 @@ test('private draft, preview, publish five, draft six, update, review, withdraw 
   for(const html of [read(first.files,'index.html'),page]){
     assert.match(html,/class="has-store-badges section-page"/);
     assert.match(html,/name="theme-color" content="#EBF9FF"/);
-    assert.match(html,/<nav class="header-links">\s*<a href="\/">.*回到首頁.*Home/);
-    assert.equal(html.split('</header>')[0].match(/-download\.png/g).length,2);
+    const header=html.split('</header>')[0];
+    assert.match(header,/class="wordmark" href="\/"/);
+    assert.doesNotMatch(header,/回到首頁|>Home</);
+    assert.match(header,/href="\/guides\/" aria-current="page">.*選店指南.*Guides/);
+    assert.equal(header.match(/-download\.png/g).length,2);
   }
   assert.match(page,/2026 五月/);
   assert(first.files.has('poster.js') && page.includes('src="/guides/poster.js"'));

@@ -94,7 +94,6 @@ main { flex: 1 0 auto; }
   .home-header { position: relative; }
 }
 .masthead {
-  --wordmark-size: clamp(0.875rem, 1.3vw, 1.0625rem);
   display: grid;
   grid-template-columns: 1fr auto;
   align-items: center;
@@ -113,7 +112,7 @@ main { flex: 1 0 auto; }
   align-items: center;
   min-height: 2.75rem;
   color: var(--ink);
-  font-size: var(--wordmark-size);
+  font-size: clamp(0.875rem, 1.3vw, 1.0625rem);
   font-weight: 600;
   letter-spacing: 0.23em;
   word-spacing: 0.05em;
@@ -174,7 +173,6 @@ html[lang="zh-Hant"] .header-links [data-lang="zh"] { display: block; }
 }
 @media (max-width: 24rem) {
   .header-links:lang(en) { font-size: 0.75rem; }
-  .header-links:lang(en) [aria-current="page"] { --wordmark-size: 0.8125rem; }
 }
 @media (max-width: 22rem) {
   .header-links:lang(zh) { gap: 0.5rem; letter-spacing: 0; }
@@ -193,14 +191,30 @@ html[lang="zh-Hant"] .header-links [data-lang="zh"] { display: block; }
     border-top: 0;
   }
 }
-/* Let the store badges shrink before the four navigation labels wrap. */
+/* Let the store badges shrink before the navigation labels wrap. */
 @media (min-width: 44rem) and (max-width: 64rem) {
   .masthead { grid-template-columns: auto minmax(max-content, 1fr) auto; }
 }
 .header-links [aria-current="page"] {
   color: var(--ink);
-  font-size: var(--wordmark-size);
-  text-decoration: underline;
+  text-decoration: none;
+}
+/* Follow the visible label, keeping the larger tap target and text stationary. */
+.header-links [aria-current="page"] > span { position: relative; }
+.header-links [aria-current="page"] > span::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  bottom: -0.2em;
+  height: 2px;
+  border-radius: 1px;
+  background: currentColor;
+  transform-origin: left;
+}
+@keyframes header-underline {
+  0% { transform: scaleX(0); opacity: 0; }
+  33%, 60% { transform: scaleX(1); opacity: 1; }
+  92%, 100% { transform: scaleX(1); opacity: 0; }
 }
 /* Let the navigation reflow if the visitor enlarges text on a narrow phone. */
 @media (width < 20rem) {
@@ -642,6 +656,9 @@ html[lang="zh-Hant"] .header-links [data-lang="zh"] { display: block; }
 @media screen and (prefers-reduced-motion: no-preference) {
   html { scroll-behavior: smooth; }
   .home-header { transition: background-color 400ms ease; }
+  .header-links [aria-current="page"] > span::after {
+    animation: header-underline 3s ease-in-out infinite;
+  }
   .wordmark { transition: color 160ms; }
   .downloads a { transition: opacity 160ms; }
   .card-title { transition: background-size 320ms ease, color 240ms ease; }

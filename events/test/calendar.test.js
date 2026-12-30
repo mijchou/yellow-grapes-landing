@@ -119,7 +119,9 @@ test('public HTML, feed and sitemap agree and exclude private data and executabl
   for (const page of [body, await read(out,'/taipei/index.html'), html]) {
     assert.match(page, /class="has-store-badges section-page"/);
     assert.match(page, /name="theme-color" content="#EBF9FF"/);
-    assert.match(page, /<nav class="header-links">\s*<a href="https:\/\/yellow\.grapes\.com\.tw\/">.*回到首頁.*Home/);
+    const header = page.split('</header>')[0];
+    assert.doesNotMatch(header, /回到首頁|>Home</);
+    assert.match(header, /href="\/" aria-current="page">.*葡萄酒活動.*Wine Events/);
   }
   assert.match(html,/rel="canonical" href="https:\/\/yellow-grapes-events-dev.web.app\/event\//);
   assert.ok(html.includes('href="https://yellow.grapes.com.tw/merchant/?id=sample-0&amp;event=tasting&amp;open=app"'));
