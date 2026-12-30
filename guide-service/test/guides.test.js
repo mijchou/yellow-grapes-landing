@@ -56,7 +56,7 @@ test('private draft, preview, publish five, draft six, update, review, withdraw 
   const page=read(first.files,'taipei-wine-bars/index.html');
   for(const html of [read(first.files,'index.html'),page]){
     assert.match(html,/class="has-store-badges section-page"/);
-    assert.match(html,/name="theme-color" content="#EBF9FF"/);
+    assert.match(html,/name="theme-color" content="#F5E9CD"/);
     const header=html.split('</header>')[0];
     assert.match(header,/class="wordmark" href="\/"/);
     assert.doesNotMatch(header,/回到首頁|>Home</);

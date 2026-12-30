@@ -185,8 +185,8 @@ test('assembled artifact contains merchant fallback, assets, and empty store con
   assert.ok(fs.existsSync(path.join(directory, 'fonts/urbanist-latin.woff2')));
   assert.ok(fs.existsSync(path.join(directory, 'fonts/OFL.txt')));
   assert.deepEqual(fs.readdirSync(path.join(directory, 'images')).sort(), [
-    'android-download.png', 'app-map.png', 'hero-map-light-blue.webp', 'ios-download.png',
-    'map-byob.png', 'map-events-long.png', 'map-square.png', 'portal-1.svg', 'portal-2.svg', 'portal-3.svg',
+    'android-download.png', 'app-map.png', 'ios-download.png',
+    'map-byob.png', 'map-events-long.png', 'portal-1.svg', 'portal-2.svg', 'portal-3.svg', 'sample.webp', 'taiwan-yellow.webp',
   ]);
   assert.ok(!fs.existsSync(path.join(directory, 'merchant-claim/images/area5-3.webp')));
   for (const route of ['terms', 'privacy']) {

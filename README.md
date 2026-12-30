@@ -28,6 +28,19 @@ Use `copy('繁體中文', 'English')` in the templates for short translated labe
 
 Run `npm run build` after editing the homepage, shared layout or CSS. Keep the generated `index.html`, `about/index.html`, `guides/index.html`, `creator-column/index.html`, `wine-events/index.html`, `monthly-events/index.html` and `dist/output.css` in sync with their sources. Both event paths forward existing bookmarks to [Wine Events](https://events.grapes.com.tw/). Use `npm run watch` for CSS editing. For changes to the shared layout or policy template, `npm run build:all` also regenerates both policies.
 
+## Homepage artwork
+
+The public site loads `images/sample.webp` and `images/taiwan-yellow.webp`. The editable SVG keeps all seven screenshots, with the viewBox inside their common edges. Its coordinates are half the native pixel dimensions. Export at twice the SVG size to retain the map labels.
+
+To refresh the two files after changing the artwork, use Node 22 with the existing Guides dependencies and `cwebp` installed. Run these commands in the project root.
+
+```sh
+cwebp -q 91 -sharp_yuv images/sample.png -o images/sample.webp
+node -e "require('./guide-service/node_modules/sharp')('images/yellow-background-with-taiwan.svg', {density:144}).removeAlpha().webp({lossless:true, effort:5}).toFile('images/taiwan-yellow.webp')"
+```
+
+If the island moves within the artwork, update its anchor in `.taiwan img` in `src/input.css`. Check the desktop and phone layouts before publishing.
+
 ## 認領店家
 
 Open [the local business owner guide](http://127.0.0.1:4173/merchant-claim/) with the preview server running. Edit the Chinese and English text together in `scripts/merchant-claim.js`. Run `npm run build` to refresh `merchant-claim/index.html` and the shared header.

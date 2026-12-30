@@ -118,7 +118,7 @@ test('public HTML, feed and sitemap agree and exclude private data and executabl
   const html = await read(out,first.path+'index.html');
   for (const page of [body, await read(out,'/taipei/index.html'), html]) {
     assert.match(page, /class="has-store-badges section-page"/);
-    assert.match(page, /name="theme-color" content="#EBF9FF"/);
+    assert.match(page, /name="theme-color" content="#F5E9CD"/);
     const header = page.split('</header>')[0];
     assert.doesNotMatch(header, /回到首頁|>Home</);
     assert.match(header, /href="\/" aria-current="page">.*葡萄酒活動.*Wine Events/);

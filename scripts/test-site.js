@@ -82,7 +82,7 @@ test('the homepage has working store links in the masthead, hero and footer', ()
     'https://apps.apple.com/app/id6784374207',
     'https://play.google.com/store/apps/details?id=tw.com.grapes.yellow',
   ]) assert.equal(home.split(`href="${url}"`).length, 4, url);
-  assert.match(home, /<span data-lang="zh">一張地圖，<br class="desktop-title">探索地方、職人，與葡萄酒。<\/span>/);
+  assert.match(heroText(home), /一張地圖，探索地方、職人，與葡萄酒。/);
   assert.match(home, /<span class="mobile-title">A guide to the places, the people and the bottles\.<\/span>/);
   assert.match(home, /<span class="desktop-title">A guide to the wine bars and shops of Taiwan\.<\/span>/);
   const [header, hero] = home.split('</section>')[0].split('</header>');
@@ -100,21 +100,36 @@ test('the homepage requests the current builds of its stylesheet and header scri
   }
 });
 
-test('the map, events and BYOB follow the hero with bilingual text before each image', () => {
-  const [intro, map, events, byob] = home.split('</section>');
-  assert.match(intro, /<img src="\/images\/hero-map-light-blue\.webp" width="3018" height="2498" alt="" fetchpriority="high"/);
-  assert.match(intro, /<h1 id="intro-title">[\s\S]*?<\/h1>\s*<div class="intro-art">[\s\S]+?<\/div>\s*<div class="downloads" id="download">/);
-  assert.match(intro, /class="credit label"><span data-lang="zh">TORSADE TECH 製作 \| 2026<\/span><span data-lang="en">BY TORSADE TECH \| 2026<\/span><\/p>/);
-  assert.match(intro, /href="#wine-map">\s*<span data-lang="zh">往下探索<\/span><span data-lang="en">Explore<\/span>\s*<svg/);
+function heroText(html) {
+  return html.split('</section>')[0].replace(/<[^>]*>/g, '');
+}
+
+test('the hero has downloads under the headline and a credit beside Explore', () => {
+  const [intro, map] = home.split('</section>');
+  assert.match(intro, /<img src="\/images\/sample\.webp" width="2038" height="1168" alt="" fetchpriority="high"/);
+  assert.match(intro, /<\/h1>\s*<div class="downloads" id="download">/);
+  assert.match(intro, /<div class="intro-end">\s*<p[^>]*>.*TORSADE TECH 製作 \| 2026.*BY TORSADE TECH \| 2026.*<\/p>\s*<a class="explore/);
+  assert.match(intro, /href="#taiwan">\s*<span data-lang="zh">往下探索<\/span><span data-lang="en">Explore<\/span>\s*<svg/);
+  assert.match(heroText(intro), /找間葡萄酒吧坐坐、挑瓶酒帶回家，或參加一場品酒會。\s*Find a wine bar, pick up a bottle or join a tasting in Taiwan\./);
+  assert.doesNotMatch(intro, /taiwan-yellow/);
+  assert.match(map, /id="taiwan"/);
+  assert.doesNotMatch(map, /TORSADE TECH|class="downloads"/);
+});
+
+test('the Taiwan map, events and BYOB keep bilingual text before each image', () => {
+  const [, map, events, byob] = home.split('</section>');
+  assert.doesNotMatch(home, /map-taipei/);
   assert.match(map, /id="wine-map"/);
   assert.match(map, /走吧！輕鬆喝一杯。/);
-  assert.match(map, /在地圖上找地方坐下來喝杯酒、吃頓飯，或挑瓶酒帶回家。/);
+  assert.match(map, /收錄了台灣各地的葡萄酒好地點，隨時找地方坐下來喝杯酒、吃頓飯，或挑瓶酒帶回家。/);
+  assert.match(map, /width="2836" height="8574"/);
+  assert.match(map, /alt="Wine bars and shops across Taiwan" data-alt-zh="台灣各地的葡萄酒吧與酒舖"/);
   assert.match(events, /最近有什麼葡萄酒活動？/);
   assert.match(events, /參加活動認識葡萄酒、認識新朋友，一起度過愉快的週末下午。/);
   assert.match(events, /width="1630" height="1217"/);
   assert.match(byob, /想帶自己的酒去餐廳？/);
   assert.match(byob, /width="1157" height="891"/);
-  for (const [section, image] of [[map, 'map-square.png'], [events, 'map-events-long.png'], [byob, 'map-byob.png']]) {
+  for (const [section, image] of [[map, 'taiwan-yellow.webp'], [events, 'map-events-long.png'], [byob, 'map-byob.png']]) {
     assert.match(section, /<h2[^>]*><span data-lang="zh">[^<]+<\/span><span data-lang="en">[^<]+<\/span><\/h2>/);
     assert.match(section, /<p><span data-lang="zh">[^<]+<\/span><span data-lang="en">[^<]+<\/span><\/p>/);
     assert.ok(section.indexOf(`<img src="/images/${image}"`) > section.lastIndexOf('</p>'));
@@ -122,17 +137,25 @@ test('the map, events and BYOB follow the hero with bilingual text before each i
   }
 });
 
-test('the map reveals one vertical list of paired keywords in order', () => {
+test('the Taiwan map reveals all 15 bilingual keywords in order', () => {
   const map = home.split('</section>')[1];
-  assert.doesNotMatch(home, /map-marquee|map-wave|map-motion|<textPath/);
-  assert.equal(home.match(/class="map-keywords"/g).length, 1);
-  const list = map.match(/<ul class="map-keywords"[^>]*>([\s\S]*?)<\/ul>/)[1];
+  assert.ok(map.lastIndexOf('</p>') < map.indexOf('class="map-keywords'));
+  assert.ok(map.indexOf('</ul>') < map.indexOf('class="taiwan-art"'));
+  const list = map.match(/<ul class="map-keywords[^"]*"[^>]*>([\s\S]*?)<\/ul>/)[1];
   const rows = [...list.matchAll(/<li style="--step: (\d+)"><span data-lang="zh">([^<]+)<\/span><span data-lang="en">([^<]+)<\/span><\/li>/g)];
   assert.deepEqual(rows.map(row => Number(row[1])), Array.from({ length: 15 }, (_, i) => i));
   assert.equal(rows.map(row => row[2]).join('・'), 'Wine bar・自然酒・單杯酒・餐廳・零售商・開瓶友善 BYOB・可帶外食・進口商・Fine wine・量販店・酒莊/生產・教育/講師・酒器專賣・酒櫃租賃・文化/社群');
   assert.equal(new Set(rows.map(row => row[3])).size, 15);
-  assert.equal(rows[5][3], 'BYOB');
-  assert.equal(rows[14][3], 'Culture &amp; community');
+  assert.equal(rows[1][3], 'Natural wine');
+  assert.equal(rows[2][3], 'By the glass');
+});
+
+test('standalone app pages use the same yellow as the shared layout', () => {
+  for (const file of ['merchant/index.html', 'manager-invite/index.html', 'delete-account/index.html']) {
+    const html = source(file);
+    assert.match(html, /name="theme-color" content="#F5E9CD"/);
+    assert.match(html, /background:\s*#f5e9cd/i);
+  }
 });
 
 test('header destinations and aliases have current bilingual pages', () => {
@@ -141,7 +164,7 @@ test('header destinations and aliases have current bilingual pages', () => {
     for (const file of pageFiles(page)) assert.equal(html, source(file));
     if (page.destination) {
       assert.match(html, /http-equiv="refresh" content="0; url=https:\/\/events\.grapes\.com\.tw\/"/);
-      assert.match(html, /name="theme-color" content="#EBF9FF"/);
+      assert.match(html, /name="theme-color" content="#F5E9CD"/);
       assert.doesNotMatch(html, /Coming soon/);
       continue;
     }
@@ -227,7 +250,7 @@ test('all pages share the masthead switch, navigation and separate social and co
     assert.equal(content.includes('has-store-badges'), badges);
     assert.equal(content.includes('section-page'), section);
     assert.equal(content.includes('viewport-fit=cover'), badges);
-    assert.equal(content.match(/name="theme-color" content="([^"]+)"/)[1], section ? '#EBF9FF' : '#CBEFFF');
+    assert.equal(content.match(/name="theme-color" content="([^"]+)"/)[1], '#F5E9CD');
     const header = content.match(/<header[^>]*>([\s\S]*?)<\/header>/)[1];
     const platforms = header.match(/<span class="platforms"[^>]*>.*<\/span>/)[0];
     assert.equal(platforms.replace(/<[^>]+>/g, ''), 'iOS / Android');
@@ -315,7 +338,7 @@ function openPage({ saved, available = 'zh en', stores = {}, images = [], homepa
   const elements = {
     title: { dataset: { en: 'Terms', zh: '服務條款' } },
     '.home-header': homepage ? { classList: { toggle(name, enabled) { this[name] = enabled; } } } : null,
-    'meta[name="theme-color"]': { content: '#CBEFFF' },
+    'meta[name="theme-color"]': { content: '#F5E9CD' },
     '[data-store="ios"]': [{ href: 'default-ios' }, { href: 'default-ios' }],
     '[data-store="android"]': [{ href: 'default-android' }, { href: 'default-android' }],
   };
@@ -347,20 +370,20 @@ test('only the homepage header clears at the top, including after scrolling and 
   const page = openPage({ homepage: true });
   const header = page.elements['.home-header'];
   const theme = page.elements['meta[name="theme-color"]'];
-  assert.equal(theme.content, '#CBEFFF');
+  assert.equal(theme.content, '#F5E9CD');
   assert.equal(header.classList['is-scrolled'], false);
   page.window.scrollY = 1;
   page.listeners.scroll();
   assert.equal(header.classList['is-scrolled'], true);
-  assert.equal(theme.content, '#CBEFFF');
+  assert.equal(theme.content, '#F5E9CD');
   page.window.scrollY = -2; // Overscroll on touch devices.
   page.listeners.scroll();
   assert.equal(header.classList['is-scrolled'], false);
-  assert.equal(theme.content, '#CBEFFF');
+  assert.equal(theme.content, '#F5E9CD');
   page.window.scrollY = 200;
   page.restore();
   assert.equal(header.classList['is-scrolled'], true);
-  assert.equal(theme.content, '#CBEFFF');
+  assert.equal(theme.content, '#F5E9CD');
   assert.equal(openPage({ homepage: true, scrollY: 100 }).elements['.home-header'].classList['is-scrolled'], true);
   assert.equal(openPage().listeners.scroll, undefined);
 });

@@ -4,15 +4,15 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#CBEFFF">
+  <meta name="theme-color" content="#F5E9CD">
   <title data-zh="Yellow Grapes — 一張地圖，探索地方、職人，與葡萄酒" data-en="Yellow Grapes — Discover Taiwan&#39;s wine world on one map">Yellow Grapes — Discover Taiwan&#39;s wine world on one map</title>
   <meta name="description" content="Explore wine bars, shops and tastings across Taiwan with Yellow Grapes. Download the map for iOS and Android.">
   <link rel="canonical" href="https://yellow.grapes.com.tw/">
   <link rel="icon" type="image/png" sizes="1024x1024" href="/logo/app-icon.png?v=2">
   <link rel="apple-touch-icon" href="/logo/app-icon.png?v=2">
   <link rel="preload" href="/fonts/urbanist-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/dist/output.css?v=d6961604e6ef">
-  <script src="/site.js?v=3267ded42683"></script>
+  <link rel="stylesheet" href="/dist/output.css?v=bcd3b04162a3">
+  <script src="/site.js?v=d5f6de6c0e86"></script>
   <script defer src="/store-config.js"></script>
   <!-- @ios-smart-app-banner -->
   <meta property="og:type" content="website">
@@ -47,14 +47,12 @@
   </header>
   <main class="home" id="main">
     <section class="intro" aria-labelledby="intro-title">
-      <div class="intro-copy">
+      <div class="intro-photo">
+        <img src="/images/sample.webp" width="2038" height="1168" alt="" fetchpriority="high">
         <h1 id="intro-title">
-          <span data-lang="zh">一張地圖，<br class="desktop-title">探索地方、職人，與葡萄酒。</span>
+          <span data-lang="zh"><span>一張地圖，</span><br class="desktop-title"><span>探索地方、</span><span>職人，</span><span>與葡萄酒。</span></span>
           <span data-lang="en"><span class="mobile-title">A guide to the places, the people and the bottles.</span><span class="desktop-title">A guide to the wine bars and shops of Taiwan.</span></span>
         </h1>
-        <div class="intro-art">
-          <img src="/images/hero-map-light-blue.webp" width="3018" height="2498" alt="" fetchpriority="high">
-        </div>
         <div class="downloads" id="download">
           <a href="https://apps.apple.com/app/id6784374207" data-store="ios">
             <img src="/images/ios-download.png" width="360" height="120" alt="Download on the App Store" data-alt-zh="在 App Store 下載">
@@ -63,9 +61,15 @@
             <img src="/images/android-download.png" width="360" height="120" alt="Get it on Google Play" data-alt-zh="在 Google Play 下載">
           </a></div>
       </div>
-      <div class="intro-end frame">
+      <div class="intro-copy">
+        <p>
+          <span data-lang="zh"><span>找間葡萄酒吧坐坐、</span><span>挑瓶酒帶回家，</span><span>或參加一場品酒會。</span></span>
+          <span data-lang="en">Find a wine bar, pick up a bottle or join a tasting in Taiwan.</span>
+        </p>
+      </div>
+      <div class="intro-end">
         <p class="credit label"><span data-lang="zh">TORSADE TECH 製作 | 2026</span><span data-lang="en">BY TORSADE TECH | 2026</span></p>
-        <a class="explore label" href="#wine-map">
+        <a class="explore label" href="#taiwan">
           <span data-lang="zh">往下探索</span><span data-lang="en">Explore</span>
           <svg aria-hidden="true" width="16" height="24" viewBox="0 0 16 24" fill="none" stroke="currentColor">
             <path d="M8 1v21m-6-6 6 6 6-6"/>
@@ -73,31 +77,35 @@
         </a>
       </div>
     </section>
-    <section class="feature feature-map" id="wine-map" aria-labelledby="map-title">
-      <div class="feature-copy">
-        <p class="feature-label label"><span data-lang="zh">地圖</span><span data-lang="en">The map</span></p>
-        <h2 id="map-title"><span data-lang="zh">走吧！輕鬆喝一杯。</span><span data-lang="en">Let’s go for a glass of wine.</span></h2>
-        <p><span data-lang="zh">在地圖上找地方坐下來喝杯酒、吃頓飯，或挑瓶酒帶回家。</span><span data-lang="en">Use the map to find a spot for a glass of wine, sit down for a meal or pick up a bottle to take home.</span></p>
+    <section id="taiwan" aria-labelledby="map-title">
+      <div class="taiwan" id="wine-map">
+        <div class="feature-copy">
+          <p class="feature-label label"><span data-lang="zh">地圖</span><span data-lang="en">The map</span></p>
+          <h2 id="map-title"><span data-lang="zh">走吧！輕鬆喝一杯。</span><span data-lang="en">Let’s go for a glass of wine.</span></h2>
+          <p><span data-lang="zh">收錄了台灣各地的葡萄酒好地點，隨時找地方坐下來喝杯酒、吃頓飯，或挑瓶酒帶回家。</span><span data-lang="en">Discover wine spots across Taiwan. Find a place to sit down for a glass, enjoy a meal or pick up a bottle to take home.</span></p>
+        </div>
+        <ul class="map-keywords chip-list" role="list">
+          <li style="--step: 0"><span data-lang="zh">Wine bar</span><span data-lang="en">Wine bars</span></li>
+          <li style="--step: 1"><span data-lang="zh">自然酒</span><span data-lang="en">Natural wine</span></li>
+          <li style="--step: 2"><span data-lang="zh">單杯酒</span><span data-lang="en">By the glass</span></li>
+          <li style="--step: 3"><span data-lang="zh">餐廳</span><span data-lang="en">Restaurants</span></li>
+          <li style="--step: 4"><span data-lang="zh">零售商</span><span data-lang="en">Retailers</span></li>
+          <li style="--step: 5"><span data-lang="zh">開瓶友善 BYOB</span><span data-lang="en">BYOB</span></li>
+          <li style="--step: 6"><span data-lang="zh">可帶外食</span><span data-lang="en">Outside food welcome</span></li>
+          <li style="--step: 7"><span data-lang="zh">進口商</span><span data-lang="en">Importers</span></li>
+          <li style="--step: 8"><span data-lang="zh">Fine wine</span><span data-lang="en">Fine wine</span></li>
+          <li style="--step: 9"><span data-lang="zh">量販店</span><span data-lang="en">Hypermarkets</span></li>
+          <li style="--step: 10"><span data-lang="zh">酒莊/生產</span><span data-lang="en">Wineries &amp; producers</span></li>
+          <li style="--step: 11"><span data-lang="zh">教育/講師</span><span data-lang="en">Wine classes &amp; instructors</span></li>
+          <li style="--step: 12"><span data-lang="zh">酒器專賣</span><span data-lang="en">Wine accessory shops</span></li>
+          <li style="--step: 13"><span data-lang="zh">酒櫃租賃</span><span data-lang="en">Wine locker rentals</span></li>
+          <li style="--step: 14"><span data-lang="zh">文化/社群</span><span data-lang="en">Culture &amp; community</span></li>
+        </ul>
+        <div class="taiwan-art">
+          <img src="/images/taiwan-yellow.webp" width="2836" height="8574" decoding="async"
+               alt="Wine bars and shops across Taiwan" data-alt-zh="台灣各地的葡萄酒吧與酒舖">
+        </div>
       </div>
-      <img src="/images/map-square.png" width="939" height="939" loading="lazy" decoding="async"
-           alt="Wine bars and shops along Taipei’s metro lines" data-alt-zh="台北捷運沿線的葡萄酒吧與酒舖">
-      <ul class="map-keywords" role="list">
-        <li style="--step: 0"><span data-lang="zh">Wine bar</span><span data-lang="en">Wine bars</span></li>
-        <li style="--step: 1"><span data-lang="zh">自然酒</span><span data-lang="en">Natural wine</span></li>
-        <li style="--step: 2"><span data-lang="zh">單杯酒</span><span data-lang="en">By the glass</span></li>
-        <li style="--step: 3"><span data-lang="zh">餐廳</span><span data-lang="en">Restaurants</span></li>
-        <li style="--step: 4"><span data-lang="zh">零售商</span><span data-lang="en">Retailers</span></li>
-        <li style="--step: 5"><span data-lang="zh">開瓶友善 BYOB</span><span data-lang="en">BYOB</span></li>
-        <li style="--step: 6"><span data-lang="zh">可帶外食</span><span data-lang="en">Outside food welcome</span></li>
-        <li style="--step: 7"><span data-lang="zh">進口商</span><span data-lang="en">Importers</span></li>
-        <li style="--step: 8"><span data-lang="zh">Fine wine</span><span data-lang="en">Fine wine</span></li>
-        <li style="--step: 9"><span data-lang="zh">量販店</span><span data-lang="en">Hypermarkets</span></li>
-        <li style="--step: 10"><span data-lang="zh">酒莊/生產</span><span data-lang="en">Wineries &amp; producers</span></li>
-        <li style="--step: 11"><span data-lang="zh">教育/講師</span><span data-lang="en">Wine classes &amp; instructors</span></li>
-        <li style="--step: 12"><span data-lang="zh">酒器專賣</span><span data-lang="en">Wine accessory shops</span></li>
-        <li style="--step: 13"><span data-lang="zh">酒櫃租賃</span><span data-lang="en">Wine locker rentals</span></li>
-        <li style="--step: 14"><span data-lang="zh">文化/社群</span><span data-lang="en">Culture &amp; community</span></li>
-      </ul>
     </section>
     <section class="feature feature-events" aria-labelledby="events-title">
       <div class="feature-copy">

@@ -27,6 +27,8 @@ test('guide fallback host only registers the two guide actions and provides stor
   assert.equal(app.sha256_cert_fingerprints[0],new Array(32).fill('AB').join(':'));
   for(const [route,query] of [['merchant','?id=a&guide=abc'],['map/guide','?slug=abc']]){
     const html=read(route+'/index.html');
+    assert(html.includes('name="theme-color" content="#F5E9CD"'));
+    assert(html.includes('background:#F5E9CD'));
     assert(html.includes(stores.ios) && html.includes(stores.android));
     const script=html.match(/<script>(.*?)<\/script>/s)[1];
     for(const search of [query,'?slug=../private','?guide=https://example.com/']){

@@ -36,7 +36,7 @@ const storeBadges = `
             ${badgeImages.android}
           </a>`;
 const eventSite = 'https://events.grapes.com.tw/';
-const sectionColor = '#EBF9FF';
+const themeColor = '#F5E9CD';
 const headerPages = [
   { path: '/guides/', zh: '選店指南', en: 'Guides' },
   { path: '/wine-events/', zh: '葡萄酒活動', en: 'Wine Events', destination: eventSite, aliases: ['/monthly-events/'] },
@@ -131,7 +131,7 @@ function layout({ path, title, description, head = '', main, languages, initial,
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1${badges ? ', viewport-fit=cover' : ''}">
-  <meta name="theme-color" content="${section ? sectionColor : '#CBEFFF'}">
+  <meta name="theme-color" content="${themeColor}">
   <title data-zh="${escapeHtml(title.zh)}" data-en="${escapeHtml(title.en)}">${escapeHtml(title[initial])}</title>
   <meta name="description" content="${escapeHtml(description)}">
   <link rel="canonical" href="${siteOrigin}${path}">
@@ -152,4 +152,4 @@ ${footer(path, landingBase)}
 `;
 }
 
-module.exports = { copy, escapeHtml, headerPages, pageFiles, stores, badgeFiles, storeBadges, layout, sectionColor };
+module.exports = { copy, escapeHtml, headerPages, pageFiles, stores, badgeFiles, storeBadges, layout, themeColor };

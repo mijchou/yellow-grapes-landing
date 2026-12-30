@@ -2,7 +2,7 @@
 
 const fs = require('node:fs');
 const path = require('node:path');
-const { copy, escapeHtml, headerPages, pageFiles, storeBadges, layout, sectionColor } = require('./layout');
+const { copy, escapeHtml, headerPages, pageFiles, storeBadges, layout, themeColor } = require('./layout');
 const { siteOrigin } = require('./legal.config');
 
 const { renderMerchantClaim } = require('./merchant-claim');
@@ -51,19 +51,23 @@ const mapKeywords = [
 
 const main = `  <main class="home" id="main">
     <section class="intro" aria-labelledby="intro-title">
-      <div class="intro-copy">
+      <div class="intro-photo">
+        <img src="/images/sample.webp" width="2038" height="1168" alt="" fetchpriority="high">
         <h1 id="intro-title">
-          <span data-lang="zh">一張地圖，<br class="desktop-title">探索地方、職人，與葡萄酒。</span>
+          <span data-lang="zh"><span>一張地圖，</span><br class="desktop-title"><span>探索地方、</span><span>職人，</span><span>與葡萄酒。</span></span>
           <span data-lang="en"><span class="mobile-title">A guide to the places, the people and the bottles.</span><span class="desktop-title">A guide to the wine bars and shops of Taiwan.</span></span>
         </h1>
-        <div class="intro-art">
-          <img src="/images/hero-map-light-blue.webp" width="3018" height="2498" alt="" fetchpriority="high">
-        </div>
         ${downloads}
       </div>
-      <div class="intro-end frame">
+      <div class="intro-copy">
+        <p>
+          <span data-lang="zh"><span>找間葡萄酒吧坐坐、</span><span>挑瓶酒帶回家，</span><span>或參加一場品酒會。</span></span>
+          <span data-lang="en">Find a wine bar, pick up a bottle or join a tasting in Taiwan.</span>
+        </p>
+      </div>
+      <div class="intro-end">
         <p class="credit label">${copy('TORSADE TECH 製作 | 2026', 'BY TORSADE TECH | 2026')}</p>
-        <a class="explore label" href="#wine-map">
+        <a class="explore label" href="#taiwan">
           ${copy('往下探索', 'Explore')}
           <svg aria-hidden="true" width="16" height="24" viewBox="0 0 16 24" fill="none" stroke="currentColor">
             <path d="M8 1v21m-6-6 6 6 6-6"/>
@@ -71,21 +75,25 @@ const main = `  <main class="home" id="main">
         </a>
       </div>
     </section>
-    <section class="feature feature-map" id="wine-map" aria-labelledby="map-title">
-      <div class="feature-copy">
-        <p class="feature-label label">${copy('地圖', 'The map')}</p>
-        <h2 id="map-title">${copy('走吧！輕鬆喝一杯。', 'Let’s go for a glass of wine.')}</h2>
-        <p>${copy(
-          '在地圖上找地方坐下來喝杯酒、吃頓飯，或挑瓶酒帶回家。',
-          'Use the map to find a spot for a glass of wine, sit down for a meal or pick up a bottle to take home.',
-        )}</p>
-      </div>
-      <img src="/images/map-square.png" width="939" height="939" loading="lazy" decoding="async"
-           alt="Wine bars and shops along Taipei’s metro lines" data-alt-zh="台北捷運沿線的葡萄酒吧與酒舖">
-      <ul class="map-keywords" role="list">
+    <section id="taiwan" aria-labelledby="map-title">
+      <div class="taiwan" id="wine-map">
+        <div class="feature-copy">
+          <p class="feature-label label">${copy('地圖', 'The map')}</p>
+          <h2 id="map-title">${copy('走吧！輕鬆喝一杯。', 'Let’s go for a glass of wine.')}</h2>
+          <p>${copy(
+            '收錄了台灣各地的葡萄酒好地點，隨時找地方坐下來喝杯酒、吃頓飯，或挑瓶酒帶回家。',
+            'Discover wine spots across Taiwan. Find a place to sit down for a glass, enjoy a meal or pick up a bottle to take home.',
+          )}</p>
+        </div>
+        <ul class="map-keywords chip-list" role="list">
 ${mapKeywords.map(([zh, en], index) =>
-    `        <li style="--step: ${index}">${copy(zh, en)}</li>`).join('\n')}
-      </ul>
+    `          <li style="--step: ${index}">${copy(zh, en)}</li>`).join('\n')}
+        </ul>
+        <div class="taiwan-art">
+          <img src="/images/taiwan-yellow.webp" width="2836" height="8574" decoding="async"
+               alt="Wine bars and shops across Taiwan" data-alt-zh="台灣各地的葡萄酒吧與酒舖">
+        </div>
+      </div>
     </section>
     <section class="feature feature-events" aria-labelledby="events-title">
       <div class="feature-copy">
@@ -144,8 +152,8 @@ function renderHeaderPage(page) {
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>${page.zh} · ${page.en} — Yellow Grapes</title>
   <link rel="canonical" href="${page.destination}">
-  <meta name="theme-color" content="${sectionColor}">
-  <style>html { background: ${sectionColor}; color: #383839 }</style>
+  <meta name="theme-color" content="${themeColor}">
+  <style>html { background: ${themeColor}; color: #383839 }</style>
   <meta http-equiv="refresh" content="0; url=${page.destination}">
 </head>
 <body><a href="${page.destination}">${page.zh} · ${page.en} →</a></body>
