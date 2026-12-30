@@ -6,6 +6,13 @@
   const browser = /^zh/i.test(navigator.language) ? 'zh' : 'en';
   const shared = ['yellow', 'guides', 'events'].some(site => window.location.hostname === site + '.grapes.com.tw');
 
+  // Published guide snapshots can predate the shared stylesheet's current palette.
+  if (window.location.pathname.startsWith('/guides/')) {
+    const theme = document.querySelector('meta[name="theme-color"]');
+    const paper = window.getComputedStyle(root).getPropertyValue('--page-bg').trim();
+    if (theme && paper) theme.content = paper;
+  }
+
   function saveSharedLanguage(value) {
     if (!shared) return;
     try {

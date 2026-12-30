@@ -332,13 +332,13 @@ test('an unavailable translation has a notice, and a blank policy fails the buil
 
 // Run the small browser script offline, with just the controls it uses.
 function openPage({ saved, available = 'zh en', stores = {}, images = [], homepage = false, scrollY = 0,
-  hostname = 'yellow.grapes.com.tw', cookies = { value: '' } } = {}) {
+  hostname = 'yellow.grapes.com.tw', pathname = '/', themeColor = '#F5E9CD', cookies = { value: '' } } = {}) {
   const root = { dataset: { languages: available } };
   const toggle = { setAttribute() {}, addEventListener(_, fn) { this.click = fn; } };
   const elements = {
     title: { dataset: { en: 'Terms', zh: '服務條款' } },
     '.home-header': homepage ? { classList: { toggle(name, enabled) { this[name] = enabled; } } } : null,
-    'meta[name="theme-color"]': { content: '#F5E9CD' },
+    'meta[name="theme-color"]': { content: themeColor },
     '[data-store="ios"]': [{ href: 'default-ios' }, { href: 'default-ios' }],
     '[data-store="android"]': [{ href: 'default-android' }, { href: 'default-android' }],
   };
@@ -360,11 +360,19 @@ function openPage({ saved, available = 'zh en', stores = {}, images = [], homepa
     'yg-lang': saved,
   };
   const listeners = {};
-  const window = { ...stores, scrollY, location: { hostname }, addEventListener: (key, fn) => { listeners[key] = fn; } };
+  const window = { ...stores, scrollY, location: { hostname, pathname }, addEventListener: (key, fn) => { listeners[key] = fn; } };
   vm.runInNewContext(source('site.js'), { document, localStorage, navigator: { language: 'en' }, window });
   return { document, root, toggle, localStorage, elements, window, listeners,
     restore: () => listeners.pageshow({ persisted: true }) };
 }
+
+test('older guide snapshots use the current paper color for the browser toolbar', () => {
+  const getComputedStyle = () => ({ getPropertyValue: key => key === '--page-bg' ? ' #f5e9cd ' : '' });
+  for (const pathname of ['/guides/', '/guides/places-001/']) {
+    const page = openPage({ pathname, themeColor: '#EBF9FF', stores: { getComputedStyle } });
+    assert.equal(page.elements['meta[name="theme-color"]'].content, '#f5e9cd');
+  }
+});
 
 test('only the homepage header clears at the top, including after scrolling and Back', () => {
   const page = openPage({ homepage: true });
