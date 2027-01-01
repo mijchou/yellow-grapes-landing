@@ -423,7 +423,7 @@ html[lang="zh-Hant"] .header-links [data-lang="zh"] { display: block; }
     width: min(100% - 2 * var(--gutter), 32rem);
   }
   .taiwan-art {
-    /* Reserve just the height of the labelled island below the chips. */
+    /* Reserve just the height of the labelled island between the introduction and chips. */
     --island-width: min(88vw, max(7.4rem, calc((100svh - var(--header-offset) - 4.5rem) * .72)));
     position: relative;
     width: 100%;

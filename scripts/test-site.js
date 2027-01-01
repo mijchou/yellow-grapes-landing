@@ -93,10 +93,15 @@ test('the homepage has working store links in the masthead, hero and footer', ()
   assert.doesNotMatch(home, /第一版|Edition 01/);
 });
 
+function versionedPath(file) {
+  const bytes = fs.readFileSync(path.join(__dirname, '..', file));
+  const version = createHash('sha256').update(bytes).digest('hex').slice(0, 12);
+  return `/${file}?v=${version}`;
+}
+
 test('the homepage requests the current builds of its stylesheet and scripts', () => {
   for (const file of ['dist/output.css', 'site.js']) {
-    const version = createHash('sha256').update(source(file)).digest('hex').slice(0, 12);
-    assert.ok(home.includes('"/' + file + '?v=' + version + '"'), file);
+    assert.ok(home.includes(`"${versionedPath(file)}"`), file);
   }
 });
 
@@ -120,19 +125,19 @@ test('the Taiwan map, events and BYOB keep bilingual text before each image', ()
   const [, map, events, byob] = home.split('</section>');
   assert.doesNotMatch(home, /map-taipei/);
   assert.match(map, /id="wine-map"/);
-  assert.match(map, /走吧！輕鬆喝一杯。/);
-  assert.match(map, /收錄了台灣各地的葡萄酒好地點，隨時找地方坐下來喝杯酒、吃頓飯，或挑瓶酒帶回家。/);
+  assert.match(map, /臺灣葡萄酒地點/);
+  assert.match(map, /從淡水海岸邊、澎湖小島上、彰化農村間、背山面海的花東，直至屏東市區與恆春，都有許多值得專門跑一趟造訪，好好享受葡萄酒與生活的地點。/);
   assert.match(map, /width="2541" height="3564"/);
   assert.match(map, /alt="Wine bars and shops across Taiwan" data-alt-zh="台灣各地的葡萄酒吧與酒舖"/);
   assert.match(events, /最近有什麼葡萄酒活動？/);
   assert.match(events, /參加活動認識葡萄酒、認識新朋友，一起度過愉快的週末下午。/);
-  assert.match(events, /width="1892" height="1204"/);
+  assert.match(events, /width="1446" height="1130"/);
   assert.match(byob, /想帶自己的酒去餐廳？/);
   assert.match(byob, /width="1418" height="1286"/);
   for (const [section, image] of [[map, 'map-background.svg'], [events, 'mobile-events.png'], [byob, 'mobile-byo.png']]) {
     assert.match(section, /<h2[^>]*><span data-lang="zh">[^<]+<\/span><span data-lang="en">[^<]+<\/span><\/h2>/);
     assert.match(section, /<p><span data-lang="zh">[^<]+<\/span><span data-lang="en">[^<]+<\/span><\/p>/);
-    assert.ok(section.indexOf(`<img src="/images/${image}"`) > section.lastIndexOf('</p>'));
+    assert.ok(section.indexOf(`<img src="/images/${image}`) > section.lastIndexOf('</p>'));
     assert.match(section, /alt="[^"]+" data-alt-zh="[^"]+"/);
   }
 });
@@ -146,18 +151,19 @@ test('Events and BYOB use static pictures matched to the desktop layout', () => 
   for (const [section, name] of [[events, 'events'], [byob, 'byo']]) {
     const picture = section.match(/<picture class="feature-art">([\s\S]*?)<\/picture>/)[1];
     assert.ok(picture.includes(`<source media="${media}"`));
-    assert.ok(picture.includes(`srcset="/images/desktop-${name}.png" width="3010" height="1630"`));
-    assert.ok(picture.includes(`<img src="/images/mobile-${name}.png"`));
-    for (const size of ['desktop', 'mobile']) {
-      assert.ok(publicFiles.includes(`images/${size}-${name}.png`));
+    assert.match(picture, /<source [^>]*width="3010" height="1630"/);
+    for (const [size, attribute] of [['desktop', 'srcset'], ['mobile', 'src']]) {
+      const file = `images/${size}-${name}.png`;
+      assert.ok(publicFiles.includes(file));
+      assert.ok(picture.includes(`${attribute}="${versionedPath(file)}"`));
     }
   }
 });
 
-test('the Taiwan map reveals all 15 bilingual keywords in order', () => {
+test('the Taiwan map precedes the 15 bilingual keywords in mobile reading order', () => {
   const map = home.split('</section>')[1];
-  assert.ok(map.lastIndexOf('</p>') < map.indexOf('class="map-keywords'));
-  assert.ok(map.indexOf('</ul>') < map.indexOf('class="taiwan-art"'));
+  assert.ok(map.lastIndexOf('</p>') < map.indexOf('class="taiwan-art"'));
+  assert.ok(map.indexOf('<img src="/images/map-background.svg"') < map.indexOf('class="map-keywords'));
   const list = map.match(/<ul class="map-keywords[^"]*"[^>]*>([\s\S]*?)<\/ul>/)[1];
   const rows = [...list.matchAll(/<li style="--step: (\d+)"><span data-lang="zh">([^<]+)<\/span><span data-lang="en">([^<]+)<\/span><\/li>/g)];
   assert.deepEqual(rows.map(row => Number(row[1])), Array.from({ length: 15 }, (_, i) => i));

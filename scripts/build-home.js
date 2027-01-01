@@ -2,7 +2,7 @@
 
 const fs = require('node:fs');
 const path = require('node:path');
-const { copy, escapeHtml, headerPages, pageFiles, storeBadges, layout, themeColor } = require('./layout');
+const { assetUrl, copy, escapeHtml, headerPages, pageFiles, storeBadges, layout, themeColor } = require('./layout');
 const { siteOrigin } = require('./legal.config');
 
 const { renderMerchantClaim } = require('./merchant-claim');
@@ -30,10 +30,12 @@ const head = `  <!-- @ios-smart-app-banner -->
   <meta name="twitter:image" content="${image}">`;
 
 function featureMap(name, mobileWidth, mobileHeight, zh, en) {
+  const desktop = assetUrl(`images/desktop-${name}.png`, true);
+  const mobile = assetUrl(`images/mobile-${name}.png`, true);
   return `<picture class="feature-art">
         <source media="(min-width: 48rem) and (min-height: 30rem), (min-width: 60rem)"
-                srcset="/images/desktop-${name}.png" width="3010" height="1630">
-        <img src="/images/mobile-${name}.png" width="${mobileWidth}" height="${mobileHeight}" loading="lazy" decoding="async"
+                srcset="${desktop}" width="3010" height="1630">
+        <img src="${mobile}" width="${mobileWidth}" height="${mobileHeight}" loading="lazy" decoding="async"
              alt="${escapeHtml(en)}" data-alt-zh="${escapeHtml(zh)}">
       </picture>`;
 }
@@ -82,20 +84,20 @@ const main = `  <main class="home" id="main">
       <div class="taiwan" id="wine-map">
         <div class="feature-copy">
           <p class="feature-label label">${copy('地圖', 'The map')}</p>
-          <h2 id="map-title">${copy('走吧！輕鬆喝一杯。', 'Let’s go for a glass of wine.')}</h2>
+          <h2 id="map-title">${copy('臺灣葡萄酒地點', 'Let’s go for a glass of wine.')}</h2>
           <p>${copy(
-            '收錄了台灣各地的葡萄酒好地點，隨時找地方坐下來喝杯酒、吃頓飯，或挑瓶酒帶回家。',
+            '從淡水海岸邊、澎湖小島上、彰化農村間、背山面海的花東，直至屏東市區與恆春，都有許多值得專門跑一趟造訪，好好享受葡萄酒與生活的地點。',
             'Discover wine spots across Taiwan. Find a place to sit down for a glass, enjoy a meal or pick up a bottle to take home.',
           )}</p>
+        </div>
+        <div class="taiwan-art">
+          <img src="/images/map-background.svg" width="2541" height="3564" decoding="async"
+               alt="Wine bars and shops across Taiwan" data-alt-zh="台灣各地的葡萄酒吧與酒舖">
         </div>
         <ul class="map-keywords chip-list" role="list">
 ${mapKeywords.map(([zh, en], index) =>
     `          <li style="--step: ${index}">${copy(zh, en)}</li>`).join('\n')}
         </ul>
-        <div class="taiwan-art">
-          <img src="/images/map-background.svg" width="2541" height="3564" decoding="async"
-               alt="Wine bars and shops across Taiwan" data-alt-zh="台灣各地的葡萄酒吧與酒舖">
-        </div>
       </div>
     </section>
     <section class="feature feature-events" aria-labelledby="events-title">
@@ -107,7 +109,7 @@ ${mapKeywords.map(([zh, en], index) =>
           'Spend a weekend afternoon learning about wine and making new friends at a tasting.',
         )}</p>
       </div>
-      ${featureMap('events', 1892, 1204, '台北各店家名稱下方列出的品酒會與課程日期',
+      ${featureMap('events', 1446, 1130, '台北各店家名稱下方列出的品酒會與課程日期',
         'Tasting dates and classes listed under venues in Taipei')}
     </section>
     <section class="feature feature-map" aria-labelledby="byob-title">
