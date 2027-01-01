@@ -11,7 +11,7 @@
   <link rel="icon" type="image/png" sizes="1024x1024" href="/logo/app-icon.png?v=2">
   <link rel="apple-touch-icon" href="/logo/app-icon.png?v=2">
   <link rel="preload" href="/fonts/urbanist-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/dist/output.css?v=9ca558fa2d23">
+  <link rel="stylesheet" href="/dist/output.css?v=ab203dc17beb">
   <script src="/site.js?v=f6c1c5688afe"></script>
   <script defer src="/store-config.js"></script>
   <!-- @ios-smart-app-banner -->
@@ -28,6 +28,7 @@
   <meta name="twitter:title" content="Yellow Grapes — Discover Taiwan&#39;s wine world on one map">
   <meta name="twitter:description" content="Explore wine bars, shops and tastings across Taiwan with Yellow Grapes. Download the map for iOS and Android.">
   <meta name="twitter:image" content="https://yellow.grapes.com.tw/images/app-map.png">
+  <script defer src="/feature-maps.js?v=e0cd3e77c15a"></script>
 </head>
 <body id="top">
   <a class="skip-link" href="#main"><span data-lang="zh">跳至主要內容</span><span data-lang="en">Skip to content</span></a>
@@ -107,8 +108,26 @@
         <h2 id="events-title"><span data-lang="zh">最近有什麼葡萄酒活動？</span><span data-lang="en">What wine events are coming up?</span></h2>
         <p><span data-lang="zh">參加活動認識葡萄酒、認識新朋友，一起度過愉快的週末下午。</span><span data-lang="en">Spend a weekend afternoon learning about wine and making new friends at a tasting.</span></p>
       </div>
-      <img src="/images/main-events.png" width="3022" height="1642" loading="lazy" decoding="async"
-           alt="Tasting dates and classes listed under venues in Taipei" data-alt-zh="台北各店家名稱下方列出的品酒會與課程日期">
+      <div class="feature-art">
+        <div class="map-window" role="group" aria-labelledby="events-title">
+          <img src="/images/main-events.png" width="3022" height="1642" loading="lazy" decoding="async"
+               alt="Tasting dates and classes listed under venues in Taipei" data-alt-zh="台北各店家名稱下方列出的品酒會與課程日期" draggable="false">
+        </div>
+        <div class="map-tools">
+          <button type="button" class="map-play">
+            <span class="when-playing"><span data-lang="zh">暫停</span><span data-lang="en">Pause</span></span>
+            <span class="when-still"><span data-lang="zh">播放</span><span data-lang="en">Play</span></span>
+          </button>
+          <span class="map-hint">
+            <span class="when-wide"><span data-lang="zh">左右滑動</span><span data-lang="en">Swipe to explore</span></span>
+            <span class="when-close"><span data-lang="zh">拖曳地圖</span><span data-lang="en">Drag to explore</span></span>
+          </span>
+          <button type="button" class="map-zoom">
+            <span class="when-wide"><span data-lang="zh">放大</span><span data-lang="en">Zoom in</span></span>
+            <span class="when-close"><span data-lang="zh">縮小</span><span data-lang="en">Zoom out</span></span>
+          </button>
+        </div>
+      </div>
     </section>
     <section class="feature feature-map" aria-labelledby="byob-title">
       <div class="feature-copy">
@@ -116,8 +135,26 @@
         <h2 id="byob-title"><span data-lang="zh">想帶自己的酒去餐廳？</span><span data-lang="en">Bringing your own wine?</span></h2>
         <p><span data-lang="zh">在地圖上找可以自帶酒的餐廳，看看開瓶費怎麼算、店家有沒有提供酒杯。</span><span data-lang="en">Find restaurants that welcome your own bottle, check corkage fees and see which ones provide wine glasses.</span></p>
       </div>
-      <img src="/images/main-byob.png" width="3022" height="1644" loading="lazy" decoding="async"
-           alt="Taipei restaurants with corkage fees and wine glass availability" data-alt-zh="台北自帶酒餐廳地圖，標示開瓶費與是否提供酒杯">
+      <div class="feature-art">
+        <div class="map-window" role="group" aria-labelledby="byob-title">
+          <img src="/images/main-byob.png" width="3022" height="1644" loading="lazy" decoding="async"
+               alt="Taipei restaurants with corkage fees and wine glass availability" data-alt-zh="台北自帶酒餐廳地圖，標示開瓶費與是否提供酒杯" draggable="false">
+        </div>
+        <div class="map-tools">
+          <button type="button" class="map-play">
+            <span class="when-playing"><span data-lang="zh">暫停</span><span data-lang="en">Pause</span></span>
+            <span class="when-still"><span data-lang="zh">播放</span><span data-lang="en">Play</span></span>
+          </button>
+          <span class="map-hint">
+            <span class="when-wide"><span data-lang="zh">左右滑動</span><span data-lang="en">Swipe to explore</span></span>
+            <span class="when-close"><span data-lang="zh">拖曳地圖</span><span data-lang="en">Drag to explore</span></span>
+          </span>
+          <button type="button" class="map-zoom">
+            <span class="when-wide"><span data-lang="zh">放大</span><span data-lang="en">Zoom in</span></span>
+            <span class="when-close"><span data-lang="zh">縮小</span><span data-lang="en">Zoom out</span></span>
+          </button>
+        </div>
+      </div>
     </section>
   </main>
   <footer class="site-footer">

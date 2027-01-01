@@ -13,7 +13,7 @@ const publicFiles = [
   'index.html', '404.html', 'CNAME',
   'creator-column/index.html', 'guides/reader.js', 'guides/poster.js', 'guides/guides.css',
   ...headerPages.flatMap(pageFiles),
-  'site.js', 'dist/output.css', 'logo/app-icon.png',
+  'site.js', 'feature-maps.js', 'dist/output.css', 'logo/app-icon.png',
   'images/sample.webp', 'images/map-background.svg',
   'images/app-map.png', 'images/main-events.png', 'images/main-byob.png', ...badgeFiles,
   'fonts/urbanist-latin.woff2', 'fonts/OFL.txt',

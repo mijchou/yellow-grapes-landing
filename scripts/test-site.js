@@ -93,8 +93,8 @@ test('the homepage has working store links in the masthead, hero and footer', ()
   assert.doesNotMatch(home, /第一版|Edition 01/);
 });
 
-test('the homepage requests the current builds of its stylesheet and header script', () => {
-  for (const file of ['dist/output.css', 'site.js']) {
+test('the homepage requests the current builds of its stylesheet and scripts', () => {
+  for (const file of ['dist/output.css', 'site.js', 'feature-maps.js']) {
     const version = createHash('sha256').update(source(file)).digest('hex').slice(0, 12);
     assert.ok(home.includes('"/' + file + '?v=' + version + '"'), file);
   }
@@ -134,6 +134,19 @@ test('the Taiwan map, events and BYOB keep bilingual text before each image', ()
     assert.match(section, /<p><span data-lang="zh">[^<]+<\/span><span data-lang="en">[^<]+<\/span><\/p>/);
     assert.ok(section.indexOf(`<img src="/images/${image}"`) > section.lastIndexOf('</p>'));
     assert.match(section, /alt="[^"]+" data-alt-zh="[^"]+"/);
+  }
+});
+
+test('only the two feature maps have mobile controls and the viewer ships with the homepage', () => {
+  const { publicFiles } = require('./assemble-site');
+  assert.ok(publicFiles.includes('feature-maps.js'));
+  assert.ok(navigationPages.every(page => !page.includes('feature-maps.js')));
+  const [, taiwan, events, byob] = home.split('</section>');
+  assert.doesNotMatch(taiwan, /map-window/);
+  for (const [section, id] of [[events, 'events'], [byob, 'byob']]) {
+    assert.ok(section.includes(`class="map-window" role="group" aria-labelledby="${id}-title"`));
+    assert.match(section, /class="map-play">[\s\S]*暫停[\s\S]*Pause[\s\S]*播放[\s\S]*Play/);
+    assert.match(section, /class="map-zoom">[\s\S]*放大[\s\S]*Zoom in[\s\S]*縮小[\s\S]*Zoom out/);
   }
 });
 
