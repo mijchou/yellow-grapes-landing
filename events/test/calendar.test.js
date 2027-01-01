@@ -75,6 +75,7 @@ test('public HTML, feed and sitemap agree and exclude private data and executabl
   record.description = '</script><script>alert(1)</script> $& "safe"';
   const out = await build({...input,...settings});
   const body = await read(out,'/index.html');
+  assert.match(await read(out, '/dist/output.css'), /--page-bg:\s*#f5e9cd\b/i);
   for (const platform of ['ios','android']) {
     const badge='/images/'+platform+'-download.png';
     assert.ok(out.files.has(badge) && body.split('</header>')[0].includes('src="'+badge+'"'));

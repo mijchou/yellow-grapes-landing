@@ -30,16 +30,15 @@ Run `npm run build` after editing the homepage, shared layout or CSS. Keep the g
 
 ## Homepage artwork
 
-The public site loads `images/sample.webp` and `images/taiwan-yellow.webp`. The editable SVG keeps all seven screenshots, with the viewBox inside their common edges. Its coordinates are half the native pixel dimensions. Export at twice the SVG size to retain the map labels.
+The homepage uses `images/map-background.svg`, `images/main-events.png` and `images/main-byob.png` directly to retain the original color profiles. If Taiwan moves within the SVG, update the island dimensions and anchor in `.taiwan-art` and `.taiwan img` in `src/input.css`. Compare the island size on desktop and mobile.
 
-To refresh the two files after changing the artwork, use Node 22 with the existing Guides dependencies and `cwebp` installed. Run these commands in the project root.
+To refresh the opening photo, keep the source image’s Display P3 profile in the WebP file.
 
 ```sh
-cwebp -q 91 -sharp_yuv images/sample.png -o images/sample.webp
-node -e "require('./guide-service/node_modules/sharp')('images/yellow-background-with-taiwan.svg', {density:144}).removeAlpha().webp({lossless:true, effort:5}).toFile('images/taiwan-yellow.webp')"
+cwebp -q 91 -sharp_yuv -metadata icc images/sample.png -o images/sample.webp
 ```
 
-If the island moves within the artwork, update its anchor in `.taiwan img` in `src/input.css`. Check the desktop and phone layouts before publishing.
+The build excludes unused artwork in `images/legacy/`. Keep active sources for the opening photo and merchant screenshots outside the archive.
 
 ## 認領店家
 

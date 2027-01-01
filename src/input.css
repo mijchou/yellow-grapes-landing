@@ -20,7 +20,7 @@
   --brand: Urbanist, system-ui, sans-serif;
   --label-font: 700 0.65rem/1 var(--brand);
   --gutter: max(1.25rem, 2.5vw);
-  --header: calc(5.5rem + 1px);
+  --header: calc(6rem + 1px);
   --header-offset: var(--header);
   color-scheme: light;
   background: var(--page-bg);
@@ -152,6 +152,7 @@ main { flex: 1 0 auto; }
   display: flex;
   justify-content: flex-end;
   align-items: center;
+  font-weight: 400;
   gap: clamp(0.875rem, 3vw, 2.5rem);
   border-top: 1px solid var(--rule);
 }
@@ -186,7 +187,7 @@ html[lang="zh-Hant"] .header-links [data-lang="zh"] { display: block; }
   :root.has-store-badges { --gutter: max(4vw, env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px)); }
 }
 @media (min-width: 44rem) {
-  :root { --header: 4rem; }
+  :root { --header: 4.75rem; }
 }
 /* Account for enlarged text when deciding if navigation fits on one line. */
 @container (min-width: 44rem) {
@@ -207,24 +208,8 @@ html[lang="zh-Hant"] .header-links [data-lang="zh"] { display: block; }
 }
 .header-links [aria-current="page"] {
   color: var(--ink);
+  font-weight: 700;
   text-decoration: none;
-}
-/* Follow the visible label, keeping the larger tap target and text stationary. */
-.header-links [aria-current="page"] > span { position: relative; }
-.header-links [aria-current="page"] > span::after {
-  content: "";
-  position: absolute;
-  inset-inline: 0;
-  bottom: -0.2em;
-  height: 2px;
-  border-radius: 1px;
-  background: currentColor;
-  transform-origin: left;
-}
-@keyframes header-underline {
-  0% { transform: scaleX(0); opacity: 0; }
-  33%, 60% { transform: scaleX(1); opacity: 1; }
-  92%, 100% { transform: scaleX(1); opacity: 0; }
 }
 /* Let the navigation reflow if the visitor enlarges text on a narrow phone. */
 @media (width < 20rem) {
@@ -245,7 +230,7 @@ html[lang="zh-Hant"] .header-links [data-lang="zh"] { display: block; }
   position: relative;
   isolation: isolate;
   display: grid;
-  grid-template-rows: 1fr auto auto;
+  grid-template-rows: 1fr auto;
   min-height: 100svh;
   background: var(--night);
   color: #fff7e5;
@@ -263,9 +248,10 @@ html[lang="zh-Hant"] .header-links [data-lang="zh"] { display: block; }
 .intro-photo::after {
   content: "";
   z-index: -1;
-  background: linear-gradient(rgb(12 9 6 / 72%), transparent calc(var(--header-offset) + 5rem)),
-              linear-gradient(90deg, rgb(12 9 6 / 46%), transparent 61%),
-              linear-gradient(0deg, rgb(12 9 6 / 60%), transparent 26%);
+  /* Keep the photo clear outside the header, headline and bottom links. */
+  background: linear-gradient(rgb(12 9 6 / 65%), transparent calc(var(--header-offset) + 4rem)),
+              radial-gradient(ellipse 55% 42% at 8% 24%, rgb(12 9 6 / 45%), transparent),
+              linear-gradient(0deg, rgb(12 9 6 / 58%), transparent 20%);
 }
 .intro h1 {
   margin: clamp(2rem, 7svh, 5.25rem) var(--inset) 0;
@@ -273,7 +259,7 @@ html[lang="zh-Hant"] .header-links [data-lang="zh"] { display: block; }
   font: 400 clamp(2rem, 4.2vw, 4.25rem)/1.12 var(--serif);
   letter-spacing: .005em;
 }
-.intro h1:lang(en), .intro-copy:lang(en) { text-wrap: balance; }
+.intro h1:lang(en) { text-wrap: balance; }
 .intro h1:lang(zh) {
   font-size: clamp(1.5rem, 2.9vw, 2.8rem);
   letter-spacing: .055em;
@@ -285,16 +271,6 @@ html[lang="zh-Hant"] .header-links [data-lang="zh"] { display: block; }
   max-width: 100%;
 }
 .mobile-title { display: none; }
-.intro-copy {
-  margin: 0 var(--inset);
-  max-width: min(39%, 32rem);
-  font: 500 clamp(1rem, 1.5vw, 1.375rem)/1.5 var(--brand);
-}
-.intro-copy:lang(zh) {
-  font-family: var(--sans);
-  font-weight: 400;
-  line-height: 1.75;
-}
 .intro-end {
   display: flex;
   align-items: center;
@@ -351,6 +327,7 @@ html[lang="zh-Hant"] .header-links [data-lang="zh"] { display: block; }
   max-width: none;
 }
 .taiwan-art {
+  --island-width: min(35.7vw, calc((100svh - var(--header-offset)) * .625));
   position: absolute;
   inset: 0;
   z-index: -1;
@@ -360,10 +337,10 @@ html[lang="zh-Hant"] .header-links [data-lang="zh"] { display: block; }
   position: absolute;
   top: 50%;
   left: 71%;
-  /* Anchor the 1048 × 1286 labelled island, centered at (2131, 2317) in the artwork. */
-  transform: translate(-75.14%, -27.02%);
+  /* The labelled island is 483 × 570, centered at (1985, 1128) in the 2541 × 3564 SVG. */
+  transform: translate(-78.12%, -31.65%);
   max-width: none;
-  width: min(96.6vw, calc((100svh - var(--header-offset)) * 1.666));
+  width: calc(var(--island-width) * 2541 / 483);
   height: auto;
   /* Blend the sea into the page beyond the crop without fading the labels. */
   mask-image: linear-gradient(to right, transparent, black 8%, black 94%, transparent),
@@ -371,7 +348,7 @@ html[lang="zh-Hant"] .header-links [data-lang="zh"] { display: block; }
   mask-composite: intersect;
 }
 @media (width < 60rem) and (orientation: landscape) {
-  .taiwan img { width: min(110vw, calc((100svh - var(--header-offset)) * 1.89)); }
+  .taiwan-art { --island-width: min(40.65vw, calc((100svh - var(--header-offset)) * .71)); }
 }
 
 /* Share the first row with the wordmark and keep the badge tap targets full height. */
@@ -423,7 +400,7 @@ html[lang="zh-Hant"] .header-links [data-lang="zh"] { display: block; }
   }
   .intro-photo > img { object-position: 44% center; }
   .intro-photo::after {
-    background: linear-gradient(165deg, rgb(7 6 5 / 82%), rgb(7 6 5 / 50%) 35%, transparent 68%);
+    background: linear-gradient(165deg, rgb(7 6 5 / 75%), rgb(7 6 5 / 45%) 32%, transparent 59%);
   }
   .intro h1 {
     max-width: 83%;
@@ -432,11 +409,6 @@ html[lang="zh-Hant"] .header-links [data-lang="zh"] { display: block; }
     text-shadow: 0 1px 5px rgb(0 0 0 / 45%);
   }
   .intro h1:lang(zh) { font-size: clamp(1.5rem, 6.7vw, 3rem); }
-  .intro-copy {
-    max-width: 32rem;
-    margin-top: clamp(1.25rem, 3.5svh, 2rem);
-    font-size: clamp(1rem, 4.5vw, 1.25rem);
-  }
   .intro .downloads { margin-top: 1rem; }
   .desktop-title { display: none; }
   .mobile-title { display: inline; }
@@ -452,16 +424,12 @@ html[lang="zh-Hant"] .header-links [data-lang="zh"] { display: block; }
   }
   .taiwan-art {
     /* Reserve just the height of the labelled island below the chips. */
-    --art-width: min(238vw, max(20rem, calc((100svh - var(--header-offset) - 4.5rem) * 1.91)));
+    --island-width: min(88vw, max(7.4rem, calc((100svh - var(--header-offset) - 4.5rem) * .72)));
     position: relative;
     width: 100%;
-    height: calc(var(--art-width) * 1286 / 2836);
+    height: calc(var(--island-width) * 570 / 483);
   }
-  .taiwan img {
-    /* The island occupies 37% of the source width. Leave 6% on either side. */
-    left: 50%;
-    width: var(--art-width);
-  }
+  .taiwan img { left: 50%; }
 }
 @media (width < 60rem) and (height < 30rem) and (orientation: landscape) {
   .intro { --bottom: max(.75rem, env(safe-area-inset-bottom)); }
@@ -472,7 +440,6 @@ html[lang="zh-Hant"] .header-links [data-lang="zh"] { display: block; }
     font-size: clamp(1.5rem, 4vw, 2rem);
   }
   .intro h1:lang(zh) { font-size: clamp(1.25rem, 3.2vw, 1.7rem); }
-  .intro-copy { margin-top: .75rem; max-width: none; font-size: 1rem; }
   .intro .downloads { margin-top: .5rem; }
   .intro .downloads a { width: 8.25rem; }
 }
@@ -549,10 +516,10 @@ html[lang="zh-Hant"] .header-links [data-lang="zh"] { display: block; }
 .feature-copy p:last-child:lang(zh) { line-height: 1.95; }
 .taiwan .feature-copy p:last-child:lang(zh) { text-wrap: balance; }
 .feature img { width: 100%; height: auto; border: 1px solid var(--rule); }
-@media (min-width: 48rem) {
+/* Keep the text above each map on short landscape phones too. */
+@media (min-width: 48rem) and (min-height: 30rem), (min-width: 60rem) {
   .feature {
     padding-inline: max(5%, (100% - 73rem) / 2);
-    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: clamp(3rem, 8vw, 8rem);
     justify-items: center;
   }
@@ -561,8 +528,9 @@ html[lang="zh-Hant"] .header-links [data-lang="zh"] { display: block; }
     display: grid;
     align-content: center;
   }
-  .feature-map img { order: -1; }
-  .feature-events { grid-template-columns: minmax(0, 9fr) minmax(0, 11fr); }
+  .feature-events img { order: -1; }
+  .feature-events { grid-template-columns: minmax(0, 11fr) minmax(0, 9fr); }
+  .feature-map { grid-template-columns: minmax(0, 9fr) minmax(0, 11fr); }
 }
 
 /* Placeholder pages */
@@ -702,9 +670,6 @@ html[lang="zh-Hant"] .header-links [data-lang="zh"] { display: block; }
   html { scroll-behavior: smooth; }
   .home-header { transition: background-color 250ms ease; }
   .home-header .masthead { transition: color 250ms ease; }
-  .header-links [aria-current="page"] > span::after {
-    animation: header-underline 3s ease-in-out infinite;
-  }
   .wordmark { transition: color 160ms; }
   .downloads a { transition: opacity 160ms; }
   .card-title { transition: background-size 320ms ease, color 240ms ease; }
@@ -720,8 +685,8 @@ html[lang="zh-Hant"] .header-links [data-lang="zh"] { display: block; }
     transition: opacity 600ms ease-out, transform 700ms cubic-bezier(0.22, 0.61, 0.36, 1);
   }
   .feature-copy.is-pending, .feature img.is-pending { opacity: 0; transition: none; }
-  .feature-map img.is-pending { transform: translateX(-9%); }
-  .feature-events img.is-pending { transform: translateX(9%); }
+  .feature-events img.is-pending { transform: translateX(-9%); }
+  .feature-map img.is-pending { transform: translateX(9%); }
   .map-keywords li {
     transition: opacity 350ms ease-out, transform 450ms cubic-bezier(0.22, 0.61, 0.36, 1);
     transition-delay: calc(var(--step) * 85ms);

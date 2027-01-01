@@ -110,8 +110,8 @@ test('the hero has downloads under the headline and a credit beside Explore', ()
   assert.match(intro, /<\/h1>\s*<div class="downloads" id="download">/);
   assert.match(intro, /<div class="intro-end">\s*<p[^>]*>.*TORSADE TECH 製作 \| 2026.*BY TORSADE TECH \| 2026.*<\/p>\s*<a class="explore/);
   assert.match(intro, /href="#taiwan">\s*<span data-lang="zh">往下探索<\/span><span data-lang="en">Explore<\/span>\s*<svg/);
-  assert.match(heroText(intro), /找間葡萄酒吧坐坐、挑瓶酒帶回家，或參加一場品酒會。\s*Find a wine bar, pick up a bottle or join a tasting in Taiwan\./);
-  assert.doesNotMatch(intro, /taiwan-yellow/);
+  assert.doesNotMatch(heroText(intro), /找間葡萄酒吧坐坐|Find a wine bar, pick up a bottle/);
+  assert.doesNotMatch(intro, /intro-copy|map-background/);
   assert.match(map, /id="taiwan"/);
   assert.doesNotMatch(map, /TORSADE TECH|class="downloads"/);
 });
@@ -122,14 +122,14 @@ test('the Taiwan map, events and BYOB keep bilingual text before each image', ()
   assert.match(map, /id="wine-map"/);
   assert.match(map, /走吧！輕鬆喝一杯。/);
   assert.match(map, /收錄了台灣各地的葡萄酒好地點，隨時找地方坐下來喝杯酒、吃頓飯，或挑瓶酒帶回家。/);
-  assert.match(map, /width="2836" height="8574"/);
+  assert.match(map, /width="2541" height="3564"/);
   assert.match(map, /alt="Wine bars and shops across Taiwan" data-alt-zh="台灣各地的葡萄酒吧與酒舖"/);
   assert.match(events, /最近有什麼葡萄酒活動？/);
   assert.match(events, /參加活動認識葡萄酒、認識新朋友，一起度過愉快的週末下午。/);
-  assert.match(events, /width="1630" height="1217"/);
+  assert.match(events, /width="3022" height="1642"/);
   assert.match(byob, /想帶自己的酒去餐廳？/);
-  assert.match(byob, /width="1157" height="891"/);
-  for (const [section, image] of [[map, 'taiwan-yellow.webp'], [events, 'map-events-long.png'], [byob, 'map-byob.png']]) {
+  assert.match(byob, /width="3022" height="1644"/);
+  for (const [section, image] of [[map, 'map-background.svg'], [events, 'main-events.png'], [byob, 'main-byob.png']]) {
     assert.match(section, /<h2[^>]*><span data-lang="zh">[^<]+<\/span><span data-lang="en">[^<]+<\/span><\/h2>/);
     assert.match(section, /<p><span data-lang="zh">[^<]+<\/span><span data-lang="en">[^<]+<\/span><\/p>/);
     assert.ok(section.indexOf(`<img src="/images/${image}"`) > section.lastIndexOf('</p>'));

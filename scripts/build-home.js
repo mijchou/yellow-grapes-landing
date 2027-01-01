@@ -59,12 +59,6 @@ const main = `  <main class="home" id="main">
         </h1>
         ${downloads}
       </div>
-      <div class="intro-copy">
-        <p>
-          <span data-lang="zh"><span>找間葡萄酒吧坐坐、</span><span>挑瓶酒帶回家，</span><span>或參加一場品酒會。</span></span>
-          <span data-lang="en">Find a wine bar, pick up a bottle or join a tasting in Taiwan.</span>
-        </p>
-      </div>
       <div class="intro-end">
         <p class="credit label">${copy('TORSADE TECH 製作 | 2026', 'BY TORSADE TECH | 2026')}</p>
         <a class="explore label" href="#taiwan">
@@ -90,7 +84,7 @@ ${mapKeywords.map(([zh, en], index) =>
     `          <li style="--step: ${index}">${copy(zh, en)}</li>`).join('\n')}
         </ul>
         <div class="taiwan-art">
-          <img src="/images/taiwan-yellow.webp" width="2836" height="8574" decoding="async"
+          <img src="/images/map-background.svg" width="2541" height="3564" decoding="async"
                alt="Wine bars and shops across Taiwan" data-alt-zh="台灣各地的葡萄酒吧與酒舖">
         </div>
       </div>
@@ -104,7 +98,7 @@ ${mapKeywords.map(([zh, en], index) =>
           'Spend a weekend afternoon learning about wine and making new friends at a tasting.',
         )}</p>
       </div>
-      <img src="/images/map-events-long.png" width="1630" height="1217" loading="lazy" decoding="async"
+      <img src="/images/main-events.png" width="3022" height="1642" loading="lazy" decoding="async"
            alt="Tasting dates and classes listed under venues in Taipei" data-alt-zh="台北各店家名稱下方列出的品酒會與課程日期">
     </section>
     <section class="feature feature-map" aria-labelledby="byob-title">
@@ -116,7 +110,7 @@ ${mapKeywords.map(([zh, en], index) =>
           'Find restaurants that welcome your own bottle, check corkage fees and see which ones provide wine glasses.',
         )}</p>
       </div>
-      <img src="/images/map-byob.png" width="1157" height="891" loading="lazy" decoding="async"
+      <img src="/images/main-byob.png" width="3022" height="1644" loading="lazy" decoding="async"
            alt="Taipei restaurants with corkage fees and wine glass availability" data-alt-zh="台北自帶酒餐廳地圖，標示開瓶費與是否提供酒杯">
     </section>
   </main>`;
