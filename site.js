@@ -115,8 +115,8 @@
       link.addEventListener('pointerleave', release);
     }
 
-    // On phones the copy can enter view well before the artwork and keywords.
-    const items = document.querySelectorAll('.feature-copy, .feature img, .map-keywords');
+    // On phones the Taiwan introduction can enter view before its keywords.
+    const items = document.querySelectorAll('.taiwan .feature-copy, .map-keywords');
     if (!items.length || !window.IntersectionObserver ||
         !window.matchMedia('(prefers-reduced-motion: no-preference)').matches) return;
 

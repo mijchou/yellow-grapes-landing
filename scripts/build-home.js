@@ -2,7 +2,7 @@
 
 const fs = require('node:fs');
 const path = require('node:path');
-const { assetUrl, copy, escapeHtml, headerPages, pageFiles, storeBadges, layout, themeColor } = require('./layout');
+const { copy, escapeHtml, headerPages, pageFiles, storeBadges, layout, themeColor } = require('./layout');
 const { siteOrigin } = require('./legal.config');
 
 const { renderMerchantClaim } = require('./merchant-claim');
@@ -27,30 +27,15 @@ const head = `  <!-- @ios-smart-app-banner -->
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="${escapeHtml(title.en)}">
   <meta name="twitter:description" content="${escapeHtml(description)}">
-  <meta name="twitter:image" content="${image}">
-  <script defer src="${assetUrl('feature-maps.js', true)}"></script>`;
+  <meta name="twitter:image" content="${image}">`;
 
-function featureMap(name, height, zh, en) {
-  return `<div class="feature-art">
-        <div class="map-window" role="group" aria-labelledby="${name}-title">
-          <img src="/images/main-${name}.png" width="3022" height="${height}" loading="lazy" decoding="async"
-               alt="${escapeHtml(en)}" data-alt-zh="${escapeHtml(zh)}" draggable="false">
-        </div>
-        <div class="map-tools">
-          <button type="button" class="map-play">
-            <span class="when-playing">${copy('暫停', 'Pause')}</span>
-            <span class="when-still">${copy('播放', 'Play')}</span>
-          </button>
-          <span class="map-hint">
-            <span class="when-wide">${copy('左右滑動', 'Swipe to explore')}</span>
-            <span class="when-close">${copy('拖曳地圖', 'Drag to explore')}</span>
-          </span>
-          <button type="button" class="map-zoom">
-            <span class="when-wide">${copy('放大', 'Zoom in')}</span>
-            <span class="when-close">${copy('縮小', 'Zoom out')}</span>
-          </button>
-        </div>
-      </div>`;
+function featureMap(name, mobileWidth, mobileHeight, zh, en) {
+  return `<picture class="feature-art">
+        <source media="(min-width: 48rem) and (min-height: 30rem), (min-width: 60rem)"
+                srcset="/images/desktop-${name}.png" width="3010" height="1630">
+        <img src="/images/mobile-${name}.png" width="${mobileWidth}" height="${mobileHeight}" loading="lazy" decoding="async"
+             alt="${escapeHtml(en)}" data-alt-zh="${escapeHtml(zh)}">
+      </picture>`;
 }
 
 const downloads = `<div class="downloads" id="download">${storeBadges}</div>`;
@@ -122,7 +107,7 @@ ${mapKeywords.map(([zh, en], index) =>
           'Spend a weekend afternoon learning about wine and making new friends at a tasting.',
         )}</p>
       </div>
-      ${featureMap('events', 1642, '台北各店家名稱下方列出的品酒會與課程日期',
+      ${featureMap('events', 1892, 1204, '台北各店家名稱下方列出的品酒會與課程日期',
         'Tasting dates and classes listed under venues in Taipei')}
     </section>
     <section class="feature feature-map" aria-labelledby="byob-title">
@@ -134,7 +119,7 @@ ${mapKeywords.map(([zh, en], index) =>
           'Find restaurants that welcome your own bottle, check corkage fees and see which ones provide wine glasses.',
         )}</p>
       </div>
-      ${featureMap('byob', 1644, '台北自帶酒餐廳地圖，標示開瓶費與是否提供酒杯',
+      ${featureMap('byo', 1418, 1286, '台北自帶酒餐廳地圖，標示開瓶費與是否提供酒杯',
         'Taipei restaurants with corkage fees and wine glass availability')}
     </section>
   </main>`;

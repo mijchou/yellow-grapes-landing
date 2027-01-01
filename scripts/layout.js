@@ -152,4 +152,4 @@ ${footer(path, landingBase)}
 `;
 }
 
-module.exports = { assetUrl, copy, escapeHtml, headerPages, pageFiles, stores, badgeFiles, storeBadges, layout, themeColor };
+module.exports = { copy, escapeHtml, headerPages, pageFiles, stores, badgeFiles, storeBadges, layout, themeColor };

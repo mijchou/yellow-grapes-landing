@@ -94,7 +94,7 @@ test('the homepage has working store links in the masthead, hero and footer', ()
 });
 
 test('the homepage requests the current builds of its stylesheet and scripts', () => {
-  for (const file of ['dist/output.css', 'site.js', 'feature-maps.js']) {
+  for (const file of ['dist/output.css', 'site.js']) {
     const version = createHash('sha256').update(source(file)).digest('hex').slice(0, 12);
     assert.ok(home.includes('"/' + file + '?v=' + version + '"'), file);
   }
@@ -126,10 +126,10 @@ test('the Taiwan map, events and BYOB keep bilingual text before each image', ()
   assert.match(map, /alt="Wine bars and shops across Taiwan" data-alt-zh="台灣各地的葡萄酒吧與酒舖"/);
   assert.match(events, /最近有什麼葡萄酒活動？/);
   assert.match(events, /參加活動認識葡萄酒、認識新朋友，一起度過愉快的週末下午。/);
-  assert.match(events, /width="3022" height="1642"/);
+  assert.match(events, /width="1892" height="1204"/);
   assert.match(byob, /想帶自己的酒去餐廳？/);
-  assert.match(byob, /width="3022" height="1644"/);
-  for (const [section, image] of [[map, 'map-background.svg'], [events, 'main-events.png'], [byob, 'main-byob.png']]) {
+  assert.match(byob, /width="1418" height="1286"/);
+  for (const [section, image] of [[map, 'map-background.svg'], [events, 'mobile-events.png'], [byob, 'mobile-byo.png']]) {
     assert.match(section, /<h2[^>]*><span data-lang="zh">[^<]+<\/span><span data-lang="en">[^<]+<\/span><\/h2>/);
     assert.match(section, /<p><span data-lang="zh">[^<]+<\/span><span data-lang="en">[^<]+<\/span><\/p>/);
     assert.ok(section.indexOf(`<img src="/images/${image}"`) > section.lastIndexOf('</p>'));
@@ -137,16 +137,20 @@ test('the Taiwan map, events and BYOB keep bilingual text before each image', ()
   }
 });
 
-test('only the two feature maps have mobile controls and the viewer ships with the homepage', () => {
+test('Events and BYOB use static pictures matched to the desktop layout', () => {
   const { publicFiles } = require('./assemble-site');
-  assert.ok(publicFiles.includes('feature-maps.js'));
-  assert.ok(navigationPages.every(page => !page.includes('feature-maps.js')));
-  const [, taiwan, events, byob] = home.split('</section>');
-  assert.doesNotMatch(taiwan, /map-window/);
-  for (const [section, id] of [[events, 'events'], [byob, 'byob']]) {
-    assert.ok(section.includes(`class="map-window" role="group" aria-labelledby="${id}-title"`));
-    assert.match(section, /class="map-play">[\s\S]*暫停[\s\S]*Pause[\s\S]*播放[\s\S]*Play/);
-    assert.match(section, /class="map-zoom">[\s\S]*放大[\s\S]*Zoom in[\s\S]*縮小[\s\S]*Zoom out/);
+  const [, , events, byob] = home.split('</section>');
+  const media = '(min-width: 48rem) and (min-height: 30rem), (min-width: 60rem)';
+  assert.ok(source('src/input.css').includes(`@media ${media} {`));
+  assert.doesNotMatch(home, /feature-maps\.js|map-window|map-tools/);
+  for (const [section, name] of [[events, 'events'], [byob, 'byo']]) {
+    const picture = section.match(/<picture class="feature-art">([\s\S]*?)<\/picture>/)[1];
+    assert.ok(picture.includes(`<source media="${media}"`));
+    assert.ok(picture.includes(`srcset="/images/desktop-${name}.png" width="3010" height="1630"`));
+    assert.ok(picture.includes(`<img src="/images/mobile-${name}.png"`));
+    for (const size of ['desktop', 'mobile']) {
+      assert.ok(publicFiles.includes(`images/${size}-${name}.png`));
+    }
   }
 });
 
