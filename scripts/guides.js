@@ -1,9 +1,9 @@
 'use strict';
-const { layout, copy, escapeHtml: esc } = require('./layout');
+const { layout, copy, escapeHtml: esc, guideOrigin } = require('./layout');
 const { siteOrigin } = require('./legal.config');
 const links = 'https://yellow-grapes-links.web.app';
 const monthNames = '一 二 三 四 五 六 七 八 九 十 十一 十二'.split(' ');
-const pathFor = g => '/guides/' + g.slug + '/';
+const pathFor = g => '/' + g.slug + '/';
 const label = (g, key) => g.en ? copy(g.zh[key], g.en[key]) :
   `<span lang="zh-Hant">${esc(g.zh[key])}</span>`;
 
@@ -38,20 +38,20 @@ function prose(text) {
   }).join('\n');
 }
 function frame(g, content) {
-  const path = g ? pathFor(g) : '/guides/';
+  const path = g ? pathFor(g) : '/';
   const title = {zh:(g?.zh.title||'選店指南')+' — Yellow Grapes',en:(g?.en?.title||g?.zh.title||'Guides')+' — Yellow Grapes'};
   const description = g?.zh.intro || '從一間店出發，探索台灣的葡萄酒風景。';
-  const head = `  <link rel="stylesheet" href="/guides/guides.css?v=2">
-  <script defer src="/guides/reader.js"></script>
-  <script defer src="/guides/poster.js"></script>
+  const head = `  <link rel="stylesheet" href="/guides.css?v=2">
+  <script defer src="/reader.js"></script>${g?'\n  <script defer src="/poster.js"></script>':''}
   <meta property="og:type" content="${g?'article':'website'}">
   ${g?.version?'<meta name="guide-version" content="'+esc(g.version)+'">\n  ':''}<meta property="og:site_name" content="Yellow Grapes">
-  <meta property="og:url" content="${siteOrigin+path}">
+  <meta property="og:url" content="${guideOrigin+path}">
   <meta property="og:title" content="${esc(title.zh)}">
   <meta property="og:description" content="${esc(description)}">
-  <meta property="og:image" content="${siteOrigin+esc(g?.shareImage||'/logo/app-icon.png')}">
+  <meta property="og:image" content="${guideOrigin+esc(g?.shareImage||'/logo/app-icon.png')}">
   <meta name="twitter:card" content="summary_large_image">`;
-  return layout({path,title,description,head,main:content,languages:['zh','en'],initial:'zh'});
+  return layout({path:'/guides/',canonical:guideOrigin+path,landingBase:siteOrigin,
+    title,description,head,main:content,languages:['zh','en'],initial:'zh'});
 }
 function cover(g) {
   return g.cover ? `<img src="${esc(g.cover)}" alt="" style="object-position:${g.focusX}% ${g.focusY}%">` :
@@ -125,7 +125,7 @@ function article(g, all, {linkHost='',mapEnabled=false,preview=false}={}) {
   });
   return frame(g,`<main id="main" class="guide-detail">
     <div class="guide-top">
-      <a href="/guides/">←　${copy('選店指南','Guides')}</a>
+      <a href="/">←　${copy('選店指南','Guides')}</a>
       <button data-share${preview?' disabled':' aria-haspopup="dialog" aria-controls="guide-share"'}>${copy('分享圖卡','Share a Story card')}　↗</button>
     </div>
     ${preview?'':shareDialog(g)}

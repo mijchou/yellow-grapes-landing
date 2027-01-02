@@ -2,9 +2,8 @@
 
 const fs = require('node:fs');
 const path = require('node:path');
-const { assetUrl, copy, escapeHtml, headerPages, pageFiles, storeBadges, layout, themeColor } = require('./layout');
+const { assetUrl, copy, escapeHtml, headerPages, pageFiles, storeBadges, layout, guideOrigin, themeColor } = require('./layout');
 const { siteOrigin } = require('./legal.config');
-
 const { renderMerchantClaim } = require('./merchant-claim');
 
 const title = {
@@ -147,7 +146,6 @@ function renderEventMap() {
 }
 
 function renderHeaderPage(page) {
-  if (page.path === '/guides/') return require('./guides').collection([]);
   if (page.path === '/merchant-claim/') return renderMerchantClaim(page);
   if (page.destination) {
     return `<!doctype html>
@@ -179,26 +177,25 @@ function renderHeaderPage(page) {
 }
 
 if (require.main === module) {
-  // Run the reader as the fallback is parsed. The last approved snapshot may
-  // still have an older reader and no HTML for a newly published guide.
-  const reader = fs.readFileSync(path.join(__dirname, '../guides/reader.js'), 'utf8');
+  // Older app builds can still open a /guides/<slug>/ link for a new article.
+  // Keep the destination fixed, and never forward unrelated 404s.
+  const forward = `<script>
+    const match = /^\\/guides\\/([a-z0-9]+(?:-[a-z0-9]+)*)(?:\\/|\\/index\\.html)?$/.exec(location.pathname);
+    if (match && match[1].length <= 80 && !['media','assets','index','404'].includes(match[1])) {
+      location.replace('${guideOrigin}/' + match[1] + '/' + location.search + location.hash);
+    }
+  </script>`;
   fs.writeFileSync(path.join(__dirname, '../404.html'), layout({
     path:'/404.html',languages:['zh','en'],initial:'zh',
-    title:{zh:'找不到頁面 — Yellow Grapes',en:'Page unavailable — Yellow Grapes'},
+    title:{zh:'找不到頁面',en:'Page unavailable'},
     description:'Yellow Grapes',
-    head:'  <meta name="robots" content="noindex">\n  <link rel="stylesheet" href="/guides/guides.css">\n  <script defer src="/guides/poster.js"></script>',
-    main:`<main id="main" class="guide-index" data-missing>
-    <section class="guide-empty">
-      <p data-loading hidden role="status">${copy('正在載入指南…','Loading guide…')}</p>
-      <p data-unavailable>${copy('這個頁面目前無法瀏覽。','This page is unavailable.')}</p>
-      <a href="/guides/">← ${copy('選店指南','Guides')}</a>　 <a href="/">${copy('首頁','Home')}</a>
-    </section></main>
-    <script>${reader}</script>`,
+    head:'  <meta name="robots" content="noindex">\n  '+forward,
+    main:`<main id="main" class="frame page-intro">
+      <p>${copy('這個頁面目前無法瀏覽。','This page is unavailable.')}</p>
+      <a href="${guideOrigin}/">← ${copy('選店指南','Guides')}</a>　 <a href="/">${copy('首頁','Home')}</a>
+    </main>`,
   }));
 
-  fs.writeFileSync(path.join(__dirname, '../creator-column/index.html'), renderHeaderPage({
-    zh: '選店指南', en: 'Guides', destination: '/guides/',
-  }));
   fs.writeFileSync(path.join(__dirname, '../index.html'), renderHome());
   fs.writeFileSync(path.join(__dirname, '../map/events/index.html'), renderEventMap());
   for (const page of headerPages) {

@@ -162,7 +162,7 @@
         if (host && !params.has('event') && guide && guide.length <= 80 &&
             /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(guide)) {
           const back = document.getElementById('eventPage');
-          back.href = '/guides/' + guide + '/';
+          back.href = 'https://guides.grapes.com.tw/' + guide + '/';
           back.textContent = '← 回到選店指南 · Back to the guide';
           document.getElementById('webOption').hidden = false;
           return;

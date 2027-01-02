@@ -12,6 +12,7 @@ const types = {
   '.js': 'text/javascript',
   '.css': 'text/css',
   '.png': 'image/png',
+  '.svg': 'image/svg+xml',
   '.webp': 'image/webp',
   '.woff2': 'font/woff2',
 };
@@ -36,6 +37,11 @@ for (const { path, outFile } of Object.values(pages)) {
 
 const demo = process.argv.includes('--guides') ?
   require('./preview-guides').demo(process.env.GUIDE_PREVIEW_IMAGES) : new Map();
+if (demo.size) {
+  routes.set('/reader.js', 'guides/reader.js');
+  routes.set('/poster.js', 'guides/poster.js');
+  routes.set('/guides.css', 'guides/guides.css');
+}
 const port = Number(process.env.PORT || 4173);
 createServer(async (request, response) => {
   const path = request.url.split('?')[0];

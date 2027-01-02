@@ -1,70 +1,5 @@
 'use strict';
 (() => {
-  const origin = 'https://asia-east1-yellow-grapes-prod.cloudfunctions.net/guidePublic';
-  const path = location.pathname.replace(/index\.html$/, '').replace(/\/?$/, '/');
-
-  async function refresh() {
-    if (location.hostname !== 'yellow.grapes.com.tw' ||
-        !/^\/guides\/(?:[a-z0-9-]{1,80}\/)?$/.test(path)) return;
-    const current = document.getElementById('main');
-    if (!current) return;
-    const title = document.querySelector('title');
-    function setTitle(labels) {
-      Object.assign(title.dataset, labels);
-      document.title = title.dataset[document.documentElement.lang === 'en' ? 'en' : 'zh'];
-    }
-    const pending = current.hasAttribute('data-missing') && current.querySelector('[data-loading]');
-    const originalTitle = {...title.dataset};
-    if (pending) {
-      current.querySelector('[data-unavailable]').hidden = true;
-      pending.hidden = false;
-      setTitle({zh:'選店指南 — Yellow Grapes', en:'Guides — Yellow Grapes'});
-    }
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 12000);
-    try {
-      const response = await fetch(origin + path, {
-        signal:controller.signal, cache:'no-store', credentials:'omit', redirect:'error',
-      });
-      if (response.status === 404 && path !== '/guides/') {
-        if (!current.hasAttribute('data-missing')) location.replace('/guides/');
-        return;
-      }
-      if (!response.ok) return;
-      const source = await response.text();
-      const html = new DOMParser().parseFromString(source, 'text/html');
-      const main = html.querySelector('main#main');
-      const canonical = html.querySelector('link[rel="canonical"]');
-      if (!main || !canonical || canonical.href !== location.origin + path ||
-          main.querySelector('script, iframe, object, embed, form')) return;
-      if (main.isEqualNode(current) || current.querySelector('#guide-share')?.open) return;
-      for (const image of main.querySelectorAll('img[src]')) {
-        const src = image.getAttribute('src');
-        if (!/^\/guides\/media\/[a-f0-9]{64}\.jpg$/.test(src)) return;
-        image.src = origin + src;
-      }
-      const dialog = main.querySelector('#guide-share');
-      if (dialog?.dataset.cover) {
-        if (!/^\/guides\/media\/[a-f0-9]{64}\.jpg$/.test(dialog.dataset.cover)) return;
-        dialog.dataset.cover = origin + dialog.dataset.cover;
-      }
-      setTitle(html.querySelector('title').dataset);
-      document.querySelector('link[rel="canonical"]').href = canonical.href;
-      current.replaceWith(main);
-      bind(main);
-      if (dialog) document.dispatchEvent(new Event('guide-loaded'));
-    } catch {
-      // A disconnected reader can still read the last static edition.
-    } finally {
-      clearTimeout(timer);
-      if (pending && current.isConnected) {
-        pending.hidden = true;
-        current.querySelector('[data-unavailable]').hidden = false;
-        setTitle(originalTitle);
-      }
-    }
-  }
-
   function bind(root) {
     const gallery = root.querySelector('.guide-gallery');
     if (gallery) {
@@ -102,6 +37,4 @@
   }
 
   bind(document);
-  refresh();
-  window.addEventListener('pageshow', e => { if (e.persisted) refresh(); });
 })();

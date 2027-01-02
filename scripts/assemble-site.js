@@ -1,17 +1,15 @@
-const { cpSync, mkdirSync } = require('node:fs');
+const { cpSync, mkdirSync, writeFileSync } = require('node:fs');
 const { resolve } = require('node:path');
 const { execFileSync } = require('node:child_process');
 const { build } = require('./build-store-config');
 const { pages } = require('./legal.config');
-const { headerPages, pageFiles, badgeFiles } = require('./layout');
-
+const { headerPages, pageFiles, guideOrigin, badgeFiles } = require('./layout');
 const { claimImages } = require('./merchant-claim');
 
 const root = resolve(__dirname, '..');
 // Keep source artwork and build scripts out of the public site.
 const publicFiles = [
   'index.html', '404.html', 'CNAME',
-  'creator-column/index.html', 'guides/reader.js', 'guides/poster.js', 'guides/guides.css',
   ...headerPages.flatMap(pageFiles),
   'site.js', 'dist/output.css', 'logo/app-icon.png',
   'images/sample.webp', 'images/map-background.svg',
@@ -29,6 +27,15 @@ function assemble(output, env, legalDir = root) {
   mkdirSync(output, { recursive: true });
   for (const file of publicFiles) {
     cpSync(resolve(root, file), resolve(output, file));
+  }
+  // Give existing bookmarks a real HTML redirect even without JavaScript.
+  const { renderHeaderPage } = require('./build-home');
+  for (const slug of ['test0001', 'test0002']) {
+    const directory = resolve(output, 'guides', slug);
+    mkdirSync(directory, { recursive: true });
+    writeFileSync(resolve(directory, 'index.html'), renderHeaderPage({
+      zh: '選店指南', en: 'Guides', destination: guideOrigin + '/' + slug + '/',
+    }));
   }
   for (const { path, outFile } of Object.values(pages)) {
     const source = resolve(legalDir, outFile);

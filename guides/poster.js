@@ -1,6 +1,6 @@
 'use strict';
 
-function bindGuidePoster() {
+(() => {
   const dialog = document.querySelector('#guide-share');
   if (!dialog) return;
 
@@ -10,7 +10,7 @@ function bindGuidePoster() {
   const send = find('[data-send]');
   const status = find('.share-status');
   const url = document.querySelector('[rel=canonical]').href;
-  const filename = 'yellow-grapes-' + new URL(url).pathname.split('/').filter(Boolean).at(-1) + '.png';
+  const filename = 'yellow-grapes-' + new URL(url).pathname.split('/')[1] + '.png';
   const english = () => document.documentElement.lang === 'en';
 
   // Use the published edition on screen, including the Chinese-only fallback.
@@ -39,7 +39,6 @@ function bindGuidePoster() {
     const sources = new Set([dialog.dataset.cover, first].filter(Boolean));
     for (const src of sources) {
       const image = new Image();
-      image.crossOrigin = 'anonymous';
       image.src = src;
       try {
         await image.decode();
@@ -236,7 +235,4 @@ function bindGuidePoster() {
       }
     }
   };
-}
-
-document.addEventListener('guide-loaded', bindGuidePoster);
-bindGuidePoster();
+})();

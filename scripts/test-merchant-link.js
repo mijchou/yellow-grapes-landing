@@ -114,7 +114,7 @@ const published = 'https://events.grapes.com.tw/event/2216fc8ac9c08af7bfde530a/'
 test('guide merchant links offer a safe way back without redirecting', async () => {
   const result = await follow('?id=shop&guide=taipei-wine-bars');
   assert.equal(result.webOption.hidden, false);
-  assert.equal(result.eventPage.href, '/guides/taipei-wine-bars/');
+  assert.equal(result.eventPage.href, 'https://guides.grapes.com.tw/taipei-wine-bars/');
   assert.deepEqual(result.destinations, []);
   for (const query of ['guide=..', 'guide=https://other.test/', 'guide=a&guide=b']) {
     assert.equal((await follow('?id=shop&' + query)).webOption.hidden, true);
@@ -194,8 +194,11 @@ test('assembled artifact contains merchant fallback, assets, and empty store con
     assert.equal(fs.readFileSync(path.join(directory, route, 'index.html'), 'utf8'), route);
   }
   const read = file => fs.readFileSync(path.join(directory, file), 'utf8');
-  for (const file of ['index.html', 'about/index.html', 'guides/index.html']) {
+  for (const file of ['index.html', 'about/index.html']) {
     assert.ok(read(file).includes('href="https://events.grapes.com.tw/"'), file);
+  }
+  for (const [alias, target] of [['guides',''], ['creator-column',''], ['guides/test0001','test0001/'], ['guides/test0002','test0002/']]) {
+    assert.ok(read(alias+'/index.html').includes('content="0; url=https://guides.grapes.com.tw/'+target+'"'));
   }
   for (const alias of ['monthly-events', 'wine-events']) {
     assert.ok(read(alias+'/index.html').includes('content="0; url=https://events.grapes.com.tw/"'));

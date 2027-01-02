@@ -29,48 +29,22 @@ function documentWith(zh, en) {
 const chinese = [{ title: '說明', body: '第一段。' }];
 const english = [{ title: 'Policy & scope', body: 'First paragraph.\n\n## Detail\nA < B\nNext line.' }];
 
-test('new guide URLs wait for Firebase before showing an unavailable page', async () => {
+test('old app builds can open new guide slugs without redirecting unrelated 404s', () => {
   const fallback = source('404.html');
-  const reader = source('guides/reader.js');
-  assert.ok(fallback.includes('<script>' + reader + '</script>'));
-  assert.match(fallback, /正在載入指南….*Loading guide…/);
-  for (const status of [200, 404, 503]) {
-    const pending = { hidden: true }, unavailable = { hidden: false };
-    const title = { dataset: { zh: '找不到頁面', en: 'Page unavailable' } };
-    const canonical = { href: 'https://yellow.grapes.com.tw/guides/new/' };
-    const article = { querySelector() {}, querySelectorAll() { return []; }, isEqualNode: () => false };
-    const main = {
-      isConnected: true, hasAttribute: name => name === 'data-missing',
-      querySelector: key => key === '[data-loading]' ? pending : unavailable,
-      replaceWith(node) { this.isConnected = node !== article; },
-    };
-    const document = {
-      documentElement: { lang: 'zh-Hant' }, getElementById: () => main,
-      querySelector: key => key === 'title' ? title : key === 'link[rel="canonical"]' ? canonical : null,
-    };
-    const parsed = {
-      querySelector: key => key === 'title' ? { dataset: { zh: '新指南', en: 'New guide' } }
-        : key === 'main#main' ? article : canonical,
-    };
-    let respond;
-    vm.runInNewContext(reader, {
-      window: { addEventListener() {} }, document,
-      location: new URL(canonical.href), AbortController, setTimeout, clearTimeout,
-      fetch: () => new Promise(resolve => { respond = resolve; }),
-      DOMParser: class { parseFromString() { return parsed; } },
-    });
-    assert.equal(pending.hidden, false);
-    assert.equal(unavailable.hidden, true);
-    assert.match(document.title, /選店指南/);
-    document.documentElement.lang = 'en';
-    respond({ status, ok: status === 200, text: async () => '' });
-    await new Promise(resolve => setImmediate(resolve));
-    assert.equal(main.isConnected, status !== 200);
-    assert.equal(document.title, status === 200 ? 'New guide' : 'Page unavailable');
-    if (status !== 200) {
-      assert.equal(pending.hidden, true);
-      assert.equal(unavailable.hidden, false);
-    }
+  const redirect = fallback.match(/<script>([\s\S]*?)<\/script>/)[1];
+  const follow = pathname => {
+    let target;
+    vm.runInNewContext(redirect, {location: {
+      pathname, search: '?ref=share', hash: '#main', replace: url => { target = url; },
+    }});
+    return target;
+  };
+  for (const suffix of ['', '/', '/index.html']) {
+    assert.equal(follow('/guides/taipei-1'+suffix), 'https://guides.grapes.com.tw/taipei-1/?ref=share#main');
+  }
+  for (const path of ['/guides/../','/guides/media/','/guides/one/map.json','/guides/a--b',
+    '/guides/'+'a'.repeat(81),'/guides/https://example.com','/guides/%2f','/merchant/','/other/']) {
+    assert.equal(follow(path), undefined, path);
   }
 });
 
@@ -186,7 +160,7 @@ test('header destinations and aliases have current bilingual pages', () => {
     const html = navigationPages[index];
     for (const file of pageFiles(page)) assert.equal(html, source(file));
     if (page.destination) {
-      assert.match(html, /http-equiv="refresh" content="0; url=https:\/\/events\.grapes\.com\.tw\/"/);
+      assert.ok(html.includes('http-equiv="refresh" content="0; url='+page.destination+'"'));
       assert.match(html, /name="theme-color" content="#F5E9CD"/);
       assert.doesNotMatch(html, /Coming soon/);
       continue;
@@ -194,11 +168,6 @@ test('header destinations and aliases have current bilingual pages', () => {
     assert.ok(html.includes(`rel="canonical" href="https://yellow.grapes.com.tw${page.path}"`));
     if (page.hidden) assert.ok(!html.includes(`href="${page.path}"`));
     else assert.ok(html.includes(`href="${page.path}" aria-current="page"`));
-    if (page.path === '/guides/') {
-      assert.match(html, /<h1>.*選店指南.*Guides/);
-      assert.match(source('creator-column/index.html'), /content="0; url=\/guides\/"/);
-      continue;
-    }
     if (page.path === '/merchant-claim/') {
       assert.match(html, /<h1 id="claim-title">/);
       assert.doesNotMatch(html, /Coming soon\.|noindex|即將推出/);
@@ -267,11 +236,11 @@ test('all pages share the masthead switch, navigation and separate social and co
   const localPages = navigationPages.filter((_, i) => !headerPages[i].destination);
   for (const html of [home, ...localPages, renderEventMap(), source('404.html'), ...policies]) {
     const [content, footer] = html.split('<footer');
-    const section = html.includes('id="claim-title"') || html.includes('class="guide-index">');
-    const badges = html === home || section;
+    const claim = html.includes('id="claim-title"');
+    const badges = html === home || claim;
     assert.equal(content.includes('class="site-header home-header"'), html === home);
     assert.equal(content.includes('has-store-badges'), badges);
-    assert.equal(content.includes('section-page'), section);
+    assert.equal(content.includes('section-page'), claim);
     assert.equal(content.includes('viewport-fit=cover'), badges);
     assert.equal(content.match(/name="theme-color" content="([^"]+)"/)[1], '#F5E9CD');
     const header = content.match(/<header[^>]*>([\s\S]*?)<\/header>/)[1];
@@ -285,11 +254,11 @@ test('all pages share the masthead switch, navigation and separate social and co
     assert.doesNotMatch(header, /#contact|每月活動|Monthly Events|下載 Yellow Grapes|\/download\//);
     assert.deepEqual([...header.matchAll(/href="([^"]+)"/g)].map(match => match[1]),
       ['/', 'https://apps.apple.com/app/id6784374207', 'https://play.google.com/store/apps/details?id=tw.com.grapes.yellow',
-        '/guides/', 'https://events.grapes.com.tw/', '/merchant-claim/']);
+        'https://guides.grapes.com.tw/', 'https://events.grapes.com.tw/', '/merchant-claim/']);
     assert.match(header, /class="wordmark" href="\/" lang="en">YELLOW GRAPES<\/a>/);
     assert.doesNotMatch(header, /回到首頁|>Home</);
-    assert.equal((header.match(/aria-current="page"/g) || []).length, section ? 1 : 0);
-    assert.match(header, /href="\/guides\/"[^>]*>.*選店指南.*Guides/);
+    assert.equal((header.match(/aria-current="page"/g) || []).length, claim ? 1 : 0);
+    assert.match(header, /href="https:\/\/guides\.grapes\.com\.tw\/"[^>]*>.*選店指南.*Guides/);
     assert.match(header, /href="https:\/\/events\.grapes\.com\.tw\/"[^>]*>.*葡萄酒活動.*Wine Events/);
     assert.match(header, /href="\/merchant-claim\/"[^>]*>.*認領店家.*Claim Your Business/);
     assert.doesNotMatch(header, /\/about\/|關於我們|About Us/);

@@ -92,8 +92,9 @@ test('public HTML, feed and sitemap agree and exclude private data and executabl
   }
   assert.ok(body.includes('class="wordmark" href="https://yellow.grapes.com.tw/"'));
   assert.ok(body.includes('href="/" aria-current="page"'));
+  assert.ok(body.includes('href="https://guides.grapes.com.tw/"'));
   assert.doesNotMatch(body, /\/about\/|關於我們|About Us/);
-  for (const path of ['guides/', 'merchant-claim/', 'privacy', 'terms']) {
+  for (const path of ['merchant-claim/', 'privacy', 'terms']) {
     assert.ok(body.includes('href="https://yellow.grapes.com.tw/'+path+'"'));
   }
   assert.doesNotMatch(body, /\/download\/|\/store-config\.js|calendar-title|品酒會、餐酒會與葡萄酒課程/);

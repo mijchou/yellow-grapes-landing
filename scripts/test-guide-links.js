@@ -27,15 +27,55 @@ test('guide fallback host only registers the two guide actions and provides stor
   assert.equal(app.sha256_cert_fingerprints[0],new Array(32).fill('AB').join(':'));
   for(const [route,query] of [['merchant','?id=a&guide=abc'],['map/guide','?slug=abc']]){
     const html=read(route+'/index.html');
-    assert(html.includes('name="theme-color" content="#F5E9CD"'));
-    assert(html.includes('background:#F5E9CD'));
+    assert.match(html,/name="theme-color" content="#F5E9CD"/);
+    assert.match(html,/background:#F5E9CD/);
     assert(html.includes(stores.ios) && html.includes(stores.android));
     const script=html.match(/<script>(.*?)<\/script>/s)[1];
     for(const search of [query,'?slug=../private','?guide=https://example.com/']){
-      const root='https://yellow.grapes.com.tw/guides/';
+      const root='https://guides.grapes.com.tw/';
+      assert(html.includes('id="back" href="'+root+'"'));
       const back={href:root};
       runInNewContext(script,{URLSearchParams,location:{search},document:{querySelector:()=>back}});
       assert.equal(back.href,search===query?root+'abc/':root);
     }
   }
+});
+
+test('Pages cutover requires a matching Hosting index, previews and app maps exactly once',async()=>{
+  const {checkMove}=require('./check-guide-move');
+  const slugs=['test0001','test0002'];
+  const version='a'.repeat(64);
+  const reader='https://guides.grapes.com.tw';
+  const index=prefix=>slugs.map(s=>'<a class="'+(prefix==='/'?'card-title':'guide-card')+'" href="'+prefix+s+'/">').join('');
+  let appReady=true,brokenPhoto=false,switched=false,wrongShop=false;
+  const request=async input=>{
+    const url=new URL(input);
+    if(url.hostname==='yellow.grapes.com.tw')
+      return new Response(switched?'<meta content="0; url='+reader+'/">':index('/guides/'));
+    assert(!switched,'Subsequent landing deployments should be independent of guide delivery');
+    if(url.pathname==='/') return new Response('<link rel="canonical" href="'+reader+'/">'+index('/'));
+    if(url.pathname==='/cover.jpg') return new Response('cover',{
+      headers:{'content-type':brokenPhoto?'text/html':'image/jpeg'},
+    });
+    const app=url.hostname==='asia-east1-yellow-grapes-prod.cloudfunctions.net';
+    const slug=url.pathname.split('/')[app?3:1];
+    assert(slugs.includes(slug));
+    if(url.pathname.endsWith('/map.json'))
+      return Response.json({slug,schema:1,version,merchantIds:[wrongShop&&app?'b':'a']},
+        {headers:app&&appReady?{'X-Guide-Source':'hosting'}:{}});
+    const canonical=reader+'/'+slug+'/';
+    return new Response('<link rel="canonical" href="'+canonical+'"><meta property="og:url" content="'+canonical+'">'+
+      '<meta property="og:image" content="'+reader+'/cover.jpg"><meta name="guide-version" content="'+version+'">');
+  };
+  await checkMove(request);
+  appReady=false;
+  await assert.rejects(checkMove(request),/previous publisher/);
+  appReady=true;
+  wrongShop=true;
+  await assert.rejects(checkMove(request),/out of sync/);
+  wrongShop=false;
+  brokenPhoto=true;
+  await assert.rejects(checkMove(request));
+  switched=true;
+  await checkMove(request);
 });

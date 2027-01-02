@@ -36,14 +36,14 @@ const storeBadges = `
             ${badgeImages.android}
           </a>`;
 const eventSite = 'https://events.grapes.com.tw/';
+const guideOrigin = 'https://guides.grapes.com.tw';
 const themeColor = '#F5E9CD';
 const headerPages = [
-  { path: '/guides/', zh: '選店指南', en: 'Guides' },
+  { path: '/guides/', zh: '選店指南', en: 'Guides', destination: guideOrigin + '/', aliases: ['/creator-column/'] },
   { path: '/wine-events/', zh: '葡萄酒活動', en: 'Wine Events', destination: eventSite, aliases: ['/monthly-events/'] },
   { path: '/merchant-claim/', zh: '認領店家', en: 'Claim Your Business' },
   { path: '/about/', zh: '關於我們', en: 'About Us', hidden: true },
 ];
-
 const sections = headerPages.filter(page => !page.hidden);
 
 function pageFiles({ path, aliases = [] }) {
@@ -57,8 +57,8 @@ const policies = [
 
 function links(items, path, landingBase) {
   return items.map(({ path: url, zh, en, destination }) => {
-    const current = path === url || (url === '/guides/' && path.startsWith(url)) ? ' aria-current="page"' : '';
-    const href = destination ? (landingBase ? '/' : destination) : landingBase + url;
+    const current = path === url ? ' aria-current="page"' : '';
+    const href = destination ? (landingBase && current ? '/' : destination) : landingBase + url;
     return `        <a href="${href}"${current}>${copy(zh, en)}</a>`;
   }).join('\n');
 }
@@ -121,8 +121,8 @@ function assetUrl(file, versioned) {
 }
 
 // Only the page template passes markup. Text from the legal documents is escaped first.
-function layout({ path, title, description, head = '', main, languages, initial, landingBase = '' }) {
-  const section = sections.some(page => path.startsWith(page.path));
+function layout({ path, title, description, head = '', main, languages, initial, landingBase = '', canonical = siteOrigin + path }) {
+  const section = sections.some(page => page.path === path);
   const badges = path === '/' || section;
   const classes = [badges && 'has-store-badges', section && 'section-page'].filter(Boolean).join(' ');
   return `<!doctype html>
@@ -134,7 +134,7 @@ function layout({ path, title, description, head = '', main, languages, initial,
   <meta name="theme-color" content="${themeColor}">
   <title data-zh="${escapeHtml(title.zh)}" data-en="${escapeHtml(title.en)}">${escapeHtml(title[initial])}</title>
   <meta name="description" content="${escapeHtml(description)}">
-  <link rel="canonical" href="${siteOrigin}${path}">
+  <link rel="canonical" href="${escapeHtml(canonical)}">
   <link rel="icon" type="image/png" sizes="1024x1024" href="/logo/app-icon.png?v=2">
   <link rel="apple-touch-icon" href="/logo/app-icon.png?v=2">
   <link rel="preload" href="/fonts/urbanist-latin.woff2" as="font" type="font/woff2" crossorigin>
@@ -152,4 +152,4 @@ ${footer(path, landingBase)}
 `;
 }
 
-module.exports = { assetUrl, copy, escapeHtml, headerPages, pageFiles, stores, badgeFiles, storeBadges, layout, themeColor };
+module.exports = { assetUrl, copy, escapeHtml, headerPages, pageFiles, stores, badgeFiles, storeBadges, layout, guideOrigin, themeColor };

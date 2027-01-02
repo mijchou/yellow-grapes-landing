@@ -62,7 +62,7 @@ exports.guidePublic=onRequest({
 },(req,res)=>{
   const project=process.env.GCLOUD_PROJECT||process.env.GOOGLE_CLOUD_PROJECT;
   if(project!=='yellow-grapes-prod') return res.status(404).end();
-  return require('./public').serve(getStorage().bucket(project+'-media'),req,res);
+  return require('./public').serve(req,res);
 });
 
 // Publish immediately after an editorial action. Lease updates do not retrigger

@@ -11,14 +11,14 @@ with sync_playwright() as api:
         page.set_default_timeout(5000)
         errors = []
         page.on('pageerror', lambda error: errors.append(str(error)))
-        page.goto(base + '/guides/')
+        page.goto(base + '/')
         card = page.locator('.guide-card').first
         assert card.locator('a').count() == 2
         for selector in ['.guide-tags span', '.guide-summary', '.guide-meta time']:
             card.locator(selector).first.click()
-            assert page.url == base + '/guides/'
+            assert page.url == base + '/'
         card.locator('.card-title').click()
-        page.wait_for_url(base + '/guides/taipei-wine-bars/')
+        page.wait_for_url(base + '/taipei-wine-bars/')
         page.evaluate("""native => {
             Object.defineProperties(navigator, {
                 clipboard: {value: {writeText: async url => window.copied = url}},
@@ -47,7 +47,7 @@ with sync_playwright() as api:
             if author.startswith('By'):
                 assert any(text.endswith('…') for text in labels)
             page.locator('[data-copy]').click()
-            assert page.evaluate('window.copied') == 'https://yellow.grapes.com.tw/guides/taipei-wine-bars/'
+            assert page.evaluate('window.copied') == 'https://guides.grapes.com.tw/taipei-wine-bars/'
             share = page.locator('[data-send]')
             assert share.is_visible() == native
             if native:

@@ -2,7 +2,7 @@
 const {mkdirSync,writeFileSync}=require('node:fs');
 const {join,resolve}=require('node:path');
 const {execFileSync}=require('node:child_process');
-const {stores,themeColor}=require('./layout');
+const {stores,guideOrigin,themeColor}=require('./layout');
 const root=process.argv[2]?resolve(process.argv[2]):resolve(__dirname,'../guide-links/public');
 const dir=join(root,'.well-known');
 if(!process.env.PLAY_APP_SIGNING_CERT_SHA256) throw Error('Provide the Play signing fingerprint');
@@ -22,6 +22,6 @@ for(const target of ['merchant','map/guide']) {
 <p>請安裝或更新 Yellow Grapes，再回指南點選開啟。如果仍無法開啟，請使用手機的預設瀏覽器。</p>
 <p lang="en">Install or update Yellow Grapes. Return to the guide and tap the app link again in your phone’s browser.</p>
 <nav><a href="${stores.ios}">App Store</a><a href="${stores.android}">Google Play</a></nav>
-<a id="back" href="https://yellow.grapes.com.tw/guides/">← 回到選店指南 · Back to guides</a></main>
+<a id="back" href="${guideOrigin}/">← 回到選店指南 · Back to guides</a></main>
 <script>const q=new URLSearchParams(location.search),slug=q.get('slug')||q.get('guide');if(slug&&/^[a-z0-9-]{1,80}$/.test(slug))document.querySelector('#back').href+=slug+'/';</script></html>`);
 }

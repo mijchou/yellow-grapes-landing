@@ -5,9 +5,9 @@ const {fixture}=require('./fixtures');
 const {adminAction,panelOnly}=require('../admin');
 const {buildFiles,coverPath}=require('../render');
 const {merchantData,validate,draft,project,Invalid,hash}=require('../model');
-const {manifestOf,publish,queueMerchant,verified}=require('../publisher');
+const {manifestOf,publish,queueMerchant}=require('../publisher');
 const {related,collection,article,prose,links}=require('../shared/scripts/guides');
-const deploy=require('../../scripts/guide-deploy');
+const {verified}=require('../hosting');
 const {publicFiles}=require('../../scripts/assemble-site');
 const projectId='yellow-grapes-dev';
 const editor=({db,bucket,id})=>(op,args={})=>adminAction(db,bucket,'editor-uid',{op,id,...args});
@@ -58,16 +58,20 @@ test('private draft, preview, publish five, draft six, update, review, withdraw 
     assert.match(html,/class="has-store-badges section-page"/);
     assert.match(html,/name="theme-color" content="#F5E9CD"/);
     const header=html.split('</header>')[0];
-    assert.match(header,/class="wordmark" href="\/"/);
+    assert.match(header,/class="wordmark" href="https:\/\/yellow\.grapes\.com\.tw\/"/);
     assert.doesNotMatch(header,/回到首頁|>Home</);
-    assert.match(header,/href="\/guides\/" aria-current="page">.*選店指南.*Guides/);
+    assert.match(header,/href="\/" aria-current="page">.*選店指南.*Guides/);
     assert.equal(header.match(/-download\.png/g).length,2);
   }
+  for(const name of ['poster.js','images/ios-download.png','images/android-download.png']){
+    assert(first.files.has(name) && page.includes('src="/'+name+'"'),name);
+  }
+  assert.match(page,/data-share[^>]*>.*分享圖卡/);
+  assert.match(page,/複製文章連結/);
+  assert.match(page,/data-cover="\/media\/[a-f0-9]+\.jpg" data-x="40" data-y="70"/);
   assert.match(page,/2026 五月/);
-  assert(first.files.has('poster.js') && page.includes('src="/guides/poster.js"'));
-  assert(page.includes('分享圖卡') && page.includes('複製文章連結'));
   assert.match(page,/May 2026/);
-  assert.match(page,/og:image" content="https:\/\/yellow.grapes.com.tw\/guides\/media\//);
+  assert.match(page,/og:image" content="https:\/\/guides\.grapes\.com\.tw\/media\//);
   assert.match(page,/map\/guide\/\?slug=taipei-wine-bars/);
   assert.match(page,/&lt;script&gt;/);
   assert.match(page,/<strong>店家<\/strong>/);
@@ -126,7 +130,8 @@ test('removed photos never cause automatic selection, even when the last shop di
   for(const key of f.ids) f.docs.delete('merchants/'+key);
   const withdrawn=await build(f);
   assert(!withdrawn.results[0].live);
-  assert.equal(withdrawn.files.size,4);
+  assert.doesNotMatch(read(withdrawn.files,'sitemap.xml'),/taipei-wine-bars/);
+  assert(![...withdrawn.files.keys()].some(k=>k.startsWith('media/')));
   assert.equal((await call('get')).content.photos.length,2);
 });
 
@@ -140,7 +145,7 @@ test('a custom cover stays private until approved, never adds an unselected gall
   await call('publish',{version:1});
   assert.match(read((await build(f)).files,'taipei-wine-bars/index.html'),/guide-still/);
   for(const id of f.ids) f.docs.get('merchants/'+id).status='closed';
-  assert.equal((await build(f)).files.size,4);
+  assert(![...(await build(f)).files.keys()].some(k=>k.startsWith('media/')));
 });
 
 test('duplicate slugs stay reserved and network errors cannot silently drop an image',async()=>{
@@ -159,9 +164,8 @@ test('only a matching collection, article and map confirm delivery. Withdrawn UR
     if(offline) await call('unpublish',{version:1});
     const {files,results}=await build(f);
     const manifest=manifestOf(files),{version}=manifest;
-    deploy.validate(manifest,version);
     const get=async url=>{
-      const path=new URL(url).pathname.slice('/guidePublic/guides/'.length);
+      const path=new URL(url).pathname.replace(/^\/(?:guidePublic\/guides\/)?/,'');
       const key=!path||path.endsWith('/')?path+'index.html':path;
       if(key==='release.json') return Response.json({version});
       return files.has(key)?new Response(files.get(key)):new Response('',{status:404});
@@ -170,9 +174,6 @@ test('only a matching collection, article and map confirm delivery. Withdrawn UR
     assert(!await verified(hash('wrong'),results,get));
     const broken=async url=>url.includes('map.json')?Response.json({version:'wrong'}):get(url);
     assert(!await verified(version,results,broken));
-    const entries={...manifest.entries,'../index.html':hash('invalid')};
-    const rogue=hash(JSON.stringify(entries));
-    assert.throws(()=>deploy.validate({entries,version:rogue,renderer:1},rogue));
   }
   assert(publicFiles.includes('404.html'));
   assert(!publicFiles.some(p=>p.includes('preview')));
@@ -187,61 +188,11 @@ test('collection counts, selected-only gallery and related articles follow edito
   for(const n of [0,1,2,3,5]) assert.equal((collection(guides.slice(0,n)).match(/class="guide-card"/g)||[]).length,n);
   const card=collection([row]).match(/<article class="guide-card">([\s\S]*?)<\/article>/)[1];
   const anchors=[...card.matchAll(/<a class="([^"]+)" href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/g)];
-  assert.deepEqual(anchors.map(m=>[m[1],m[2]]),[['card-image guide-cover','/guides/one/'],['card-title','/guides/one/']]);
+  assert.deepEqual(anchors.map(m=>[m[1],m[2]]),[['card-image guide-cover','/one/'],['card-title','/one/']]);
   assert.match(anchors[0][3],/guide-monogram/);
   assert.equal(anchors[1][3],'<span lang="zh-Hant">A</span>');
   assert.doesNotMatch(anchors[0][3]+anchors[1][3],/guide-(meta|summary|tags)/);
   assert.doesNotMatch(article(row,[]),/data-step|guide-related|guide-map/);
-});
-
-test('Pages builds preserve every non-guide byte, reject stale packages and remove withdrawn assets',async t=>{
-  const fs=require('node:fs'),path=require('node:path');
-  const baseDir=fs.mkdtempSync(path.join(require('node:os').tmpdir(),'guide-test-'));
-  t.after(()=>fs.rmSync(baseDir,{recursive:true,force:true}));
-  const f=await fixture(),call=editor(f),record=path.join(baseDir,'candidate.json');
-  const root=path.join(baseDir,'site');
-  const write=(name,text)=>{
-    const file=path.join(root,name);
-    fs.mkdirSync(path.dirname(file),{recursive:true});
-    fs.writeFileSync(file,text);
-  };
-  for (const route of ['index.html','CNAME','.well-known/apple-app-site-association','merchant/index.html',
-    'map/events/index.html','privacy.html','terms.html','manager-invite/index.html','guides/index.html'])
-    write(route,'frozen '+route);
-  const base=deploy.inventory(root);
-  const assemble=(version='',dir=root)=>deploy.run('assemble',dir,version,f.bucket,null,record);
-  const confirm=()=>deploy.run('confirm',root,'',f.bucket,
-    async()=>Response.json(JSON.parse(fs.readFileSync(record))),record);
-  await assemble();
-  await confirm();
-  await call('save',{version:0,content:f.content});
-  await call('publish',{version:1});
-  async function candidate(){
-    const {files}=await build(f),manifest=manifestOf(files);
-    await require('../publisher').stage(f.bucket,files,manifest);
-    f.objects.set('_guides/packages/requested.json',Buffer.from(JSON.stringify({version:manifest.version})));
-    return manifest.version;
-  }
-  const first=await candidate();
-  const release=path.join(baseDir,'release');
-  await assemble(first,release);
-  assert.deepEqual(deploy.inventory(release),base);
-  assert(fs.existsSync(path.join(release,'guides/taipei-wine-bars/map.json')));
-  await confirm();
-  await assert.rejects(assemble(),/fresh site assembly/);
-  const fresh=path.join(baseDir,'fresh');
-  fs.cpSync(root,fresh,{recursive:true,filter:file=>path.basename(file)!=='release.json'});
-  await assemble('',fresh);
-  assert(fs.existsSync(path.join(fresh,'guides/taipei-wine-bars/map.json')));
-  await call('unpublish',{version:1});
-  const next=await candidate();
-  const withdrawn=path.join(baseDir,'withdrawn');
-  await assert.rejects(assemble(first,path.join(baseDir,'superseded')),/Superseded/);
-  await assemble(next,withdrawn);
-  assert.deepEqual(deploy.inventory(withdrawn),base);
-  assert(!fs.existsSync(path.join(withdrawn,'guides/taipei-wine-bars')));
-  assert(!fs.existsSync(path.join(withdrawn,'guides/media')));
-  await assert.rejects(deploy.run('guard',root,'',null,async()=>Response.json({version:first})),/Existing guides/);
 });
 
 test('staging failures retry without losing drafts and pending jobs survive concurrent changes',async()=>{
@@ -266,35 +217,4 @@ test('staging failures retry without losing drafts and pending jobs survive conc
   await publish(f.db,f.bucket,projectId);
   assert.equal((await call('get')).status,'offline');
   assert.equal((await call('get')).content.slug,f.content.slug);
-});
-
-test('immediate reader restricts article, shop list and selected photos to the latest public release', async()=>{
-  const {publicFile,origin}=require('../public');
-  const f=await fixture(),call=editor(f);
-  const get=async url=>{
-    const data=await publicFile(f.bucket,new URL(url).pathname.slice(new URL(origin).pathname.length));
-    return data?new Response(data.body):new Response(null,{status:404});
-  };
-  const release=async()=>{
-    const {files,results}=await build(f),manifest=manifestOf(files);
-    await require('../publisher').stage(f.bucket,files,manifest);
-    f.objects.set('_guides/packages/requested.json',Buffer.from(JSON.stringify({version:manifest.version})));
-    assert(await verified(manifest.version,results,get));
-    return files;
-  };
-  assert.match((await publicFile(f.bucket,'/guides/')).body,/第一篇/);
-  await call('save',{version:0,content:f.content});
-  for (const path of ['/guides/taipei-wine-bars/','/guides/../','/guides/media/abc.jpg',
-    '/_guides/packages/requested.json','/guides/reader.js','/guides/%2e%2e/']) {
-    assert.equal(await publicFile(f.bucket,path),null);
-  }
-  await call('publish',{version:1});
-  const files=await release();
-  const media='/guides/'+[...files.keys()].find(k=>k.endsWith('.jpg'));
-  assert.equal((await publicFile(f.bucket,media)).type,'image/jpeg');
-  assert.equal((await publicFile(f.bucket,'/guides/taipei-wine-bars/map.json')).type,'application/json');
-  await call('unpublish',{version:1});
-  await release();
-  assert.equal(await publicFile(f.bucket,media),null);
-  assert.equal(await publicFile(f.bucket,'/guides/taipei-wine-bars/'),null);
 });

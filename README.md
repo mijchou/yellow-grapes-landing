@@ -12,7 +12,7 @@ The homepage and tests work without Firebase credentials. For a full preview, `n
 
 | Change | Source |
 | --- | --- |
-| Homepage, map sections, placeholder pages and event redirects | [scripts/build-home.js](scripts/build-home.js) |
+| Homepage, map sections, placeholder pages and link redirects | [scripts/build-home.js](scripts/build-home.js) |
 | 認領店家 page, captions, galleries and section menu | [scripts/merchant-claim.js](scripts/merchant-claim.js), [merchant-claim/claim.css](merchant-claim/claim.css), [merchant-claim/claim.js](merchant-claim/claim.js) |
 | Header, footer, contact links, icons and shared page structure | [scripts/layout.js](scripts/layout.js) |
 | 選店指南 pages, typography and gallery controls | [scripts/guides.js](scripts/guides.js), [guides](guides/) |
@@ -57,6 +57,12 @@ The phone screenshots use WebP files in `merchant-claim/images/`. To refresh the
 GitHub Actions publishes on a push to main or a manual deployment. The build reads the official policy text from Firestore each time. Edit policies in the master panel and run a new deployment after publication there. Keep /privacy and /terms stable for the app and store listings.
 
 The homepage includes working fallback store links. The deployment variables `IOS_APP_STORE_URL` and `ANDROID_PLAY_STORE_URL` supply overrides. Keep the iOS banner marker in the homepage template. The existing contact service and its historical messages are independent of the website. The site links directly to email, Instagram and Threads.
+
+## 選店指南
+
+The [guide collection](https://guides.grapes.com.tw/) and articles are published together on the dedicated Firebase Hosting site `yellow-grapes-guides-prod`. The master panel controls their content. Run `npm run preview:guides` for a local example at [the site root](http://127.0.0.1:4173/). The [guide publisher notes](guide-service/README.md) cover testing and the first domain switch.
+
+GitHub Pages retains forwarding pages for `/guides/`, `/creator-column/` and the original article links. Older app versions can still open a guide through `/guides/{slug}/`. On the first deployment `scripts/check-guide-move.js` checks that the new domain, app maps, articles and images are ready. Later edits in the master panel no longer trigger a Pages build.
 
 ## Wine events
 

@@ -5,7 +5,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#F5E9CD">
-  <title data-zh="找不到頁面 — Yellow Grapes" data-en="Page unavailable — Yellow Grapes">找不到頁面 — Yellow Grapes</title>
+  <title data-zh="找不到頁面" data-en="Page unavailable">找不到頁面</title>
   <meta name="description" content="Yellow Grapes">
   <link rel="canonical" href="https://yellow.grapes.com.tw/404.html">
   <link rel="icon" type="image/png" sizes="1024x1024" href="/logo/app-icon.png?v=2">
@@ -15,8 +15,12 @@
   <script src="/site.js"></script>
   <script defer src="/store-config.js"></script>
   <meta name="robots" content="noindex">
-  <link rel="stylesheet" href="/guides/guides.css">
-  <script defer src="/guides/poster.js"></script>
+  <script>
+    const match = /^\/guides\/([a-z0-9]+(?:-[a-z0-9]+)*)(?:\/|\/index\.html)?$/.exec(location.pathname);
+    if (match && match[1].length <= 80 && !['media','assets','index','404'].includes(match[1])) {
+      location.replace('https://guides.grapes.com.tw/' + match[1] + '/' + location.search + location.hash);
+    }
+  </script>
 </head>
 <body id="top">
   <a class="skip-link" href="#main"><span data-lang="zh">跳至主要內容</span><span data-lang="en">Skip to content</span></a>
@@ -27,127 +31,17 @@
         <span class="platforms" lang="en"><a href="https://apps.apple.com/app/id6784374207" data-store="ios">iOS</a> / <a href="https://play.google.com/store/apps/details?id=tw.com.grapes.yellow" data-store="android">Android</a></span>
       </div>
       <nav class="header-links">
-        <a href="/guides/"><span data-lang="zh">選店指南</span><span data-lang="en">Guides</span></a>
+        <a href="https://guides.grapes.com.tw/"><span data-lang="zh">選店指南</span><span data-lang="en">Guides</span></a>
         <a href="https://events.grapes.com.tw/"><span data-lang="zh">葡萄酒活動</span><span data-lang="en">Wine Events</span></a>
         <a href="/merchant-claim/"><span data-lang="zh">認領店家</span><span data-lang="en">Claim Your Business</span></a>
       </nav>
       <button type="button" id="langToggle" hidden></button>
     </div>
   </header>
-<main id="main" class="guide-index" data-missing>
-    <section class="guide-empty">
-      <p data-loading hidden role="status"><span data-lang="zh">正在載入指南…</span><span data-lang="en">Loading guide…</span></p>
-      <p data-unavailable><span data-lang="zh">這個頁面目前無法瀏覽。</span><span data-lang="en">This page is unavailable.</span></p>
-      <a href="/guides/">← <span data-lang="zh">選店指南</span><span data-lang="en">Guides</span></a>　 <a href="/"><span data-lang="zh">首頁</span><span data-lang="en">Home</span></a>
-    </section></main>
-    <script>'use strict';
-(() => {
-  const origin = 'https://asia-east1-yellow-grapes-prod.cloudfunctions.net/guidePublic';
-  const path = location.pathname.replace(/index\.html$/, '').replace(/\/?$/, '/');
-
-  async function refresh() {
-    if (location.hostname !== 'yellow.grapes.com.tw' ||
-        !/^\/guides\/(?:[a-z0-9-]{1,80}\/)?$/.test(path)) return;
-    const current = document.getElementById('main');
-    if (!current) return;
-    const title = document.querySelector('title');
-    function setTitle(labels) {
-      Object.assign(title.dataset, labels);
-      document.title = title.dataset[document.documentElement.lang === 'en' ? 'en' : 'zh'];
-    }
-    const pending = current.hasAttribute('data-missing') && current.querySelector('[data-loading]');
-    const originalTitle = {...title.dataset};
-    if (pending) {
-      current.querySelector('[data-unavailable]').hidden = true;
-      pending.hidden = false;
-      setTitle({zh:'選店指南 — Yellow Grapes', en:'Guides — Yellow Grapes'});
-    }
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 12000);
-    try {
-      const response = await fetch(origin + path, {
-        signal:controller.signal, cache:'no-store', credentials:'omit', redirect:'error',
-      });
-      if (response.status === 404 && path !== '/guides/') {
-        if (!current.hasAttribute('data-missing')) location.replace('/guides/');
-        return;
-      }
-      if (!response.ok) return;
-      const source = await response.text();
-      const html = new DOMParser().parseFromString(source, 'text/html');
-      const main = html.querySelector('main#main');
-      const canonical = html.querySelector('link[rel="canonical"]');
-      if (!main || !canonical || canonical.href !== location.origin + path ||
-          main.querySelector('script, iframe, object, embed, form')) return;
-      if (main.isEqualNode(current) || current.querySelector('#guide-share')?.open) return;
-      for (const image of main.querySelectorAll('img[src]')) {
-        const src = image.getAttribute('src');
-        if (!/^\/guides\/media\/[a-f0-9]{64}\.jpg$/.test(src)) return;
-        image.src = origin + src;
-      }
-      const dialog = main.querySelector('#guide-share');
-      if (dialog?.dataset.cover) {
-        if (!/^\/guides\/media\/[a-f0-9]{64}\.jpg$/.test(dialog.dataset.cover)) return;
-        dialog.dataset.cover = origin + dialog.dataset.cover;
-      }
-      setTitle(html.querySelector('title').dataset);
-      document.querySelector('link[rel="canonical"]').href = canonical.href;
-      current.replaceWith(main);
-      bind(main);
-      if (dialog) document.dispatchEvent(new Event('guide-loaded'));
-    } catch {
-      // A disconnected reader can still read the last static edition.
-    } finally {
-      clearTimeout(timer);
-      if (pending && current.isConnected) {
-        pending.hidden = true;
-        current.querySelector('[data-unavailable]').hidden = false;
-        setTitle(originalTitle);
-      }
-    }
-  }
-
-  function bind(root) {
-    const gallery = root.querySelector('.guide-gallery');
-    if (gallery) {
-      const slides = [...gallery.querySelectorAll('figure')];
-      let index = 0, start;
-      const move = direction => {
-        slides[index].hidden = true;
-        index = (index + direction + slides.length) % slides.length;
-        slides[index].hidden = false;
-      };
-      gallery.querySelectorAll('[data-step]').forEach(button => {
-        button.onclick = () => move(+button.dataset.step);
-      });
-      gallery.tabIndex = 0;
-      gallery.onkeydown = e => {
-        if (e.key === 'ArrowLeft') move(-1);
-        if (e.key === 'ArrowRight') move(1);
-        if (e.key === 'Enter' && e.target === gallery) gallery.classList.toggle('is-fit');
-      };
-      gallery.onpointerdown = e => {
-        if (e.target.tagName !== 'IMG') return;
-        e.target.setPointerCapture(e.pointerId);
-        start = [e.clientX,e.clientY];
-      };
-      gallery.ondragstart = () => false;
-      gallery.onpointercancel = () => {start = null;};
-      gallery.onpointerup = e => {
-        if (!start) return;
-        const dx = e.clientX-start[0], dy = e.clientY-start[1];
-        start = null;
-        if (Math.abs(dx) > 35 && Math.abs(dx)>Math.abs(dy)) move(dx<0?1:-1);
-        else if (Math.hypot(dx,dy) < 8) gallery.classList.toggle('is-fit');
-      };
-    }
-  }
-
-  bind(document);
-  refresh();
-  window.addEventListener('pageshow', e => { if (e.persisted) refresh(); });
-})();
-</script>
+<main id="main" class="frame page-intro">
+      <p><span data-lang="zh">這個頁面目前無法瀏覽。</span><span data-lang="en">This page is unavailable.</span></p>
+      <a href="https://guides.grapes.com.tw/">← <span data-lang="zh">選店指南</span><span data-lang="en">Guides</span></a>　 <a href="/"><span data-lang="zh">首頁</span><span data-lang="en">Home</span></a>
+    </main>
   <footer class="site-footer">
     <div class="frame">
       <section class="footer-column footer-downloads" aria-labelledby="downloads-title">

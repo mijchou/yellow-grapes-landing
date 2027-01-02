@@ -3,8 +3,9 @@ const {readFileSync} = require('node:fs');
 const {join} = require('node:path');
 const sharp=require('sharp');
 const {collection,article,links}=require('./shared/scripts/guides');
-const {hash,project,merchantData,check}=require('./model');
-const {badgeFiles}=require('./shared/scripts/layout');
+const {layout,guideOrigin,badgeFiles}=require('./shared/scripts/layout');
+const {siteOrigin}=require('./shared/scripts/legal.config');
+const {hash,project,merchantData,check,slugOK}=require('./model');
 const asset=path=>readFileSync(join(__dirname,'shared',path));
 async function merchants(db,bucket,ids) {
   const rows=new Map();
@@ -62,9 +63,10 @@ async function buildFiles(db,bucket,requests,options) {
   function image(bytes) {
     const name='media/'+hash(bytes)+'.jpg';
     files.set(name,bytes);
-    return '/guides/'+name;
+    return '/'+name;
   }
   for (const {id,data} of requests) {
+    check(slugOK(data.slug),'無效的網址');
     const info={id,request:data.request,slug:data.slug,live:false,issues:[],version:data.version};
     results.push(info);
     if (!data.target) {
@@ -74,6 +76,7 @@ async function buildFiles(db,bucket,requests,options) {
     const snap=await db.doc('guideRevisions/'+id+'/versions/'+data.target).get();
     check(snap.exists,'找不到已確認的版本');
     const d=snap.data().content;
+    check(d.slug===data.slug && !guides.some(g=>g.slug===d.slug),'指南網址不符或重複');
     const rows=await merchants(db,bucket,d.merchantIds);
     const {guide,issues}=await project(d,rows,async(key)=>{
       const path=key.startsWith('custom-')?coverPath(id,key):key;
@@ -87,7 +90,7 @@ async function buildFiles(db,bucket,requests,options) {
     info.issues=issues.map(issue=>(d.english?'中、英 · ':'中文 · ')+issue);
     if (!guide) continue;
     if(guide.cover) {
-      const bytes=files.get(guide.cover.slice('/guides/'.length));
+      const bytes=files.get(guide.cover.slice(1));
       const {width,height}=await sharp(bytes).metadata();
       const w=Math.min(width,Math.round(height*1200/630)), h=Math.max(1,Math.round(w*630/1200));
       const left=Math.round((width-w)*guide.focusX/100), top=Math.round((height-h)*guide.focusY/100);
@@ -101,6 +104,16 @@ async function buildFiles(db,bucket,requests,options) {
   guides.sort((a,b)=>b.month.localeCompare(a.month)||a.slug.localeCompare(b.slug));
   put('index.html',collection(guides));
   for(const file of ['reader.js','poster.js','guides.css']) put(file,asset('guides/'+file));
+  for(const file of [...badgeFiles,'site.js','dist/output.css','fonts/urbanist-latin.woff2','fonts/OFL.txt','logo/app-icon.png'])
+    put(file,asset(file));
+  put('404.html',layout({path:'/guides/',landingBase:siteOrigin,canonical:guideOrigin+'/',
+    title:{zh:'找不到指南',en:'Guide unavailable'},description:'Guide unavailable',
+    head:'  <meta name="robots" content="noindex">',languages:['zh','en'],initial:'zh',
+    main:'<main id="main" class="frame page-intro"><h1>找不到指南 · Guide unavailable</h1><a href="/">← 選店指南 · Guides</a></main>'}));
+  put('robots.txt',`User-agent: *\nAllow: /\nSitemap: ${guideOrigin}/sitemap.xml\n`);
+  const urls=['/',...guides.map(g=>'/'+g.slug+'/')];
+  put('sitemap.xml','<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+
+    urls.map(path=>'<url><loc>'+guideOrigin+path+'</loc></url>').join('\n')+'</urlset>');
   for(const g of guides) {
     put(g.slug+'/index.html',article(g,guides,options));
     put(g.slug+'/map.json',JSON.stringify({schema:1,slug:g.slug,version:g.version,
