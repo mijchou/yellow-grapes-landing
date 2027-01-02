@@ -12,6 +12,11 @@ with sync_playwright() as api:
         errors = []
         page.on('pageerror', lambda error: errors.append(str(error)))
         page.goto(base + '/')
+        assert page.evaluate("""() => {
+            const background = getComputedStyle(document.body)
+            return background.backgroundImage.includes('background-guidepage.svg') &&
+                !background.backgroundAttachment.includes('fixed')
+        }""")
         card = page.locator('.guide-card').first
         assert card.locator('a').count() == 2
         for selector in ['.guide-tags span', '.guide-summary', '.guide-meta time']:

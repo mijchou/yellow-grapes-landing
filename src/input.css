@@ -52,6 +52,24 @@ body {
   background: url("/images/map-pattern.png") center / cover no-repeat;
 }
 
+/* Scroll with the document. Fade each repeat into the next pale top on long pages. */
+.guide-background {
+  --art: url("/images/background-guidepage.svg");
+  --art-height: calc(100vw * 6381 / 2694);
+  --art-top: calc(var(--header-offset) - 18vw);
+}
+.event-background {
+  --art: url("/images/background-eventpage.svg");
+  --art-height: calc(100vw * 6495 / 3117);
+  --art-top: var(--header-offset);
+}
+.guide-background, .event-background {
+  background-image: linear-gradient(var(--page-bg), transparent 2%, transparent 92%, var(--page-bg)), var(--art);
+  background-position: center var(--art-top);
+  background-size: 100vw var(--art-height);
+  background-repeat: repeat-y;
+}
+
 main { flex: 1 0 auto; }
 .frame {
   width: min(100% - 2 * var(--gutter), 94rem);
@@ -338,7 +356,7 @@ html[lang="zh-Hant"] .header-links [data-lang="zh"] { display: block; }
   max-width: none;
 }
 .taiwan-art {
-  --island-width: min(41.8vw, calc((100svh - var(--header-offset)) * .73));
+  --island-width: min(39.5vw, calc((100svh - var(--header-offset)) * .69));
   position: absolute;
   inset: 0;
   z-index: -1;
@@ -359,7 +377,7 @@ html[lang="zh-Hant"] .header-links [data-lang="zh"] { display: block; }
   mask-composite: intersect;
 }
 @media (width < 60rem) and (orientation: landscape) {
-  .taiwan-art { --island-width: min(44vw, calc((100svh - var(--header-offset)) * .8)); }
+  .taiwan-art { --island-width: min(41.5vw, calc((100svh - var(--header-offset)) * .75)); }
 }
 
 /* Share the first row with the wordmark and keep the badge tap targets full height. */
@@ -435,7 +453,7 @@ html[lang="zh-Hant"] .header-links [data-lang="zh"] { display: block; }
   }
   .taiwan-art {
     /* Reserve just the height of the labelled island between the introduction and chips. */
-    --island-width: min(96vw, max(7.4rem, calc((100svh - var(--header-offset) - 4.5rem) * .8)));
+    --island-width: min(91vw, max(7.4rem, calc((100svh - var(--header-offset) - 4.5rem) * .75)));
     --island-height: calc(var(--island-width) * 1205 / 1030);
     position: relative;
     width: 100%;

@@ -38,6 +38,8 @@ for (const { path, outFile } of Object.values(pages)) {
 const demo = process.argv.includes('--guides') ?
   require('./preview-guides').demo(process.env.GUIDE_PREVIEW_IMAGES) : new Map();
 if (demo.size) {
+  const {guideBackground} = require('./layout');
+  routes.set('/' + guideBackground, guideBackground);
   routes.set('/reader.js', 'guides/reader.js');
   routes.set('/poster.js', 'guides/poster.js');
   routes.set('/guides.css', 'guides/guides.css');

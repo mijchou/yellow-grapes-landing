@@ -254,11 +254,15 @@ with sync_playwright() as browser_api:
         check_header(page)
         check_filters(page)
         assert page.evaluate("""() => {
-            const paper = getComputedStyle(document.documentElement).backgroundColor
+            const background = getComputedStyle(document.body)
             const poster = document.querySelector('.poster')
             const info = document.querySelector('.when')
             const topGap = info.getBoundingClientRect().top - poster.getBoundingClientRect().bottom
-            return getComputedStyle(poster).backgroundColor === paper && getComputedStyle(info).borderTopWidth === '1px' &&
+            return background.backgroundImage.includes('background-eventpage.svg') &&
+                !background.backgroundAttachment.includes('fixed') &&
+                getComputedStyle(poster).backgroundColor === 'rgba(0, 0, 0, 0)' &&
+                getComputedStyle(poster.querySelector('img')).objectFit === 'contain' &&
+                getComputedStyle(info).borderTopWidth === '1px' &&
                 topGap > 0 && Math.abs(topGap - parseFloat(getComputedStyle(info).paddingTop)) < 1
         }"""), width
         poster = cards.first.locator('.poster')
@@ -329,8 +333,7 @@ with sync_playwright() as browser_api:
             return divider.borderBottomWidth === (stacked ? '1px' : '0px') &&
                 (!stacked || (space > 0 && Math.abs(space / 2 + parseFloat(divider.bottom)) < 1)) &&
                 Math.abs(last.left + last.right - box.left - box.right) < 1 &&
-                getComputedStyle(gallery.querySelector('img')).backgroundColor ===
-                    getComputedStyle(document.documentElement).backgroundColor
+                getComputedStyle(gallery.querySelector('img')).backgroundColor === 'rgba(0, 0, 0, 0)'
         }"""), width
         capture(page,'detail'+str(width))
         viewer = page.locator('#image-viewer')

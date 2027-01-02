@@ -3,7 +3,7 @@
 const {gzipSync} = require('node:zlib');
 const {hash, slugOK} = require('./model');
 const {releaseVersion} = require('./shared/scripts/hosting-release');
-const {guideOrigin,layoutImages} = require('./shared/scripts/layout');
+const {guideOrigin,guideImages} = require('./shared/scripts/layout');
 const {origin:appOrigin} = require('./public');
 
 // A development publish must remain private. Never use the default Hosting
@@ -19,7 +19,7 @@ const config = {headers:[{glob:'**',headers:{
   'Referrer-Policy':'strict-origin-when-cross-origin',
   'Permissions-Policy':'camera=(), microphone=(), geolocation=()',
 }}]};
-const fixed = new Set([...layoutImages,'index.html','404.html','reader.js','poster.js','guides.css','site.js','dist/output.css',
+const fixed = new Set([...guideImages,'index.html','404.html','reader.js','poster.js','guides.css','site.js','dist/output.css',
   'fonts/urbanist-latin.woff2','fonts/OFL.txt','logo/app-icon.png','robots.txt','sitemap.xml']);
 
 function bundleOf(files, version) {

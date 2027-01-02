@@ -76,8 +76,9 @@ test('public HTML, feed and sitemap agree and exclude private data and executabl
   const out = await build({...input,...settings});
   const body = await read(out,'/index.html');
   assert.match(await read(out, '/dist/output.css'), /--page-bg:\s*#f8f4e7\b/i);
-  assert.ok(out.files.has('/images/map-pattern.png'));
-  assert.match(body, /class="map-pattern"/);
+  assert.ok(out.files.has('/images/background-eventpage.svg'));
+  assert.ok(!out.files.has('/images/background-guidepage.svg'));
+  assert.match(body, /class="event-background"/);
   for (const platform of ['ios','android']) {
     const badge='/images/'+platform+'-download.png';
     assert.ok(out.files.has(badge) && body.split('</header>')[0].includes('src="'+badge+'"'));

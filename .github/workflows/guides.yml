@@ -3,6 +3,7 @@ on:
   push:
     paths:
       - 'guides/**'
+      - 'images/background-guidepage.svg'
       - 'guide-service/**'
       - 'scripts/**'
       - 'site.js'

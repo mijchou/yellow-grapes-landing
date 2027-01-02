@@ -3,7 +3,7 @@ const { resolve } = require('node:path');
 const { execFileSync } = require('node:child_process');
 const { build } = require('./build-store-config');
 const { pages } = require('./legal.config');
-const { headerPages, pageFiles, guideOrigin, layoutImages } = require('./layout');
+const { headerPages, pageFiles, guideOrigin, landingImages } = require('./layout');
 const { claimImages } = require('./merchant-claim');
 
 const root = resolve(__dirname, '..');
@@ -13,7 +13,7 @@ const publicFiles = [
   ...headerPages.flatMap(pageFiles),
   'site.js', 'dist/output.css', 'logo/app-icon.png',
   'images/sample.webp', 'images/map-huge.svg',
-  'images/app-map.png', ...layoutImages,
+  'images/app-map.png', ...landingImages,
   'images/desktop-events.png', 'images/mobile-events.png',
   'images/desktop-byo.png', 'images/mobile-byo.png',
   'fonts/urbanist-latin.woff2', 'fonts/OFL.txt',

@@ -46,19 +46,21 @@ test('private draft, preview, publish five, draft six, update, review, withdraw 
   const {html}=await call('preview',{content});
   assert.match(html,/noindex/);
   assert.match(html,/data-share disabled/);
-  assert.doesNotMatch(html,/\/images\/map-pattern\.png/);
+  assert.match(html,/data:image\/svg\+xml;base64,/);
+  assert.doesNotMatch(html,/\/images\/background-guidepage\.svg/);
   assert.doesNotMatch(html,/<dialog|poster\.js|src="\/images\//);
   assert.match(html,/Shop e/);
   assert.doesNotMatch(html,/PRIVATE TRANSLATION|<script>alert|unselected|<script src/);
   await assert.rejects(call('save',{version:0,content}),/另一個編輯/);
   await call('publish',{version:1});
   const first=await build(f);
-  assert.ok(first.files.has('images/map-pattern.png'));
+  assert.ok(first.files.has('images/background-guidepage.svg'));
+  assert.ok(!first.files.has('images/background-eventpage.svg'));
   assert.deepEqual(map(first.files).merchantIds,ids.slice(0,5));
   const page=read(first.files,'taipei-wine-bars/index.html');
   for(const html of [read(first.files,'index.html'),page]){
     assert.match(html,/class="has-store-badges section-page"/);
-    assert.match(html,/class="map-pattern"/);
+    assert.match(html,/class="guide-background"/);
     assert.match(html,/name="theme-color" content="#F8F4E7"/);
     const header=html.split('</header>')[0];
     assert.match(header,/class="wordmark" href="https:\/\/yellow\.grapes\.com\.tw\/"/);

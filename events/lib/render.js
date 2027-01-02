@@ -5,7 +5,7 @@ const { createHash } = require('node:crypto');
 const { join } = require('node:path');
 const { DateTime } = require('luxon');
 const { cities } = require('./model');
-const { copy, escapeHtml:esc, layout, layoutImages } = require('../shared/scripts/layout');
+const { copy, escapeHtml:esc, layout, eventImages } = require('../shared/scripts/layout');
 const { siteOrigin:landing } = require('../shared/scripts/legal.config');
 
 const cityOf = e => cities.find(city => city.slug === e.city);
@@ -263,7 +263,7 @@ function render(ctx, events, add) {
   const upcoming = events.filter(e=>!e.ended);
   const places = cities.filter(c=>upcoming.some(e=>e.city===c.slug));
   const paths = ['/'];
-  for (const file of [...layoutImages,'images/logo.svg','dist/output.css','site.js','fonts/urbanist-latin.woff2','fonts/OFL.txt','logo/app-icon.png','logo/logo-symbol.svg']) {
+  for (const file of [...eventImages,'images/logo.svg','dist/output.css','site.js','fonts/urbanist-latin.woff2','fonts/OFL.txt','logo/app-icon.png','logo/logo-symbol.svg']) {
     add('/'+file,readFileSync(join(__dirname,'../shared',file)));
   }
   for (const file of ['events.css','events.js']) add('/'+file,readFileSync(join(__dirname,'../assets',file)));

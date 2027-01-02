@@ -3,7 +3,7 @@ const {readFileSync} = require('node:fs');
 const {join} = require('node:path');
 const sharp=require('sharp');
 const {collection,article,links}=require('./shared/scripts/guides');
-const {layout,guideOrigin,badgeFiles,patternFile,layoutImages}=require('./shared/scripts/layout');
+const {layout,guideOrigin,badgeFiles,guideBackground,guideImages}=require('./shared/scripts/layout');
 const {siteOrigin}=require('./shared/scripts/legal.config');
 const {hash,project,merchantData,check,slugOK}=require('./model');
 const asset=path=>readFileSync(join(__dirname,'shared',path));
@@ -47,7 +47,7 @@ async function preview(db,bucket,id,d) {
   }
   // The private iframe is sandboxed without same-origin access or navigation.
   const css=asset('dist/output.css').toString()
-    .replace('/'+patternFile,'data:image/png;base64,'+asset(patternFile).toString('base64'))
+    .replace('/'+guideBackground,'data:image/svg+xml;base64,'+asset(guideBackground).toString('base64'))
     .replace('/fonts/urbanist-latin.woff2',
     'data:font/woff2;base64,'+asset('fonts/urbanist-latin.woff2').toString('base64'))+asset('guides/guides.css');
   return raw.replace(/<link [^>]+>|<script [^>]+><\/script>/g,'')
@@ -106,7 +106,7 @@ async function buildFiles(db,bucket,requests,options) {
   guides.sort((a,b)=>b.month.localeCompare(a.month)||a.slug.localeCompare(b.slug));
   put('index.html',collection(guides));
   for(const file of ['reader.js','poster.js','guides.css']) put(file,asset('guides/'+file));
-  for(const file of [...layoutImages,'site.js','dist/output.css','fonts/urbanist-latin.woff2','fonts/OFL.txt','logo/app-icon.png'])
+  for(const file of [...guideImages,'site.js','dist/output.css','fonts/urbanist-latin.woff2','fonts/OFL.txt','logo/app-icon.png'])
     put(file,asset(file));
   put('404.html',layout({path:'/guides/',landingBase:siteOrigin,canonical:guideOrigin+'/',
     title:{zh:'找不到指南',en:'Guide unavailable'},description:'Guide unavailable',

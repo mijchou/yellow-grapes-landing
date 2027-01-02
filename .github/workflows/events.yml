@@ -3,6 +3,7 @@ on:
   push:
     paths:
       - 'events/**'
+      - 'images/background-eventpage.svg'
       - 'scripts/layout.js'
       - 'scripts/hosting-release.js'
       - 'scripts/legal.config.js'
