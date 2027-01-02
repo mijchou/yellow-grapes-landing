@@ -79,7 +79,7 @@ const main = `  <main class="home" id="main">
         </a>
       </div>
     </section>
-    <section id="taiwan" aria-labelledby="map-title">
+    <section aria-labelledby="map-title">
       <div class="taiwan" id="wine-map">
         <div class="feature-copy">
           <p class="feature-label label">${copy('地圖', 'The map')}</p>
@@ -89,7 +89,7 @@ const main = `  <main class="home" id="main">
             'Discover wine spots across Taiwan. Find a place to sit down for a glass, enjoy a meal or pick up a bottle to take home.',
           )}</p>
         </div>
-        <div class="taiwan-art">
+        <div class="taiwan-art" id="taiwan">
           <img src="/images/map-huge.svg" width="6048" height="13776" decoding="async"
                alt="Wine bars and shops across Taiwan" data-alt-zh="台灣各地的葡萄酒吧與酒舖">
         </div>

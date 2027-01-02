@@ -91,7 +91,7 @@ test('the hero has downloads under the headline and a credit beside Explore', ()
   assert.match(intro, /href="#taiwan">\s*<span data-lang="zh">往下探索<\/span><span data-lang="en">Explore<\/span>\s*<svg/);
   assert.doesNotMatch(heroText(intro), /找間葡萄酒吧坐坐|Find a wine bar, pick up a bottle/);
   assert.doesNotMatch(intro, /intro-copy|map-huge/);
-  assert.match(map, /id="taiwan"/);
+  assert.match(map, /class="taiwan-art" id="taiwan"/);
   assert.doesNotMatch(map, /TORSADE TECH|class="downloads"/);
 });
 

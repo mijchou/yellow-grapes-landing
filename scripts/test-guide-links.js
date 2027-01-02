@@ -43,15 +43,18 @@ test('guide fallback host only registers the two guide actions and provides stor
 
 test('Pages cutover requires a matching Hosting index, previews and app maps exactly once',async()=>{
   const {checkMove}=require('./check-guide-move');
-  const slugs=['test0001','test0002'];
+  const slugs=['places-001'];
   const version='a'.repeat(64);
   const reader='https://guides.grapes.com.tw';
-  const index=prefix=>slugs.map(s=>'<a class="'+(prefix==='/'?'card-title':'guide-card')+'" href="'+prefix+s+'/">').join('');
-  let appReady=true,brokenPhoto=false,switched=false,wrongShop=false;
+  const index=(prefix,kind='card-title')=>slugs.map(s=>'<a class="'+kind+'" href="'+prefix+s+'/">').join('');
+  let appReady=true,brokenPhoto=false,switched=false,wrongShop=false,oldShop='a',oldIndex=index('/guides/');
   const request=async input=>{
     const url=new URL(input);
-    if(url.hostname==='yellow.grapes.com.tw')
-      return new Response(switched?'<meta content="0; url='+reader+'/">':index('/guides/'));
+    if(url.hostname==='yellow.grapes.com.tw') {
+      if(url.pathname==='/guides/') return new Response(switched?'<meta content="0; url='+reader+'/">':oldIndex);
+      assert.equal(url.pathname,'/guides/places-001/map.json');
+      return Response.json({slug:slugs[0],schema:1,version:'b'.repeat(64),merchantIds:[oldShop]});
+    }
     assert(!switched,'Subsequent landing deployments should be independent of guide delivery');
     if(url.pathname==='/') return new Response('<link rel="canonical" href="'+reader+'/">'+index('/'));
     if(url.pathname==='/cover.jpg') return new Response('cover',{
@@ -68,6 +71,15 @@ test('Pages cutover requires a matching Hosting index, previews and app maps exa
       '<meta property="og:image" content="'+reader+'/cover.jpg"><meta name="guide-version" content="'+version+'">');
   };
   await checkMove(request);
+  oldIndex='';
+  await assert.rejects(checkMove(request),/inventory/);
+  oldIndex=index('/guides/')+'<a class="card-title" href="/guides/another/">';
+  await assert.rejects(checkMove(request));
+  oldIndex=index('/guides/','guide-card');
+  await checkMove(request);
+  oldShop='other';
+  await assert.rejects(checkMove(request),/Guide data changed/);
+  oldShop='a';
   appReady=false;
   await assert.rejects(checkMove(request),/previous publisher/);
   appReady=true;

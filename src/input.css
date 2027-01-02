@@ -436,9 +436,16 @@ html[lang="zh-Hant"] .header-links [data-lang="zh"] { display: block; }
   .taiwan-art {
     /* Reserve just the height of the labelled island between the introduction and chips. */
     --island-width: min(96vw, max(7.4rem, calc((100svh - var(--header-offset) - 4.5rem) * .8)));
+    --island-height: calc(var(--island-width) * 1205 / 1030);
     position: relative;
     width: 100%;
-    height: calc(var(--island-width) * 1205 / 1030);
+    height: var(--island-height);
+    /* Leave room for the introduction when following the Explore link. */
+    scroll-margin-top: clamp(1rem, 100svh - var(--header-offset) - var(--island-height) - 1.5rem, 14rem);
+  }
+  @media (height < 44rem) {
+    /* On shorter screens, start at the map instead of mid-paragraph. */
+    .taiwan-art { scroll-margin-top: 1rem; }
   }
   .taiwan img { left: 50%; }
 }

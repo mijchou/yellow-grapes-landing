@@ -30,7 +30,7 @@ function assemble(output, env, legalDir = root) {
   }
   // Give existing bookmarks a real HTML redirect even without JavaScript.
   const { renderHeaderPage } = require('./build-home');
-  for (const slug of ['test0001', 'test0002']) {
+  for (const slug of ['places-001', 'test0001', 'test0002']) {
     const directory = resolve(output, 'guides', slug);
     mkdirSync(directory, { recursive: true });
     writeFileSync(resolve(directory, 'index.html'), renderHeaderPage({

@@ -197,7 +197,8 @@ test('assembled artifact contains merchant fallback, assets, and empty store con
   for (const file of ['index.html', 'about/index.html']) {
     assert.ok(read(file).includes('href="https://events.grapes.com.tw/"'), file);
   }
-  for (const [alias, target] of [['guides',''], ['creator-column',''], ['guides/test0001','test0001/'], ['guides/test0002','test0002/']]) {
+  for (const [alias, target] of [['guides',''], ['creator-column',''], ['guides/places-001','places-001/'],
+    ['guides/test0001','test0001/'], ['guides/test0002','test0002/']]) {
     assert.ok(read(alias+'/index.html').includes('content="0; url=https://guides.grapes.com.tw/'+target+'"'));
   }
   for (const alias of ['monthly-events', 'wine-events']) {
