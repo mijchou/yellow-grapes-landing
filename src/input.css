@@ -10,7 +10,7 @@
 
 :root {
   --paper: #f7f4ea;
-  --page-bg: #f5e9cd;
+  --page-bg: #f8f4e7;
   --ink: #383839;
   --muted: #61615d;
   --rule: rgb(56 56 57 / 32%);
@@ -39,6 +39,17 @@ body {
   overflow-wrap: anywhere;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+/* A single viewport-sized crop keeps the pattern continuous on long articles. */
+.map-pattern { isolation: isolate; }
+.map-pattern::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: url("/images/map-pattern.png") center / cover no-repeat;
 }
 
 main { flex: 1 0 auto; }
@@ -327,7 +338,7 @@ html[lang="zh-Hant"] .header-links [data-lang="zh"] { display: block; }
   max-width: none;
 }
 .taiwan-art {
-  --island-width: min(35.7vw, calc((100svh - var(--header-offset)) * .625));
+  --island-width: min(41.8vw, calc((100svh - var(--header-offset)) * .73));
   position: absolute;
   inset: 0;
   z-index: -1;
@@ -337,18 +348,18 @@ html[lang="zh-Hant"] .header-links [data-lang="zh"] { display: block; }
   position: absolute;
   top: 50%;
   left: 71%;
-  /* The labelled island is 483 × 570, centered at (1985, 1128) in the 2541 × 3564 SVG. */
-  transform: translate(-78.12%, -31.65%);
+  /* The labels and coastline span 1030 × 1205 around (3657, 6919) in map-huge.svg. */
+  transform: translate(-60.47%, -50.23%);
   max-width: none;
-  width: calc(var(--island-width) * 2541 / 483);
+  width: calc(var(--island-width) * 6048 / 1030);
   height: auto;
   /* Blend the sea into the page beyond the crop without fading the labels. */
   mask-image: linear-gradient(to right, transparent, black 8%, black 94%, transparent),
-              linear-gradient(black 93%, transparent);
+              linear-gradient(black 90%, transparent 97%);
   mask-composite: intersect;
 }
 @media (width < 60rem) and (orientation: landscape) {
-  .taiwan-art { --island-width: min(40.65vw, calc((100svh - var(--header-offset)) * .71)); }
+  .taiwan-art { --island-width: min(44vw, calc((100svh - var(--header-offset)) * .8)); }
 }
 
 /* Share the first row with the wordmark and keep the badge tap targets full height. */
@@ -424,10 +435,10 @@ html[lang="zh-Hant"] .header-links [data-lang="zh"] { display: block; }
   }
   .taiwan-art {
     /* Reserve just the height of the labelled island between the introduction and chips. */
-    --island-width: min(88vw, max(7.4rem, calc((100svh - var(--header-offset) - 4.5rem) * .72)));
+    --island-width: min(96vw, max(7.4rem, calc((100svh - var(--header-offset) - 4.5rem) * .8)));
     position: relative;
     width: 100%;
-    height: calc(var(--island-width) * 570 / 483);
+    height: calc(var(--island-width) * 1205 / 1030);
   }
   .taiwan img { left: 50%; }
 }

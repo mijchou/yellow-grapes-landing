@@ -3,7 +3,7 @@ const {readFileSync} = require('node:fs');
 const {join} = require('node:path');
 const sharp=require('sharp');
 const {collection,article,links}=require('./shared/scripts/guides');
-const {layout,guideOrigin,badgeFiles}=require('./shared/scripts/layout');
+const {layout,guideOrigin,badgeFiles,patternFile,layoutImages}=require('./shared/scripts/layout');
 const {siteOrigin}=require('./shared/scripts/legal.config');
 const {hash,project,merchantData,check,slugOK}=require('./model');
 const asset=path=>readFileSync(join(__dirname,'shared',path));
@@ -46,7 +46,9 @@ async function preview(db,bucket,id,d) {
     raw=raw.replaceAll(`src="/${file}"`,`src="data:image/png;base64,${asset(file).toString('base64')}"`);
   }
   // The private iframe is sandboxed without same-origin access or navigation.
-  const css=asset('dist/output.css').toString().replace('/fonts/urbanist-latin.woff2',
+  const css=asset('dist/output.css').toString()
+    .replace('/'+patternFile,'data:image/png;base64,'+asset(patternFile).toString('base64'))
+    .replace('/fonts/urbanist-latin.woff2',
     'data:font/woff2;base64,'+asset('fonts/urbanist-latin.woff2').toString('base64'))+asset('guides/guides.css');
   return raw.replace(/<link [^>]+>|<script [^>]+><\/script>/g,'')
     .replace('<head>',()=>`<head><meta name="referrer" content="no-referrer"><meta name="robots" content="noindex"><style>${css}</style>`)
@@ -104,7 +106,7 @@ async function buildFiles(db,bucket,requests,options) {
   guides.sort((a,b)=>b.month.localeCompare(a.month)||a.slug.localeCompare(b.slug));
   put('index.html',collection(guides));
   for(const file of ['reader.js','poster.js','guides.css']) put(file,asset('guides/'+file));
-  for(const file of [...badgeFiles,'site.js','dist/output.css','fonts/urbanist-latin.woff2','fonts/OFL.txt','logo/app-icon.png'])
+  for(const file of [...layoutImages,'site.js','dist/output.css','fonts/urbanist-latin.woff2','fonts/OFL.txt','logo/app-icon.png'])
     put(file,asset(file));
   put('404.html',layout({path:'/guides/',landingBase:siteOrigin,canonical:guideOrigin+'/',
     title:{zh:'找不到指南',en:'Guide unavailable'},description:'Guide unavailable',

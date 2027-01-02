@@ -90,7 +90,7 @@ const main = `  <main class="home" id="main">
           )}</p>
         </div>
         <div class="taiwan-art">
-          <img src="/images/map-background.svg" width="2541" height="3564" decoding="async"
+          <img src="/images/map-huge.svg" width="6048" height="13776" decoding="async"
                alt="Wine bars and shops across Taiwan" data-alt-zh="台灣各地的葡萄酒吧與酒舖">
         </div>
         <ul class="map-keywords chip-list" role="list">

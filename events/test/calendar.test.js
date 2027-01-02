@@ -75,7 +75,9 @@ test('public HTML, feed and sitemap agree and exclude private data and executabl
   record.description = '</script><script>alert(1)</script> $& "safe"';
   const out = await build({...input,...settings});
   const body = await read(out,'/index.html');
-  assert.match(await read(out, '/dist/output.css'), /--page-bg:\s*#f5e9cd\b/i);
+  assert.match(await read(out, '/dist/output.css'), /--page-bg:\s*#f8f4e7\b/i);
+  assert.ok(out.files.has('/images/map-pattern.png'));
+  assert.match(body, /class="map-pattern"/);
   for (const platform of ['ios','android']) {
     const badge='/images/'+platform+'-download.png';
     assert.ok(out.files.has(badge) && body.split('</header>')[0].includes('src="'+badge+'"'));
@@ -120,7 +122,7 @@ test('public HTML, feed and sitemap agree and exclude private data and executabl
   const html = await read(out,first.path+'index.html');
   for (const page of [body, await read(out,'/taipei/index.html'), html]) {
     assert.match(page, /class="has-store-badges section-page"/);
-    assert.match(page, /name="theme-color" content="#F5E9CD"/);
+    assert.match(page, /name="theme-color" content="#F8F4E7"/);
     const header = page.split('</header>')[0];
     assert.doesNotMatch(header, /回到首頁|>Home</);
     assert.match(header, /href="\/" aria-current="page">.*葡萄酒活動.*Wine Events/);

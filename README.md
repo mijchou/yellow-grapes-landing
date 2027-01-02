@@ -32,7 +32,9 @@ Run `npm run build` after editing the homepage, shared layout or CSS. Keep the g
 
 The homepage serves the original files to preserve their color profiles. The Events and BYOB pictures switch between `images/mobile-{events,byo}.png` and `images/desktop-{events,byo}.png` at the same breakpoint as the desktop layout. Keep the image dimensions in `scripts/build-home.js` in sync with the PNGs.
 
-The Taiwan map uses `images/map-background.svg`. If Taiwan moves within the SVG, update the island dimensions and anchor in `.taiwan-art` and `.taiwan img` in `src/input.css`. Compare the island size on desktop and mobile.
+The Taiwan map uses `images/map-huge.svg`. If Taiwan moves within the SVG, update the island dimensions and anchor in `.taiwan-art` and `.taiwan img` in `src/input.css`. Check the entire coast and all labels on desktop and mobile.
+
+The SVG places its embedded PNG tiles directly with `<use>` to avoid visible seams from repeating fills. Subpages use `images/map-pattern.png`, the original tile at (0, 8610), to avoid loading the full map. Keep it in the landing, Guides and Wine Events builds. Match `--page-bg` and the browser theme to the pale yellow northwest of Taiwan.
 
 To refresh the opening photo, keep the source image’s Display P3 profile in the WebP file.
 

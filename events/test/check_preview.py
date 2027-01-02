@@ -116,7 +116,7 @@ def check_filters(page):
 
 def check_header(page):
     assert page.evaluate("""() => [document.documentElement, document.body, document.querySelector('.site-header')]
-        .every(el => getComputedStyle(el).backgroundColor === 'rgb(245, 233, 205)')""")
+        .every(el => getComputedStyle(el).backgroundColor === 'rgb(248, 244, 231)')""")
     links = page.locator('.header-links a')
     for preference in ('reduce', 'no-preference'):
         page.emulate_media(reduced_motion=preference)

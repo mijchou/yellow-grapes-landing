@@ -24,6 +24,8 @@ const stores = {
   android: 'https://play.google.com/store/apps/details?id=tw.com.grapes.yellow',
 };
 const badgeFiles = Object.keys(stores).map(platform => `images/${platform}-download.png`);
+const patternFile = 'images/map-pattern.png';
+const layoutImages = [...badgeFiles, patternFile];
 const badgeImages = {
   ios: '<img src="/images/ios-download.png" width="360" height="120" alt="Download on the App Store" data-alt-zh="在 App Store 下載">',
   android: '<img src="/images/android-download.png" width="360" height="120" alt="Get it on Google Play" data-alt-zh="在 Google Play 下載">',
@@ -37,7 +39,7 @@ const storeBadges = `
           </a>`;
 const eventSite = 'https://events.grapes.com.tw/';
 const guideOrigin = 'https://guides.grapes.com.tw';
-const themeColor = '#F5E9CD';
+const themeColor = '#F8F4E7';
 const headerPages = [
   { path: '/guides/', zh: '選店指南', en: 'Guides', destination: guideOrigin + '/', aliases: ['/creator-column/'] },
   { path: '/wine-events/', zh: '葡萄酒活動', en: 'Wine Events', destination: eventSite, aliases: ['/monthly-events/'] },
@@ -142,7 +144,7 @@ function layout({ path, title, description, head = '', main, languages, initial,
   <script src="${assetUrl('site.js', badges)}"></script>${landingBase ? '' : '\n  <script defer src="/store-config.js"></script>'}
 ${head}
 </head>
-<body id="top">
+<body id="top"${path === '/' ? '' : ' class="map-pattern"'}>
   <a class="skip-link" href="#main">${copy('跳至主要內容', 'Skip to content')}</a>
 ${header(path, landingBase, badges)}
 ${main}
@@ -152,4 +154,4 @@ ${footer(path, landingBase)}
 `;
 }
 
-module.exports = { assetUrl, copy, escapeHtml, headerPages, pageFiles, stores, badgeFiles, storeBadges, layout, guideOrigin, themeColor };
+module.exports = { assetUrl, copy, escapeHtml, headerPages, pageFiles, stores, badgeFiles, patternFile, layoutImages, storeBadges, layout, guideOrigin, themeColor };

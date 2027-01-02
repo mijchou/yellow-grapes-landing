@@ -90,7 +90,7 @@ test('the hero has downloads under the headline and a credit beside Explore', ()
   assert.match(intro, /<div class="intro-end">\s*<p[^>]*>.*TORSADE TECH 製作 \| 2026.*BY TORSADE TECH \| 2026.*<\/p>\s*<a class="explore/);
   assert.match(intro, /href="#taiwan">\s*<span data-lang="zh">往下探索<\/span><span data-lang="en">Explore<\/span>\s*<svg/);
   assert.doesNotMatch(heroText(intro), /找間葡萄酒吧坐坐|Find a wine bar, pick up a bottle/);
-  assert.doesNotMatch(intro, /intro-copy|map-background/);
+  assert.doesNotMatch(intro, /intro-copy|map-huge/);
   assert.match(map, /id="taiwan"/);
   assert.doesNotMatch(map, /TORSADE TECH|class="downloads"/);
 });
@@ -101,14 +101,14 @@ test('the Taiwan map, events and BYOB keep bilingual text before each image', ()
   assert.match(map, /id="wine-map"/);
   assert.match(map, /臺灣葡萄酒地點/);
   assert.match(map, /從淡水海岸邊、澎湖小島上、彰化農村間、背山面海的花東，直至屏東市區與恆春，都有許多值得專門跑一趟造訪，好好享受葡萄酒與生活的地點。/);
-  assert.match(map, /width="2541" height="3564"/);
+  assert.match(map, /width="6048" height="13776"/);
   assert.match(map, /alt="Wine bars and shops across Taiwan" data-alt-zh="台灣各地的葡萄酒吧與酒舖"/);
   assert.match(events, /最近有什麼葡萄酒活動？/);
   assert.match(events, /參加活動認識葡萄酒、認識新朋友，一起度過愉快的週末下午。/);
   assert.match(events, /width="1446" height="1130"/);
   assert.match(byob, /想帶自己的酒去餐廳？/);
   assert.match(byob, /width="1418" height="1286"/);
-  for (const [section, image] of [[map, 'map-background.svg'], [events, 'mobile-events.png'], [byob, 'mobile-byo.png']]) {
+  for (const [section, image] of [[map, 'map-huge.svg'], [events, 'mobile-events.png'], [byob, 'mobile-byo.png']]) {
     assert.match(section, /<h2[^>]*><span data-lang="zh">[^<]+<\/span><span data-lang="en">[^<]+<\/span><\/h2>/);
     assert.match(section, /<p><span data-lang="zh">[^<]+<\/span><span data-lang="en">[^<]+<\/span><\/p>/);
     assert.ok(section.indexOf(`<img src="/images/${image}`) > section.lastIndexOf('</p>'));
@@ -137,7 +137,7 @@ test('Events and BYOB use static pictures matched to the desktop layout', () => 
 test('the Taiwan map precedes the 15 bilingual keywords in mobile reading order', () => {
   const map = home.split('</section>')[1];
   assert.ok(map.lastIndexOf('</p>') < map.indexOf('class="taiwan-art"'));
-  assert.ok(map.indexOf('<img src="/images/map-background.svg"') < map.indexOf('class="map-keywords'));
+  assert.ok(map.indexOf('<img src="/images/map-huge.svg"') < map.indexOf('class="map-keywords'));
   const list = map.match(/<ul class="map-keywords[^"]*"[^>]*>([\s\S]*?)<\/ul>/)[1];
   const rows = [...list.matchAll(/<li style="--step: (\d+)"><span data-lang="zh">([^<]+)<\/span><span data-lang="en">([^<]+)<\/span><\/li>/g)];
   assert.deepEqual(rows.map(row => Number(row[1])), Array.from({ length: 15 }, (_, i) => i));
@@ -147,11 +147,19 @@ test('the Taiwan map precedes the 15 bilingual keywords in mobile reading order'
   assert.equal(rows[2][3], 'By the glass');
 });
 
-test('standalone app pages use the same yellow as the shared layout', () => {
+test('the subpage pattern is the unlabelled tile from the new map', () => {
+  const svg = source('images/map-huge.svg');
+  const image = svg.match(/<use y="8610" xlink:href="#([^"]+)"/)[1];
+  const tile = svg.split(`<image id="${image}"`)[1].match(/data:image\/png;base64,([^"]+)/)[1];
+  assert.equal(fs.readFileSync(path.join(__dirname, '../images/map-pattern.png'), 'base64'), tile);
+  assert.match(source('dist/output.css'), /\/images\/map-pattern\.png/);
+});
+
+test('standalone app pages use the same yellow and pattern as the shared layout', () => {
   for (const file of ['merchant/index.html', 'manager-invite/index.html', 'delete-account/index.html']) {
     const html = source(file);
-    assert.match(html, /name="theme-color" content="#F5E9CD"/);
-    assert.match(html, /background:\s*#f5e9cd/i);
+    assert.match(html, /name="theme-color" content="#F8F4E7"/);
+    assert.match(html, /background:\s*#f8f4e7 url\("\/images\/map-pattern\.png"\)/i);
   }
 });
 
@@ -161,7 +169,7 @@ test('header destinations and aliases have current bilingual pages', () => {
     for (const file of pageFiles(page)) assert.equal(html, source(file));
     if (page.destination) {
       assert.ok(html.includes('http-equiv="refresh" content="0; url='+page.destination+'"'));
-      assert.match(html, /name="theme-color" content="#F5E9CD"/);
+      assert.match(html, /name="theme-color" content="#F8F4E7"/);
       assert.doesNotMatch(html, /Coming soon/);
       continue;
     }
@@ -239,10 +247,11 @@ test('all pages share the masthead switch, navigation and separate social and co
     const claim = html.includes('id="claim-title"');
     const badges = html === home || claim;
     assert.equal(content.includes('class="site-header home-header"'), html === home);
+    assert.equal(content.includes('class="map-pattern"'), html !== home);
     assert.equal(content.includes('has-store-badges'), badges);
     assert.equal(content.includes('section-page'), claim);
     assert.equal(content.includes('viewport-fit=cover'), badges);
-    assert.equal(content.match(/name="theme-color" content="([^"]+)"/)[1], '#F5E9CD');
+    assert.equal(content.match(/name="theme-color" content="([^"]+)"/)[1], '#F8F4E7');
     const header = content.match(/<header[^>]*>([\s\S]*?)<\/header>/)[1];
     const platforms = header.match(/<span class="platforms"[^>]*>.*<\/span>/)[0];
     assert.equal(platforms.replace(/<[^>]+>/g, ''), 'iOS / Android');
@@ -324,7 +333,7 @@ test('an unavailable translation has a notice, and a blank policy fails the buil
 
 // Run the small browser script offline, with just the controls it uses.
 function openPage({ saved, available = 'zh en', stores = {}, images = [], homepage = false, scrollY = 0,
-  hostname = 'yellow.grapes.com.tw', pathname = '/', themeColor = '#F5E9CD', cookies = { value: '' } } = {}) {
+  hostname = 'yellow.grapes.com.tw', pathname = '/', themeColor = '#F8F4E7', cookies = { value: '' } } = {}) {
   const root = { dataset: { languages: available } };
   const toggle = { setAttribute() {}, addEventListener(_, fn) { this.click = fn; } };
   const elements = {
@@ -359,10 +368,10 @@ function openPage({ saved, available = 'zh en', stores = {}, images = [], homepa
 }
 
 test('older guide snapshots use the current paper color for the browser toolbar', () => {
-  const getComputedStyle = () => ({ getPropertyValue: key => key === '--page-bg' ? ' #f5e9cd ' : '' });
+  const getComputedStyle = () => ({ getPropertyValue: key => key === '--page-bg' ? ' #f8f4e7 ' : '' });
   for (const pathname of ['/guides/', '/guides/places-001/']) {
     const page = openPage({ pathname, themeColor: '#EBF9FF', stores: { getComputedStyle } });
-    assert.equal(page.elements['meta[name="theme-color"]'].content, '#f5e9cd');
+    assert.equal(page.elements['meta[name="theme-color"]'].content, '#f8f4e7');
   }
 });
 
@@ -370,20 +379,20 @@ test('only the homepage header clears at the top, including after scrolling and 
   const page = openPage({ homepage: true });
   const header = page.elements['.home-header'];
   const theme = page.elements['meta[name="theme-color"]'];
-  assert.equal(theme.content, '#F5E9CD');
+  assert.equal(theme.content, '#F8F4E7');
   assert.equal(header.classList['is-scrolled'], false);
   page.window.scrollY = 1;
   page.listeners.scroll();
   assert.equal(header.classList['is-scrolled'], true);
-  assert.equal(theme.content, '#F5E9CD');
+  assert.equal(theme.content, '#F8F4E7');
   page.window.scrollY = -2; // Overscroll on touch devices.
   page.listeners.scroll();
   assert.equal(header.classList['is-scrolled'], false);
-  assert.equal(theme.content, '#F5E9CD');
+  assert.equal(theme.content, '#F8F4E7');
   page.window.scrollY = 200;
   page.restore();
   assert.equal(header.classList['is-scrolled'], true);
-  assert.equal(theme.content, '#F5E9CD');
+  assert.equal(theme.content, '#F8F4E7');
   assert.equal(openPage({ homepage: true, scrollY: 100 }).elements['.home-header'].classList['is-scrolled'], true);
   assert.equal(openPage().listeners.scroll, undefined);
 });
